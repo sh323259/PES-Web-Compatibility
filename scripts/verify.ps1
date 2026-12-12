@@ -1,11 +1,12 @@
 #requires -Version 7.4
-param([switch]$Browser)
+param([switch]$Browser, [switch]$Tls)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
+    if ($Tls) { $Browser = $true }
     if ($Browser) {
         foreach ($name in 'init48','compat47','exit-49','wait-49','fault-49') {
             if (!(Test-Path "../bottleship-v080/public/$name.wgb")) { throw "Missing $name. See SETUP.md." }
@@ -18,5 +19,11 @@ try {
         try { node probes/check_diag49.cjs ../lab }
         finally { if (Test-Path build/diag49.json) { python probes/report_diag49.py } }
     }
-    Write-Host "Verification passed (Browser=$Browser)"
+    if ($Tls) {
+        python -c "import pefile"
+        ./probes/build_tls410.ps1
+        python probes/native410.py
+        node probes/check_tls410.cjs ../lab
+    }
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls)"
 } finally { Pop-Location }

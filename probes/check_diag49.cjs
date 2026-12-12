@@ -64,7 +64,8 @@ async function inspect(browser, name) {
     return result;
 }
 
-(async()=>{
+module.exports={inspect,chromium};
+if (require.main===module) (async()=>{
     fs.mkdirSync("build",{recursive:true});
     const previous=fs.existsSync(destination) ? JSON.parse(fs.readFileSync(destination)) : null;
     const browser=await chromium.launch({channel:"msedge",headless:true});

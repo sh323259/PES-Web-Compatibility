@@ -706,3 +706,101 @@ index ab2198b..f658831 100644
              system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
              Logger.log(
                  LogCategory.KERNEL32,
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -592,7 +592,8 @@
+         // Must be after sections+relocations so guest memory has correct VAs.
+         {
+             const exeName = system.executableName.toLowerCase().replace(/\.exe$/, '');
+-            this.processTlsDirectory(peView, optHeaderPtr, baseAddress, exeName);
++            this.processTlsDirectory(peView, optHeaderPtr, baseAddress, exeName, sizeOfImage,
++                table => this.queueStartupTls(table, baseAddress, sizeOfImage, exeName, sections));
+         }
+
+
+@@ -875,7 +876,9 @@
+
+             // Process TLS directory (implicit __declspec(thread) variables)
+             // Must be after sections+relocations so guest memory has correct VAs.
+-            this.processTlsDirectory(peView, optHeaderPtr, baseAddress, dllNameLower);
++            let tlsTable = 0;
++            this.processTlsDirectory(peView, optHeaderPtr, baseAddress, dllNameLower, sizeOfImage,
++                table => { tlsTable = table; });
+
+             // Parse export table (from guest memory — relocations already applied)
+             const { exports, ordinals } = this.parseExportTable(peData, baseAddress);
+@@ -947,6 +950,10 @@
+             // Queue DllMain for bootloader trampoline (runs as x86 code before EXE entry).
+             // Runtime LoadLibrary* path can defer this to thunk-dispatcher callback flow.
+             Logger.startupTrace("dll_mapped", dllNameLower);
++            // Imports have now queued their own initializers. Static attach only.
++            if (invokeDllMain && !runTime && tlsTable) {
++                this.queueStartupTls(tlsTable, baseAddress, sizeOfImage, dllNameLower, sections);
++            }
+             if (invokeDllMain && entryPointRVA !== 0) {
+                 Logger.startupTrace("dll_queued", dllNameLower);
+                 module.initialized = true;
+@@ -1161,7 +1168,9 @@
+         peView: DataView,
+         optHeaderPtr: number,
+         baseAddress: number,
+-        moduleName: string
++        moduleName: string,
++        imageSize: number,
++        onCallbacks: (table: number) => void
+     ): void {
+         // TLS directory is DataDirectory[9] at optional header offset 96 + 9*8 = 168
+         const tlsDirRVA = peView.getUint32(optHeaderPtr + 168, true);
+@@ -1169,6 +1178,9 @@
+
+         if (tlsDirRVA === 0 || tlsDirSize === 0) return;
+
++        if (tlsDirSize < 24 || tlsDirRVA + 24 > imageSize) {
++            throw new Error("[PE] Invalid TLS directory");
++        }
+         // Read IMAGE_TLS_DIRECTORY from GUEST MEMORY (after relocations applied)
+         const mem = this.memory;
+         const memView = new DataView(mem.buffer, mem.byteOffset, mem.byteLength);
+@@ -1185,6 +1197,7 @@
+         const totalTlsSize = templateSize + sizeOfZeroFill;
+
+         if (totalTlsSize === 0) {
++            if (addressOfCallbacks) onCallbacks(addressOfCallbacks);
+             Logger.log(LogCategory.SYSTEM,
+                 `[PE] TLS directory in "${moduleName}": empty (0 bytes), skipping`);
+             return;
+@@ -1219,10 +1232,33 @@
+         // ...and give the threads that already exist theirs now, as Windows' loader does.
+         // A LoadLibrary'd module (any mod/plugin DLL) always arrives after its threads.
+         scheduler.initImplicitTlsEntryForExistingThreads(entry);
++        if (addressOfCallbacks) onCallbacks(addressOfCallbacks);
+
+         Logger.log(LogCategory.SYSTEM,
+             `[PE] TLS: "${moduleName}" index=${tlsIndex} template=0x${startOfRawData.toString(16)} (${totalTlsSize} bytes) ` +
+             `index@0x${addressOfIndex.toString(16)}=${tlsIndex}`);
++    }
++
++    // The boot trampoline already supplies the three stdcall process-attach arguments.
++    // Validate the complete array before publishing any entries to the boot queue.
++    private queueStartupTls(table: number, baseAddress: number, size: number, name: string,
++                            sections: import('./module-registry').PESection[]): void {
++        const view = new DataView(this.memory.buffer, this.memory.byteOffset, this.memory.byteLength);
++        const entries: DllInitEntry[] = [];
++        const end = Math.min(baseAddress + size, view.byteLength);
++        for (let ptr = table; ptr >= baseAddress && ptr + 4 <= end; ptr += 4) {
++            const entryPoint = view.getUint32(ptr, true);
++            if (!entryPoint) {
++                this.pendingDllInits.push(...entries);
++                return;
++            }
++            const rva = entryPoint - baseAddress;
++            if (entries.length >= 128 || entryPoint >= end || !sections.some(s =>
++                (s.characteristics & 0x20000000) && rva >= s.virtualAddress &&
++                rva - s.virtualAddress < (s.virtualSize || s.rawSize))) break;
++            entries.push({baseAddress, entryPoint, name});
++        }
++        throw new Error("[PE] Invalid or unsupported TLS callback array");
+     }
+
+     /**
