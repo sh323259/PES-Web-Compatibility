@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Local Edge only. CPU seconds come from the dedicated test browser, not system totals.
 const {createRequire}=require("node:module");
-const {execFileSync}=require("node:child_process");
+const {renderer}=require("./renderer.cjs");
 const fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict");
 const {stats}=require("./check_coast.cjs");
 const deps=createRequire(path.resolve(process.argv[2]||".","package.json"));
@@ -17,17 +17,7 @@ const bundle=path.resolve("build/io43/large.wgb");
 const sum=(items,key)=>items.reduce((n,x)=>n+x[key],0);
 async function measure(cdp,page) {
     const counter=await stats(page);
-    const processes=(await cdp.send("SystemInfo.getProcessInfo")).processInfo;
-    const renderers=processes.filter(x=>x.type==="renderer");
-    // Windows private bytes include native allocations, workers and committed WASM.
-    const ids=renderers.map(p=>p.id);
-    assert.ok(ids.length && ids.every(Number.isSafeInteger));
-    const script="(Get-Process -Id "+ids.join(",")+" -ErrorAction Stop | Measure-Object -Property PrivateMemorySize64 -Sum).Sum";
-    const privateBytes=Number(execFileSync("powershell.exe",["-NoProfile","-NonInteractive","-Command",script],
-        {windowsHide:true,encoding:"utf8"}).trim());
-    assert.ok(privateBytes>0);
-    return {ms:counter.ms,presents:counter.presents,privateBytes,ids,
-        rendererCPU:sum(renderers,"cpuTime"),browserTreeCPU:sum(processes,"cpuTime")};
+    return {ms:counter.ms,presents:counter.presents,...await renderer(cdp)};
 }
 async function run() {
     fs.mkdirSync("build",{recursive:true});

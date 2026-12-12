@@ -4,10 +4,19 @@ import unittest
 import zipfile
 import zlib
 
-from probes.make_storage import CROSS, add_bank, bank, prefix_crc
+from probes.make_storage import CROSS, add_bank, bank, memory_config, prefix_crc
 
 
 class StorageTests(unittest.TestCase):
+    def test_ram_in_bytes(self):
+        for mib in (768, 1024, 1536):
+            self.assertEqual(memory_config(mib), {"ram": mib << 20})
+
+    def test_invalid_profiles(self):
+        for mib in (0, -1, 512, 768.0, 2048, "1024", True):
+            with self.subTest(mib=mib), self.assertRaises(ValueError):
+                memory_config(mib)
+
     def test_marker_layout_and_crc(self):
         size = 1024 * 1024
         crc = prefix_crc(size)

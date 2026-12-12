@@ -8,10 +8,9 @@ const name=process.argv.includes("--large")?"large":"small";
 const root=path.resolve("build/io43");
 const bundle=path.join(root,name+".wgb");
 const link="/__wgb/?path="+encodeURIComponent(bundle);
-const fixture=JSON.parse(fs.readFileSync(path.join(root,name+".json"),"utf8"));
 const expected=Array(10).fill("ok");
 
-async function frame(page,label) {
+async function frame(page,label,fixtureName=name) {
     const deadline=Date.now()+60000;
     let previous,shot;
     while(Date.now()<deadline) {
@@ -26,7 +25,7 @@ async function frame(page,label) {
             return ({d63447:"fail","20bc80":"ok",ffa028:"saved"})[color];
         });
         if(codes.every(Boolean)&&codes.join()===previous) {
-            fs.writeFileSync("build/storage-"+name+"-"+label+".png",shot);
+            fs.writeFileSync("build/storage-"+fixtureName+"-"+label+".png",shot);
             return codes;
         }
         previous=codes.join();
@@ -47,6 +46,7 @@ function summarize(ranges) {
 }
 
 async function run() {
+    const fixture=JSON.parse(fs.readFileSync(path.join(root,name+".json"),"utf8"));
     assert.equal(fs.statSync(bundle).size,fixture.bytes);
     const browser=await chromium.launch({channel:"msedge",headless:true});
     const report={edge:browser.version(),fixture};
@@ -107,4 +107,5 @@ async function run() {
         await browser.close();
     }
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={frame,summarize};
+if(require.main===module) run().catch(e=>{console.error(e);process.exitCode=1});

@@ -82,7 +82,13 @@ def add_bank(archive, index, size, common_crc):
     archive.NameToInfo[info.filename] = info
 
 
-def make(root, exe, large):
+def memory_config(mib):
+    if type(mib) is not int or mib not in (768, 1024, 1536):
+        raise ValueError("Unsupported synthetic RAM profile")
+    return {"ram": mib * 1024 * 1024}
+
+
+def make(root, exe, large, *, ram_mib=None):
     size = (1024 if large else 1)*1024*KIB
     name = "large" if large else "small"
     root.mkdir(exist_ok=True, parents=True)
@@ -95,6 +101,8 @@ def make(root, exe, large):
                 "name": "storage-"+name, "entrypoint": "rom/storage.exe", "rom": "rom",
                 "registry": "registry.json", "emulator": {"screenResolution": {
                     "width": 640, "height": 480, "bpp": 32}}}
+    if ram_mib is not None:
+        manifest["emulator"]["memory"] = memory_config(ram_mib)
     start = time.perf_counter()
     # Prefix and cross-boundary sentinel are identical in all banks. The
     # bank-specific ID lives at EOF so only one long zero CRC is needed.

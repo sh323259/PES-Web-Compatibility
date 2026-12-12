@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> 2026-12-12 기준 · [Phase 3.5 그래픽 실험](docs/GRAPHICS.md)에서 D3DX9 텍스처 생성·복사 및 제한된 런타임 셰이더 컴파일 확인. 실제 게임 및 패치 구동은 미검증.
+> 2026-12-13 기준 · [Phase 4.5](docs/PHASE4_5.md)에서 합성 저장 예제와 3D 장면을 세 가지 게스트 RAM 설정으로 검증했다. 실제 게임 및 패치 구동은 미검증.
 >
 > 작성일: 2026-12-11
 
@@ -62,6 +62,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 선택 도구인 `tools/compare_imports.py`는 Python의 pefile과 Bun, 별도 BottleShip v0.8.0 소스를 사용한다. 기본 검사기와 요약 도구는 종전대로 표준 라이브러리만 필요하다. [실행 절차와 판정 기준](docs/PHASE3.md)을 참고한다.
 
 ## 다음 단계
+
+[Phase 4.5 메모리 프로필과 반복 실행](docs/PHASE4_5.md)에 개발 서버 RAM 설정과 저장 복구 검사를 정리했다.
 
 [Phase 4.4 CPU·메모리 측정](docs/PHASE4_4.md)에서 파일 인덱스와 32비트 텍스처 처리를 최적화하고, 등대 장면과 대용량 저장 예제의 렌더러 부하를 비교했다.
 
