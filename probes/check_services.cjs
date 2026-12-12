@@ -8,6 +8,7 @@ const { chromium } = deps("playwright-core");
 const { PNG } = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
 const httpMode = process.argv.includes("--winhttp");
+const textures = process.argv.includes("--textures");
 
 function instruments() {
     // Emulate the browser's standard mapping. The guest still calls XInput.
@@ -73,9 +74,15 @@ async function run() {
             await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
             await page.waitForFunction(()=>typeof window.loadApp === "function" && !!window.worker);
             await page.mouse.click(480,360);
-            await page.evaluate(url=>window.loadApp(url),httpMode ? "/http.wgb" : "/services.wgb");
+            await page.evaluate(url=>window.loadApp(url), textures ? "/textures.wgb" :
+                httpMode ? "/http.wgb" : "/services.wgb");
         }
         await boot();
+        if (textures) {
+            const checks = await sample(page, "textures");
+            assert.deepEqual(checks, Array(10).fill("ok"));
+            return;
+        }
         if (httpMode) {
             const http = await sample(page,"winhttp");
             console.log("WinHTTP loader reached a frame. Platform call:",http[9]);

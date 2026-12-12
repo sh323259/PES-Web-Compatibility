@@ -6,6 +6,7 @@ const deps = createRequire(path.resolve(process.argv[2] || ".", "package.json"))
 const { chromium } = deps("playwright-core");
 const { PNG } = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
+const runtime = process.argv.includes("--hlsl");
 
 async function checkFrame(page, phase, expected) {
     const deadline = Date.now() + 12000;
@@ -21,7 +22,7 @@ async function checkFrame(page, phase, expected) {
         center = pixel(width / 2, height / 2);
         outside = pixel(width / 4, height / 2);
         if (center === expected && outside === "101820") {
-            fs.writeFileSync(path.join("build", phase + ".png"), frame);
+            fs.writeFileSync(path.join("build", (runtime ? "hlsl-" : "") + phase + ".png"), frame);
             console.log(phase, center, outside);
             return;
         }
@@ -42,7 +43,7 @@ async function run() {
         if (!ready) throw new Error("Check WebGPU and COOP/COEP headers");
         console.log("Edge", browser.version());
         await page.waitForFunction(() => typeof window.loadApp === "function" && !!window.worker);
-        await page.evaluate(() => window.loadApp("/shader_input.exe"));
+        await page.evaluate(url => window.loadApp(url), runtime ? "/hlsl.exe" : "/shader_input.exe");
         await checkFrame(page, "idle", "2060e0");
         await page.keyboard.down("Space");
         await checkFrame(page, "press", "ff8020");

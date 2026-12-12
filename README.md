@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> 2026-12-12 기준 · [Phase 3 호환성 평가](docs/PHASE3.md) 완료. 자체 예제에서 입력·소리·DLL·저장 확인. WinHTTP 및 D3DX9에 제약이 있으며 실제 게임 및 패치 구동은 미검증.
+> 2026-12-12 기준 · [Phase 3.5 그래픽 실험](docs/GRAPHICS.md)에서 D3DX9 텍스처 생성·복사 및 제한된 런타임 셰이더 컴파일 확인. 실제 게임 및 패치 구동은 미검증.
 >
 > 작성일: 2026-12-11
 
@@ -19,6 +19,7 @@ docs/ROADMAP.md                단계별 목표와 판단 기준
 tools/inspect_installation.py  읽기 전용 설치 폴더 검사 CLI
 tools/summarize_report.py      기존 JSON에서 전체 또는 개별 파일의 의존성 요약
 probes/                        자체 제작한 32비트 Direct3D 9 예제와 화면 검사 도구
+runtime/                       BottleShip v0.8.0용 그래픽 모듈과 설치 스크립트
 docs/BOTTLESHIP.md             로컬 실행 조건, 재현 명령, 관찰 결과
 tests/test_inspector.py        합성 PE 파일 기반 단위 테스트
 tests/test_summary.py          합성 보고서 기반 단위 테스트

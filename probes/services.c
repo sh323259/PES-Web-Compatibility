@@ -133,6 +133,10 @@ static void graphics(IDirect3DDevice9 *device) {
                                     "ps_3_0", 0, &code, NULL, NULL)) && code) status[7] = OK;
 }
 
+#ifdef CHECK_TEXTURES
+#include "texture_checks.h"
+#endif
+
 void start(void) {
     static WNDCLASSA wc;
     static D3DPRESENT_PARAMETERS params;
@@ -153,6 +157,9 @@ void start(void) {
     if (!window || !api || FAILED(IDirect3D9_CreateDevice(api, 0, D3DDEVTYPE_HAL, window,
         D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &device))) ExitProcess(2);
     for (int i = 0; i < 10; ++i) status[i] = FAIL;
+#ifdef CHECK_TEXTURES
+    textureChecks(device);
+#else
     storage();
     typedef DWORD (__cdecl *Helper)(DWORD);
     HMODULE lib = LoadLibraryA("probehelper.dll");
@@ -163,6 +170,7 @@ void start(void) {
     if (pad) readPad = (PadState)GetProcAddress(pad, MAKEINTRESOURCEA(2));
     if (playTone(window)) status[2] = OK;
     graphics(device);
+#endif
     for (;;) {
         MSG msg;
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -171,7 +179,9 @@ void start(void) {
             DispatchMessageA(&msg);
         }
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) ExitProcess(0);
+#ifndef CHECK_TEXTURES
         pollInput();
+#endif
         IDirect3DDevice9_Clear(device, 0, NULL, D3DCLEAR_TARGET, 0xff101820, 1, 0);
         for (int i = 0; i < 10; ++i) {
             D3DRECT rect = {64*i+3, 3, 64*i+61, 477};

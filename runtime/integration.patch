@@ -1,0 +1,43 @@
+diff --git a/src/worker/api/d3dx9.api.ts b/src/worker/api/d3dx9.api.ts
+index 43e386b..2af25a8 100644
+--- a/src/worker/api/d3dx9.api.ts
++++ b/src/worker/api/d3dx9.api.ts
+@@ -69,2 +69,6 @@ export const d3dx9Module: ModuleDescriptor = {
+         makeFunc("D3DXLoadSurfaceFromMemory", 10, { onUnimplemented: "hresult" }),
++        makeFunc("D3DXLoadVolumeFromMemory", 11, { onUnimplemented: "hresult" }),
++        makeFunc("D3DXCreateTexture", 8, { onUnimplemented: "hresult" }),
++        makeFunc("D3DXCreateCubeTexture", 7, { onUnimplemented: "hresult" }),
++        makeFunc("D3DXCreateVolumeTexture", 9, { onUnimplemented: "hresult" }),
+         makeFunc("D3DXVec3CatmullRom", 6),
+diff --git a/src/worker/modules/d3dx9/compile-shader.ts b/src/worker/modules/d3dx9/compile-shader.ts
+index 9d8206c..5066e44 100644
+--- a/src/worker/modules/d3dx9/compile-shader.ts
++++ b/src/worker/modules/d3dx9/compile-shader.ts
+@@ -17,2 +17,3 @@ import { createD3DXTextBuffer } from './buffer';
+ import { getShaderConstantTable } from './shaders';
++import { trySimpleShader } from './simple-hlsl';
+
+@@ -168,5 +169,4 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
+             binding.missing = true;
+-            Logger.error(LogCategory.D3D9,
+-                `D3DXCompileShader: ${D3DX_COMPILER_DLL} could not be loaded — the DirectX runtime ` +
+-                `installs it into C:\\Windows\\System32; without it no HLSL compiles`);
++            Logger.warn(LogCategory.D3D9,
++                `D3DXCompileShader: ${D3DX_COMPILER_DLL} unavailable, limited SM3 subset only`);
+             return 0;
+@@ -210,2 +210,3 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
+                 if (!d3dCompile) {
++                    if (trySimpleShader(process, mem, args)) return 0;
+                     if (ppErrorMsgs) {
+diff --git a/src/worker/modules/d3dx9/index.ts b/src/worker/modules/d3dx9/index.ts
+index f3e7063..14f218e 100644
+--- a/src/worker/modules/d3dx9/index.ts
++++ b/src/worker/modules/d3dx9/index.ts
+@@ -12,2 +12,3 @@ import { createSurfaceExports } from './surfaces';
+ import { createTextureExports } from './textures';
++import { createMemoryExports } from './memory-textures';
+ import { createEffectExports, resetEffectState } from './effects';
+@@ -52,2 +53,3 @@ export class D3dx9 implements IModule {
+         Object.assign(this.exports, createTextureExports());
++        Object.assign(this.exports, createMemoryExports(process));
+         Object.assign(this.exports, createEffectExports(process));

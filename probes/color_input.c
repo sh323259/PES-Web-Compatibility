@@ -6,6 +6,16 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <d3d9.h>
+#ifdef RUNTIME_HLSL
+#include <d3dx9.h>
+static ID3DXBuffer *compile(const char *source, UINT n, const char *profile) {
+    ID3DXBuffer *code = NULL;
+    HRESULT hr = D3DXCompileShader(source, n, NULL, NULL, "paint", profile,
+                                   0, &code, NULL, NULL);
+    if (FAILED(hr) || !code || ID3DXBuffer_GetBufferSize(code) < 8) ExitProcess(13);
+    return code;
+}
+#endif
 
 #ifdef DRAW_SM3
 /* vs_3_0: dcl_position v0; dcl_position o0; mov o0, v0.
@@ -83,10 +93,32 @@ void start(void) {
         ExitProcess(12);
     if (FAILED(IDirect3DDevice9_CreateVertexDeclaration(device, layout, &decl)) ||
         FAILED(IDirect3DDevice9_SetVertexDeclaration(device, decl))) ExitProcess(8);
+#ifdef RUNTIME_HLSL
+    static const char position[] = "float4 paint(float4 p:POSITION0):POSITION{return p*float4(1,1,1,1);}";
+    static const char cold[] = "float4 paint():COLOR0{return float4(0.12549,0.37647,0.87843,1);}";
+    static const char hot[] = "float4 paint():COLOR0{return float4(0.5,0.25,0,1)+float4(0.5,0.25196,0.12549,0);}";
+    static const char unsupported[] = "float4 paint():COLOR0{return unknown_variable;}";
+    ID3DXBuffer *bad = NULL;
+    if (SUCCEEDED(D3DXCompileShader(unsupported,sizeof unsupported - 1,NULL,NULL,
+        "paint","ps_3_0",0,&bad,NULL,NULL)) || bad) ExitProcess(14);
+    ID3DXBuffer *v = compile(position, sizeof position-1, "vs_3_0");
+    ID3DXBuffer *p = compile(cold, sizeof cold-1, "ps_3_0");
+    ID3DXBuffer *q = compile(hot, sizeof hot-1, "ps_3_0");
+    IDirect3DPixelShader9 *alternate;
+    if (FAILED(IDirect3DDevice9_CreateVertexShader(device, ID3DXBuffer_GetBufferPointer(v), &vertex)) ||
+        FAILED(IDirect3DDevice9_SetVertexShader(device, vertex)) ||
+        FAILED(IDirect3DDevice9_CreatePixelShader(device, ID3DXBuffer_GetBufferPointer(p), &pixel)) ||
+        FAILED(IDirect3DDevice9_CreatePixelShader(device, ID3DXBuffer_GetBufferPointer(q), &alternate)))
+        ExitProcess(15);
+    ID3DXBuffer_Release(v);
+    ID3DXBuffer_Release(p);
+    ID3DXBuffer_Release(q);
+#else
     if (FAILED(IDirect3DDevice9_CreateVertexShader(device, vs, &vertex)) ||
         FAILED(IDirect3DDevice9_SetVertexShader(device, vertex))) ExitProcess(9);
     if (FAILED(IDirect3DDevice9_CreatePixelShader(device, ps, &pixel)) ||
         FAILED(IDirect3DDevice9_SetPixelShader(device, pixel))) ExitProcess(10);
+#endif
 #endif
     for (;;) {
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -105,7 +137,11 @@ void start(void) {
             color, 1.0f, 0))) ExitProcess(5);
 #ifdef DRAW_SM3
         if (FAILED(IDirect3DDevice9_BeginScene(device)) ||
+#ifdef RUNTIME_HLSL
+            FAILED(IDirect3DDevice9_SetPixelShader(device, pressed ? alternate : pixel)) ||
+#else
             FAILED(IDirect3DDevice9_SetPixelShaderConstantF(device, 0, pressed ? orange : blue, 1)) ||
+#endif
             FAILED(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1, vertices, sizeof vertices[0])) ||
             FAILED(IDirect3DDevice9_EndScene(device))) ExitProcess(11);
 #endif
@@ -118,6 +154,9 @@ done:
     IDirect3DVertexDeclaration9_Release(decl);
     IDirect3DVertexShader9_Release(vertex);
     IDirect3DPixelShader9_Release(pixel);
+#ifdef RUNTIME_HLSL
+    IDirect3DPixelShader9_Release(alternate);
+#endif
 #endif
     IDirect3DDevice9_Release(device);
     IDirect3D9_Release(api);
