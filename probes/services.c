@@ -144,6 +144,9 @@ static void graphics(IDirect3DDevice9 *device) {
 #include "storage_checks.h"
 #endif
 
+#ifdef CHECK_INIT
+#include "init48.h"
+#endif
 #ifdef CHECK_COMPAT
 #include "compat47.h"
 #endif
@@ -168,7 +171,9 @@ void start(void) {
     if (!window || !api || FAILED(IDirect3D9_CreateDevice(api, 0, D3DDEVTYPE_HAL, window,
         D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &device))) ExitProcess(2);
     for (int i = 0; i < 10; ++i) status[i] = FAIL;
-#ifdef CHECK_COMPAT
+#ifdef CHECK_INIT
+    checkInit();
+#elif defined(CHECK_COMPAT)
     checkCompat();
 #elif defined(CHECK_STORAGE)
     checkStorage();
@@ -196,7 +201,7 @@ void start(void) {
             DispatchMessageA(&msg);
         }
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) ExitProcess(0);
-#if !defined(CHECK_TEXTURES) && !defined(CHECK_STORAGE) && !defined(CHECK_COMPAT)
+#if !defined(CHECK_TEXTURES) && !defined(CHECK_STORAGE) && !defined(CHECK_COMPAT) && !defined(CHECK_INIT)
         pollInput();
 #endif
         IDirect3DDevice9_Clear(device, 0, NULL, D3DCLEAR_TARGET, 0xff101820, 1, 0);

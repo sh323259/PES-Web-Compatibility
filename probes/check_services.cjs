@@ -7,6 +7,7 @@ const deps = createRequire(path.resolve(process.argv[2] || ".", "package.json"))
 const { chromium } = deps("playwright-core");
 const { PNG } = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
+const init = process.argv.includes("--init");
 const compat = process.argv.includes("--compat");
 const httpMode = process.argv.includes("--winhttp");
 const filters = process.argv.includes("--filters");
@@ -77,7 +78,7 @@ async function run() {
             await page.waitForFunction(()=>typeof window.loadApp === "function" && !!window.worker);
             await page.mouse.click(480,360);
             await page.evaluate(url=>window.loadApp(url), filters ? "/filters.wgb" : textures ? "/textures.wgb" :
-                compat ? "/compat47.wgb" : httpMode ? "/http.wgb" : "/services.wgb");
+                init ? "/init48.wgb" : compat ? "/compat47.wgb" : httpMode ? "/http.wgb" : "/services.wgb");
         }
         await boot();
         if (textures || filters) {
@@ -85,9 +86,10 @@ async function run() {
             assert.deepEqual(checks, Array(10).fill("ok"));
             return;
         }
-        if (compat) {
-            const checks = await sample(page,"compat47");
-            fs.writeFileSync("build/compat47.json", JSON.stringify({edge:browser.version(),checks}));
+        if (compat || init) {
+            const phase = init ? "init48" : "compat47";
+            const checks = await sample(page,phase);
+            fs.writeFileSync("build/"+phase+".json", JSON.stringify({edge:browser.version(),checks}));
             assert.deepEqual(checks,Array(10).fill("ok"));
             return;
         }
