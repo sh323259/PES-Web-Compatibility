@@ -26,7 +26,12 @@ static void NTAPI second(void *base, DWORD reason, void *reserved) { mark(FIRST+
 static DWORD slot, initial = 1;
 static PIMAGE_TLS_CALLBACK callbacks[] = {first,second,NULL};
 __attribute__((used)) const IMAGE_TLS_DIRECTORY32 _tls_used = {
-    (DWORD)&initial,(DWORD)(&initial+1),(DWORD)&slot,(DWORD)callbacks,0,0
+#if defined(EMPTY_DLL_TLS) && defined(HELPER)
+    0,0,
+#else
+    (DWORD)&initial,(DWORD)(&initial+1),
+#endif
+    (DWORD)&slot,(DWORD)callbacks,0,0
 };
 #endif
 
@@ -36,7 +41,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved) {
     return TRUE;
 }
 __declspec(dllexport) DWORD __cdecl Finish(void) {
+#ifndef NOIMPORT
     (void)GetCurrentProcessId(); // Retain a normal kernel32 import in the DLL.
+#endif
     mark(7, DLL_PROCESS_ATTACH);
     return sequence;
 }

@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-**[Phase 4.10](docs/PHASE4_10.md) · 2026-12-13**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+**[Phase 4.10.1](docs/PHASE4_10_1.md) · 2026-12-13**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
 
 Windows용 Edge에서 자체 제작한 32비트 프로그램으로 그래픽, 입력, 저장, 초기화와 오류 진단을 시험했다. **PES 2013의 실제 경기 실행과 Android 성능은 아직 검증하지 않았다.** 게임 파일과 실행용 번들은 제공하지 않는다.
 
@@ -74,7 +74,7 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
-정적 초기화 순서를 검증했다. [후속 실험](NEXT_TASK.md)에서 스레드별 콜백과 대기 동작을 확인한다.
+정적 초기화와 보조 스레드의 정상 반환 순서를 확인했다. [다음 과제](NEXT_TASK.md)는 통합 실행 검증이다.
 
 ## 외부 구성 요소
 

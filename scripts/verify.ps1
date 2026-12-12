@@ -1,11 +1,12 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls)
+param([switch]$Browser, [switch]$Tls, [switch]$Threads)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
+    if ($Threads) { $Tls = $true }
     if ($Tls) { $Browser = $true }
     if ($Browser) {
         foreach ($name in 'init48','compat47','exit-49','wait-49','fault-49') {
@@ -25,5 +26,10 @@ try {
         python probes/native410.py
         node probes/check_tls410.cjs ../lab
     }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls)"
+    if ($Threads) {
+        ./probes/build_thread4101.ps1
+        python probes/native410.py --threads
+        node probes/check_tls410.cjs ../lab --threads
+    }
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads)"
 } finally { Pop-Location }

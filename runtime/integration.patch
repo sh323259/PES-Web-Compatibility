@@ -804,3 +804,163 @@ diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
      }
 
      /**
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -314,6 +314,20 @@
+      */
+     private pendingDllInits: DllInitEntry[] = [];
+     private bootImagesLoaded = false;
++    private readonly threadTls = new Map<LoadedPEModule, DllInitEntry[]>();
++
++    // Only statically loaded images with registered callbacks. A reused base address
++    // must never cause the replacement module to inherit the old callback list.
++    threadNotifications() {
++        const dlls: DllInitEntry[][] = [];
++        const exe: DllInitEntry[] = [];
++        for (const [mod, entries] of this.threadTls) {
++            if (this.moduleRegistry?.getByBase(mod.baseAddress) !== mod) continue;
++            if (mod.isExecutable) exe.push(...entries);
++            else dlls.push(entries);
++        }
++        return { attach: [...dlls.flat(), ...exe], detach: [...dlls.reverse().flat(), ...exe] };
++    }
+
+     constructor(getMemory: () => Uint8Array, thunkGenerator: ThunkGenerator, apiRegistry: APIRegistry) {
+         this.getMemory = getMemory;
+@@ -479,6 +493,7 @@
+
+     async loadExecutable(peData: Uint8Array): Promise<LoadedModule> {
+         this.bootImagesLoaded = false;
++        this.threadTls.clear();
+         const peView = new DataView(peData.buffer, peData.byteOffset, peData.byteLength);
+
+         // Verify DOS Header
+@@ -951,12 +966,16 @@
+             // Runtime LoadLibrary* path can defer this to thunk-dispatcher callback flow.
+             Logger.startupTrace("dll_mapped", dllNameLower);
+             // Imports have now queued their own initializers. Static attach only.
+-            if (invokeDllMain && !runTime && tlsTable) {
++            // The import-free DLL control runs DllMain only on the Windows reference host.
++            if (invokeDllMain && !runTime && tlsTable && importDirRVA !== 0) {
+                 this.queueStartupTls(tlsTable, baseAddress, sizeOfImage, dllNameLower, sections);
+             }
+             if (invokeDllMain && entryPointRVA !== 0) {
+                 Logger.startupTrace("dll_queued", dllNameLower);
+                 module.initialized = true;
++                if (!runTime) this.threadTls.get(module)?.push({
++                    baseAddress, entryPoint: baseAddress + entryPointRVA, name: dllNameLower,
++                });
+                 this.pendingDllInits.push({
+                     baseAddress,
+                     entryPoint: baseAddress + entryPointRVA,
+@@ -1249,6 +1268,8 @@
+         for (let ptr = table; ptr >= baseAddress && ptr + 4 <= end; ptr += 4) {
+             const entryPoint = view.getUint32(ptr, true);
+             if (!entryPoint) {
++                const mod = this.moduleRegistry?.getByBase(baseAddress);
++                if (mod && entries.length) this.threadTls.set(mod, entries.slice());
+                 this.pendingDllInits.push(...entries);
+                 return;
+             }
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -215,6 +215,7 @@
+     // at 0x7c07").
+     private threadExitStubAddr = 0;
+     private readonly threadExitStubSize = 32;
++    private attachStub?: { key: string; address: number };
+     private readonly defaultStackSize = 1024 * 1024;
+     /** One unmapped page below each thread stack (Windows' PAGE_GUARD page). */
+     private static readonly STACK_GUARD = 0x1000;
+@@ -953,6 +954,7 @@
+         // If we keep a stale threadExitStubAddr, the next writeThreadExitStub() (CreateThread)
+         // overwrites guest HEAP/COM memory at that address → vtable corruption → EIP 0x7c07.
+         this.threadExitStubAddr = 0;
++        this.attachStub = undefined;
+     }
+
+     // ═══════════════════════════════════════════════════════════════════════
+@@ -2228,13 +2230,51 @@
+         return this.imageStackReserve;
+     }
+
++    // Guest stdcall wrapper for Win32 CreateThread. Scheduler-internal workers bypass it.
++    // Arguments are (parameter, startAddress); preserve the worker result across detach.
++    private threadAttachWrapper(): number {
++        const process = this.process!;
++        const plan = process.loader?.threadNotifications?.();
++        if (!plan?.attach.length) return 0;
++        const key = JSON.stringify(plan);
++        if (this.attachStub?.key === key) return this.attachStub.address;
++        const bytes: number[] = [];
++        const word = (v: number) => bytes.push(v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24);
++        function notify(entries: typeof plan.attach, reason: number) {
++            for (const entry of entries) {
++                bytes.push(0x6a, 0, 0x6a, reason, 0x68); // reserved=NULL, reason, module
++                word(entry.baseAddress);
++                bytes.push(0xb8);
++                word(entry.entryPoint);
++                bytes.push(0xff, 0xd0); // call stdcall callback
++            }
++        }
++        notify(plan.attach, 2);
++        bytes.push(0xff, 0x74, 0x24, 4); // push parameter
++        bytes.push(0xff, 0x54, 0x24, 12); // call startAddress
++        bytes.push(0x50); // save EAX
++        notify(plan.detach, 3);
++        bytes.push(0x58, 0xc2, 8, 0); // restore EAX, return to scheduler exit stub
++        const address = process.memory.alloc(bytes.length, 'THUNK_DATA') >>> 0;
++        if (!address) throw new Error("No thread notification storage");
++        process.getCurrentMemory().set(bytes, address);
++        invalidateGuestCode(address, bytes.length);
++        this.attachStub = {key, address};
++        return address;
++    }
++
+     createThread(
+         startAddress: number, parameter: number, stackSize: number,
+-        creationFlags: number, outThreadId: number, memory: Uint8Array
++        creationFlags: number, outThreadId: number, memory: Uint8Array, notify = false
+     ): number {
+         if (!this.process) return 0;
+         this.writeThreadExitStub();
+
++        let wrapper = 0;
++        if (notify) {
++            try { wrapper = this.threadAttachWrapper(); }
++            catch { return 0; }
++        }
+         const size = threadStackReserve(stackSize, creationFlags, this.imageStackReserve, this.defaultStackSize);
+         // Windows puts a PAGE_GUARD page below every thread stack, so an overflow raises
+         // STATUS_STACK_OVERFLOW at the moment it happens. Without one the overflow is
+@@ -2255,6 +2295,7 @@
+         // Set up stack: [parameter, exitStubAddr]
+         const view = new DataView(memory.buffer, memory.byteOffset, memory.byteLength);
+         let esp = stackTop;
++        if (wrapper) { esp -= 4; view.setUint32(esp, startAddress, true); }
+         esp -= 4; view.setUint32(esp, parameter >>> 0, true);
+         esp -= 4; view.setUint32(esp, this.threadExitStubAddr >>> 0, true);
+
+@@ -2264,7 +2305,7 @@
+         } as KernelThreadObject);
+
+         const isSuspended = (creationFlags & CREATE_SUSPENDED) !== 0;
+-        const context = createInitialContext(startAddress, esp);
++        const context = createInitialContext(wrapper || startAddress, esp);
+
+         let tebAddress = 0;
+         if (this.process.memory) {
+diff --git a/src/worker/modules/kernel32/process/process.ts b/src/worker/modules/kernel32/process/process.ts
+--- a/src/worker/modules/kernel32/process/process.ts
++++ b/src/worker/modules/kernel32/process/process.ts
+@@ -1347,7 +1347,7 @@
+             dwStackSize,
+             dwCreationFlags,
+             lpThreadId,
+-            mem
++            mem, true
+         );
+
+         if (handle === 0) {

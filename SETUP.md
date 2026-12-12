@@ -48,3 +48,6 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 ## 선택 검사
 
 [Phase 4.10](docs/PHASE4_10.md)에서 pefile과 -Tls를 사용해 직접 빌드한 x86 예제를 Windows와 Edge에서 비교한다.
+
+
+[Phase 4.10.1](docs/PHASE4_10_1.md)은 같은 준비 후 `./scripts/verify.ps1 -Threads`로 실행한다. -Tls와 -Browser를 포함한다. 직접 빌드한 스레드, 동기화와 DLL 대조 예제를 Windows에서도 실행한다.
