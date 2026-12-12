@@ -77,3 +77,16 @@ index f3e7063..14f218e 100644
          Object.assign(this.exports, createTextureExports());
 +        Object.assign(this.exports, createMemoryExports(process));
          Object.assign(this.exports, createEffectExports(process));
+diff --git a/src/worker/modules/d3dx9/textures.ts b/src/worker/modules/d3dx9/textures.ts
+index c075885..bf75161 100644
+--- a/src/worker/modules/d3dx9/textures.ts
++++ b/src/worker/modules/d3dx9/textures.ts
+@@ -4,2 +4,3 @@
+
++import { filterLevels } from './surface-filter';
+ import { ThunkImplementation } from '../../core/thunking/thunk-dispatcher';
+@@ -243,3 +244,3 @@ export function createTextureExports(): Record<string, ThunkImplementation> {
+     exports['D3DXFilterTexture'] = (_ctx, _mem, args) => {
+-        return d3dxFilterTexture(args[0] >>> 0, args[2] >>> 0, args[3] >>> 0);
++        return filterLevels(args[0] >>> 0, args[2] >>> 0, args[3] >>> 0);
+     };

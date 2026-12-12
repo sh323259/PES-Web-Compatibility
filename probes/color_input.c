@@ -164,6 +164,9 @@ done:
     IDirect3DVertexShader9_Release(vertex);
     IDirect3DPixelShader9_Release(pixel);
 #ifdef SAMPLE_TEXTURE
+#ifdef SAMPLE_FILTERS
+    IDirect3DTexture9_Release(smooth);
+#endif
     ID3DXConstantTable_Release(colors);
     IDirect3DTexture9_Release(texture);
 #elif defined(RUNTIME_HLSL)

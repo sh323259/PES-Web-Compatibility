@@ -8,6 +8,7 @@ const { chromium } = deps("playwright-core");
 const { PNG } = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
 const httpMode = process.argv.includes("--winhttp");
+const filters = process.argv.includes("--filters");
 const textures = process.argv.includes("--textures");
 
 function instruments() {
@@ -74,12 +75,12 @@ async function run() {
             await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
             await page.waitForFunction(()=>typeof window.loadApp === "function" && !!window.worker);
             await page.mouse.click(480,360);
-            await page.evaluate(url=>window.loadApp(url), textures ? "/textures.wgb" :
+            await page.evaluate(url=>window.loadApp(url), filters ? "/filters.wgb" : textures ? "/textures.wgb" :
                 httpMode ? "/http.wgb" : "/services.wgb");
         }
         await boot();
-        if (textures) {
-            const checks = await sample(page, "textures");
+        if (textures || filters) {
+            const checks = await sample(page, filters ? "filters" : "textures");
             assert.deepEqual(checks, Array(10).fill("ok"));
             return;
         }

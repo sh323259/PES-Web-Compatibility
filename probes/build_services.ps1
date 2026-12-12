@@ -2,16 +2,17 @@ param(
     [string]$Zig = 'zig.exe',
     [string]$BottleShip = '../bottleship-v080',
     [switch]$WinHttp,
-    [switch]$Textures
+    [switch]$Textures,
+    [switch]$Filters
 )
 $ErrorActionPreference = 'Stop'
 $zigPath = (Get-Command $Zig).Source
 $include = Join-Path (Split-Path $zigPath) 'lib/libc/include/any-windows-any'
 $runtime = (Resolve-Path -LiteralPath $BottleShip).Path
-if ($Textures -and $WinHttp) { throw 'Choose one probe variant' }
-$name = if ($Textures) { 'textures' } elseif ($WinHttp) { 'http' } else { 'services' }
+if (($Filters -and ($WinHttp -or $Textures)) -or ($Textures -and $WinHttp)) { throw 'Choose one probe variant' }
+$name = if ($Filters) { 'filters' } elseif ($Textures) { 'textures' } elseif ($WinHttp) { 'http' } else { 'services' }
 $flags = @('cc','-target','x86-windows-gnu','-Os','-nostdlib','-isystem',$include)
-$extra = if ($Textures) { @('-DCHECK_TEXTURES','-ld3dx9_43') } elseif ($WinHttp) { @('-DCHECK_WINHTTP','-lwinhttp') } else { @() }
+$extra = if ($Filters) { @('-DCHECK_TEXTURES','-DCHECK_FILTERS','-ld3dx9_43') } elseif ($Textures) { @('-DCHECK_TEXTURES','-ld3dx9_43') } elseif ($WinHttp) { @('-DCHECK_WINHTTP','-lwinhttp') } else { @() }
 $stage = Join-Path 'build' ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path "$stage/rom" -Force | Out-Null
 & $zigPath @flags '-Wl,--entry,DllMain@12' -shared probes/helper.c -o "$stage/probehelper.dll" -lkernel32

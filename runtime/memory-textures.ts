@@ -8,11 +8,11 @@ import { createGuestCubeTexture } from '../d3d9/resources';
 import { createGuestVolumeTexture } from '../d3d9/volume';
 import { getVolumeLevel, volumeLevelParents, volumeTextureResources } from '../d3d9/volume-resources';
 import { createTextureRequirementExports } from './texture-requirements';
+import { dxtBlockBytes } from '../../backends/webgpu/shared/dxt';
+import { isBC, pixelSize, transfer, validateFilter, UNAVAILABLE as NOT_AVAILABLE } from './surface-filter';
 
 const DEFAULT = 0xffffffff;
-const NOT_AVAILABLE = 0x8876086a;
 const OUT_OF_MEMORY = 0x8007000e;
-const ARGB = 21, XRGB = 22, RGB565 = 23;
 type Box = { x: number; y: number; z: number; w: number; h: number; d: number };
 
 function region(ptr: number, volume: boolean): Box | null {
@@ -24,50 +24,6 @@ function region(ptr: number, volume: boolean): Box | null {
     const x = at(0), y = at(4), z = volume ? at(16) : 0;
     const w = at(8)-x, h = at(12)-y, d = volume ? at(20)-z : 1;
     return x >= 0 && y >= 0 && z >= 0 && w > 0 && h > 0 && d > 0 ? {x,y,z,w,h,d} : null;
-}
-
-function pixelSize(format: number): number {
-    return format === RGB565 ? 2 : format === ARGB || format === XRGB ? 4 : 0;
-}
-
-function copyPixels(src: Uint8Array, dstBase: number, box: Box, srcPitch: number, srcSlice: number,
-                    dstPitch: number, dstSlice: number, from: number, to: number, key: number): number {
-    const srcSize = pixelSize(from), dstSize = pixelSize(to);
-    const length = box.w * dstSize;
-    if (!dstBase || dstPitch < length || (box.d > 1 && dstSlice < dstPitch * box.h)) return INVALID;
-    const view = new DataView(src.buffer, src.byteOffset, src.byteLength);
-    const direct = from === to && !key;
-    const line = new Uint8Array(direct ? 0 : length);
-    const out = new DataView(line.buffer);
-    for (let z = 0; z < box.d; z++) {
-        for (let y = 0; y < box.h; y++) {
-            const start = z * srcSlice + y * srcPitch;
-            const dest = dstBase + z * dstSlice + y * dstPitch;
-            if (!direct) {
-                for (let x = 0; x < box.w; x++) {
-                    const p = start + x * srcSize;
-                    let color: number;
-                    if (from === RGB565) {
-                        const v = view.getUint16(p, true);
-                        const r = v >>> 11, g = (v >>> 5) & 63, b = v & 31;
-                        color = 0xff000000 | ((r << 3 | r >>> 2) << 16)
-                            | ((g << 2 | g >>> 4) << 8) | (b << 3 | b >>> 2);
-                    } else {
-                        color = view.getUint32(p, true);
-                        if (from === XRGB) color |= 0xff000000;
-                    }
-                    if (key && (color >>> 0) === key) color &= 0xffffff;
-                    if (to === RGB565) {
-                        out.setUint16(x * 2, (color >>> 8 & 0xf800) | (color >>> 5 & 0x7e0)
-                            | (color >>> 3 & 31), true);
-                    } else out.setUint32(x * 4, to === XRGB ? color | 0xff000000 : color, true);
-                }
-            }
-            if (Mem.writeBytes(dest, direct ? src.subarray(start, start + length) : line) !== length)
-                return INVALID;
-        }
-    }
-    return 0;
 }
 
 export function createMemoryExports(process: Process): Record<string, ThunkImplementation> {
@@ -116,20 +72,36 @@ export function createMemoryExports(process: Process): Record<string, ThunkImple
         const info = level ?? meta;
         if (!info) return INVALID;
         const destFormat = parent ? volumeTextureResources.get(parent.texturePtr)?.format : meta?.format;
-        if (!destFormat || !pixelSize(destFormat) || !pixelSize(format)) return NOT_AVAILABLE;
+        const compressed = isBC(format);
+        if (!destFormat || (!pixelSize(destFormat) && !isBC(destFormat)) ||
+            (!pixelSize(format) && !compressed)) return NOT_AVAILABLE;
         const depth = level?.depth ?? 1;
         const dst = dstPtr ? region(dstPtr, volume) :
             {x:0, y:0, z:0, w:info.width, h:info.height, d:depth};
         if (!dst || dst.x+dst.w > info.width || dst.y+dst.h > info.height || dst.z+dst.d > depth)
             return INVALID;
-        // Equal-size copies only. Do not silently approximate scaling, sRGB or dithering.
-        if (src.w !== dst.w || src.h !== dst.h || src.d !== dst.d ||
-            (filter !== DEFAULT && (filter < 1 || filter > 5))) return NOT_AVAILABLE;
-        const bytes = pixelSize(format);
-        if (pitch < (src.x + src.w)*bytes || (volume && slice < (src.y+src.h)*pitch)) return INVALID;
-        const start = base + src.z*slice + src.y*pitch + src.x*bytes;
-        const span = (src.d-1)*slice + (src.h-1)*pitch + src.w*bytes;
+        if (volume && (compressed || isBC(destFormat) || src.w !== dst.w || src.h !== dst.h || src.d !== dst.d))
+            return NOT_AVAILABLE;
+        const filterHr = validateFilter(filter,src.w,src.h,dst.w,dst.h);
+        if (filterHr) return filterHr;
+        if (isBC(destFormat)) {
+            // A partial edge block belongs to this surface only at its right/bottom edge.
+            if (format !== destFormat || src.w !== dst.w || src.h !== dst.h || key ||
+                src.x%4 || src.y%4 || dst.x%4 || dst.y%4 ||
+                (dst.w%4 && dst.x+dst.w !== info.width) || (dst.h%4 && dst.y+dst.h !== info.height))
+                return NOT_AVAILABLE;
+        }
+        const unit = compressed ? 4 : 1;
+        const bytes = compressed ? dxtBlockBytes(format) : pixelSize(format);
+        const left = Math.floor(src.x/unit), top = Math.floor(src.y/unit);
+        const right = Math.ceil((src.x+src.w)/unit), bottom = Math.ceil((src.y+src.h)/unit);
+        if (pitch < right*bytes || (volume && slice < bottom*pitch)) return INVALID;
+        const start = base + src.z*slice + top*pitch + left*bytes;
+        const span = (src.d-1)*slice + (bottom-top-1)*pitch + (right-left)*bytes;
         if (start + span > mem.length || start + span > 0x100000000) return INVALID;
+        if (Math.max(src.w,src.h,dst.w,dst.h) > 16384) return NOT_AVAILABLE;
+        const rowBytes = isBC(destFormat) ? Math.ceil(dst.w/4)*dxtBlockBytes(destFormat) :
+            dst.w*pixelSize(destFormat);
         const api = process.getModule('d3d9')?.exports;
         const lock = api?.[volume ? 'IDirect3DVolume9_LockBox' : 'IDirect3DSurface9_LockRect'];
         const unlock = api?.[volume ? 'IDirect3DVolume9_UnlockBox' : 'IDirect3DSurface9_UnlockRect'];
@@ -143,8 +115,16 @@ export function createMemoryExports(process: Process): Record<string, ThunkImple
             try {
                 const data = Mem.readBytes(start, span);
                 const ptr = Mem.readUint32(tmp + (volume ? 8 : 4));
-                if (ptr && data) result = copyPixels(data, ptr, dst, pitch, slice,
-                    Mem.readUint32(tmp) ?? 0, volume ? Mem.readUint32(tmp+4) ?? 0 : 0, format, destFormat, key);
+                const dstPitch = Mem.readUint32(tmp) ?? 0;
+                const dstSlice = volume ? Mem.readUint32(tmp+4) ?? 0 : 0;
+                if (ptr && data && dstPitch >= rowBytes && (dst.d === 1 || dstSlice >= dstPitch*dst.h)) {
+                    for (let z = 0; z < dst.d; z++) {
+                        result = transfer(data.subarray(z*slice),pitch,src,format,dst.w,dst.h,
+                            destFormat,filter,key,(y,row) =>
+                                Mem.writeBytes(ptr+z*dstSlice+y*dstPitch,row) === row.length);
+                        if (result) break;
+                    }
+                }
             } finally {
                 const released = await unlock(ctx, mem, [target]);
                 if (released !== 0) result = typeof released === 'number' ? released : INVALID;

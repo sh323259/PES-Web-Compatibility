@@ -135,6 +135,9 @@ static void graphics(IDirect3DDevice9 *device) {
 
 #ifdef CHECK_TEXTURES
 #include "texture_checks.h"
+#ifdef CHECK_FILTERS
+#include "filter_checks.h"
+#endif
 #endif
 
 void start(void) {
@@ -157,7 +160,9 @@ void start(void) {
     if (!window || !api || FAILED(IDirect3D9_CreateDevice(api, 0, D3DDEVTYPE_HAL, window,
         D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &device))) ExitProcess(2);
     for (int i = 0; i < 10; ++i) status[i] = FAIL;
-#ifdef CHECK_TEXTURES
+#ifdef CHECK_FILTERS
+    checkBlocks(device);
+#elif defined(CHECK_TEXTURES)
     textureChecks(device);
 #else
     storage();

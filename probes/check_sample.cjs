@@ -9,7 +9,9 @@ const {PNG} = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
 const normal = ["2080e0", "20d080", "f06040", "e0c040"];
 const dark = ["104070", "106840", "783020", "706020"];
-const points = [[.35,.35],[.65,.35],[.35,.65],[.65,.65],[.08,.5],[.92,.5],[.5,.08],[.5,.92]];
+const filters = process.argv.includes("--filters");
+const probes = filters ? [.359375,.640625] : [.35,.65];
+const points = [...probes.flatMap(y=>probes.map(x=>[x,y])),[.08,.5],[.92,.5],[.5,.08],[.5,.92]];
 
 async function frame(page, label, expected) {
     const deadline = Date.now()+16000;
@@ -52,6 +54,21 @@ async function check(browser, preset) {
         if (!await page.evaluate(async () => crossOriginIsolated && !!await navigator.gpu?.requestAdapter()))
             throw Error("Missing WebGPU or cross-origin isolation");
         await page.waitForFunction(() => typeof window.loadApp === "function" && !!window.worker);
+        if (filters) {
+            // RGB565 anchors expanded by hand. The 8x8 output texels at (2,2),
+            // (5,2), (2,5), (5,5) mix their nearest neighbors with 7:1 weights.
+            const anchors = [[33,130,255],[0,255,132],[255,65,66],[255,211,0]];
+            const hex = channels => Buffer.from(channels).toString("hex");
+            const linear = anchors.map((row,i) => hex(row.map((c,j) =>
+                Math.round((49*c+7*anchors[i^1][j]+7*anchors[i^2][j]+anchors[i^3][j])/64))));
+            await page.evaluate(() => window.loadApp("/sampling.exe"));
+            await frame(page,"point",anchors.map(hex));
+            await page.keyboard.down("Space");
+            await frame(page,"linear",linear);
+            await page.keyboard.up("Space");
+            await frame(page,"point-restored",anchors.map(hex));
+            return;
+        }
         await page.evaluate(() => window.loadApp("/sample.exe"));
         if (!touch) {
             await frame(page,"desktop",normal);
@@ -112,6 +129,7 @@ async function check(browser, preset) {
     const browser = await chromium.launch({channel:"msedge",headless:true});
     try {
         console.log("Edge",browser.version());
+        if (filters) return await check(browser,null);
         await check(browser,"pad");
         await check(browser,null);
         await check(browser,"dpad-buttons");
