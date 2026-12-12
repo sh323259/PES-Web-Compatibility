@@ -11,6 +11,10 @@ Windows용 Edge에서 자체 제작한 32비트 프로그램으로 그래픽, �
 | 시작 중 멈춤과 종료 구분 | [Windows 초기화](docs/PHASE4_8.md) · [자동 진단](docs/PHASE4_9.md) |
 | 그래픽과 성능 검증 범위 | [단계별 변경 이력](CHANGELOG.md) |
 
+## 다른 AI에서 이어서 개발하기
+
+[인수인계 시작](HANDOFF.md) · [환경 구성](SETUP.md) · [다음 작업](NEXT_TASK.md) · [조사 자료 색인](research/INDEX.md)
+
 ## 목표
 
 사용자가 적법하게 보유한 한국어·최신 시즌 패치가 적용된 PC판 PES 2013을 사례로, **로컬 브라우저 기반의 Windows 프로그램 호환 환경**과 기존 오픈소스 포팅 기술의 적용 가능성을 평가한다. 장기 목표는 원격 스트리밍이 아닌 휴대폰 자체에서 처리되는 실행 환경과 편리한 터치 컨트롤을 검토하는 것이다.
@@ -20,7 +24,7 @@ Windows용 Edge에서 자체 제작한 32비트 프로그램으로 그래픽, �
 ## 프로젝트 구조
 
 ```
-AGENTS.md                      Codex가 따라야 할 프로젝트 규칙
+AGENTS.md                      AI가 따라야 할 프로젝트 규칙
 docs/RESEARCH.md               조사된 공개 프로젝트와 비교
 docs/ROADMAP.md                단계별 목표와 판단 기준
 tools/inspect_installation.py  읽기 전용 설치 폴더 검사 CLI

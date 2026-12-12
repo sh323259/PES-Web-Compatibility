@@ -1,0 +1,22 @@
+#requires -Version 7.4
+param([switch]$Browser)
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+Push-Location (Join-Path $PSScriptRoot '..')
+try {
+    python -m unittest discover -s tests -v
+    python tools/inspect_installation.py --help | Out-Null
+    if ($Browser) {
+        foreach ($name in 'init48','compat47','exit-49','wait-49','fault-49') {
+            if (!(Test-Path "../bottleship-v080/public/$name.wgb")) { throw "Missing $name. See SETUP.md." }
+        }
+        Invoke-WebRequest 'http://127.0.0.1:5174/' -TimeoutSec 10 | Out-Null
+        Push-Location '../bottleship-v080'
+        try { bun.exe run typecheck } finally { Pop-Location }
+        node probes/check_services.cjs ../lab --compat
+        node probes/check_services.cjs ../lab --init
+        try { node probes/check_diag49.cjs ../lab }
+        finally { if (Test-Path build/diag49.json) { python probes/report_diag49.py } }
+    }
+    Write-Host "Verification passed (Browser=$Browser)"
+} finally { Pop-Location }

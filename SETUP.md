@@ -1,0 +1,46 @@
+# 개발 환경 구성
+
+## 기본 검사
+
+루트에서 Python 3.12로 실행한다. 게임 파일이나 브라우저가 필요 없다.
+
+```powershell
+python -m unittest discover -s tests -v
+python tools/inspect_installation.py --help
+```
+
+PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 19개 통과다.
+
+## Windows 브라우저 검사
+
+검증 환경은 Windows, PowerShell 7.6, Python 3.12.6, Git, Node.js 24.22.1과 npm, Bun 1.4.5, Zig 0.14.1, Microsoft Edge다. Edge는 로컬에 설치하고 다른 명령은 PATH에 둔다. Zig 실행 파일 옆에 lib/libc/include/any-windows-any가 필요하다. 새 상위 폴더에서 시작한다.
+
+```powershell
+git clone https://github.com/sh323259/PES-Web-Compatibility.git
+Set-Location PES-Web-Compatibility
+./scripts/setup.ps1
+```
+
+스크립트는 GitHub와 패키지 레지스트리를 사용한다. 형제 폴더 ../bottleship-v080에 BottleShip과 vendor/v86을 받고 고정 커밋을 확인한다. 누적 패치 적용 후 ../lab에 playwright-core 1.66.0과 pngjs 7.0.0을 설치한다. Bun 잠금 파일로 의존성을 설치하고 predev 및 자체 번들 5개 빌드를 실행한다. 전역 도구와 [선택형 셰이더 컴파일러](docs/PHASE4.md)는 설치하지 않는다.
+
+첫 터미널에서 서버를 실행한다.
+
+```powershell
+Set-Location ../bottleship-v080
+bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
+```
+
+두 번째 터미널에서 프로젝트 루트로 이동해 실행한다.
+
+```powershell
+./scripts/verify.ps1 -Browser
+```
+
+기본 검사, 타입 검사, Phase 4.7·4.8 화면 검사와 4.9 진단을 실행한다. build/diag49.html과 build/diag49.json을 확인한다. 종료하려면 서버 창에서 Ctrl+C를 누른다. 전체 그래픽·성능·Android 시험은 포함하지 않는다.
+
+## 기존 환경과 오류 처리
+
+- 기존 4.9 환경은 서버를 켜고 검증만 실행한다. 번들이 없다면 [4.9 빌드 명령](docs/PHASE4_9.md)을 사용한다.
+- setup은 관리 표시가 없는 기존 lab이나 수정된 외부 소스에서 중지한다. 기존 폴더를 지우지 말고 별도 상위 폴더를 사용한다. 같은 설치에서 재실행하면 패치 해시를 확인하고 생성 파일과 예제 번들을 다시 만든다. 해시 표시는 로컬 편집까지 검사하지 않는다.
+- 새 클론에서 서브모듈이 비었다면 `git -C ../bottleship-v080 submodule update --init --recursive` 후 재시도한다. 5174가 사용 중이면 해당 프로세스의 소유자와 실행 위치를 확인한다.
+- 빌드·검사 실패 시 첫 오류와 실패 명령을 기록한다. 이전 build 결과의 수정 시각을 확인하고 새 결과로 혼동하지 않는다.
