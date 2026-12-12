@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> [Phase 4.8](docs/PHASE4_8.md)에서 UNC 경로 처리를 수정하고 자체 Windows 초기화 검사 10개를 통과했다. 실제 게임과 Android는 미검증이다.
+> [Phase 4.9](docs/PHASE4_9.md)에서 자체 x86 예제의 정상 종료·충돌·대기·첫 프레임 제출을 구분했다. 실제 게임과 Android는 미검증이다.
 >
 > 작성일: 2026-12-11
 

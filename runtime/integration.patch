@@ -609,3 +609,100 @@ index 7e64a7a..2bc5d04 100644
          Logger.verbose(LogCategory.KERNEL32, `GetFullPathNameW("${fileName}") -> "${fullPath}"`);
 
          const requiredChars = fullPath.length + 1; // including null
+diff --git a/src/worker/core/logger.ts b/src/worker/core/logger.ts
+index be74408..0b922bd 100644
+--- a/src/worker/core/logger.ts
++++ b/src/worker/core/logger.ts
+@@ -208,6 +208,18 @@ const BATCH_SIZE = 50;
+ const BATCH_TIMEOUT_MS = 16; // One frame at 60fps
+
+ class LoggerImpl {
++    private traceCount = 0;
++    // Enabled only in a disposable dev worker by the local Playwright probe.
++    startupTrace(stage: string, moduleName = "", api = ""): void {
++        if (!import.meta.env.DEV || !(globalThis as any).__startup49 || this.traceCount > 128) return;
++        const dll = moduleName.split(/[\\/]/).pop() || "";
++        globalThis.postMessage({
++            type: "startup49", stage: ++this.traceCount > 128 ? "truncated" : stage,
++            dll: /^[\w.-]{1,80}$/.test(dll) ? dll : "",
++            api: /^[\w@#$?.-]{1,100}$/.test(api) ? api : "",
++        });
++    }
++
+     private buffer: LogEntry[] = [];
+     private bufferSize = 50;
+     private globalLevel: LogLevel = LogLevel.NORMAL;
+@@ -508,6 +520,7 @@ class LoggerImpl {
+      * Log unimplemented API call - shows context buffer (unless globally disabled)
+      */
+     unimplemented(dllName: string, functionName: string): void {
++        this.startupTrace("unimplemented", dllName, functionName);
+         const message = `Unimplemented: ${dllName}!${functionName}`;
+         this.addToBuffer(LogCategory.THUNK, LogLevel.ERROR, message);
+         if (this.globalEnabled) {
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+index afb3050..f5dafb5 100644
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -617,6 +617,7 @@ export class PELoader {
+         const sizeOfStackReserve = peView.getUint32(optHeaderPtr + 72, true);
+
+         this.bootImagesLoaded = true;
++        Logger.startupTrace("pe_loaded");
+         return {
+             baseAddress,
+             entryPoint: baseAddress + entryPointRVA,
+@@ -945,7 +946,9 @@ export class PELoader {
+
+             // Queue DllMain for bootloader trampoline (runs as x86 code before EXE entry).
+             // Runtime LoadLibrary* path can defer this to thunk-dispatcher callback flow.
++            Logger.startupTrace("dll_mapped", dllNameLower);
+             if (invokeDllMain && entryPointRVA !== 0) {
++                Logger.startupTrace("dll_queued", dllNameLower);
+                 module.initialized = true;
+                 this.pendingDllInits.push({
+                     baseAddress,
+@@ -1175,6 +1178,7 @@ export class PELoader {
+         const endOfRawData = memView.getUint32(tlsDirAddr + 4, true);
+         const addressOfIndex = memView.getUint32(tlsDirAddr + 8, true);
+         const addressOfCallbacks = memView.getUint32(tlsDirAddr + 12, true);
++        if (addressOfCallbacks) Logger.startupTrace("tls_table");
+         const sizeOfZeroFill = memView.getUint32(tlsDirAddr + 16, true);
+
+         const templateSize = endOfRawData > startOfRawData ? endOfRawData - startOfRawData : 0;
+diff --git a/src/worker/modules/kernel32/module/module.ts b/src/worker/modules/kernel32/module/module.ts
+index ab2198b..f658831 100644
+--- a/src/worker/modules/kernel32/module/module.ts
++++ b/src/worker/modules/kernel32/module/module.ts
+@@ -907,6 +907,7 @@ function initModuleFunctions(): void {
+             return { value: module.baseAddress, stackCleanup: 12 };
+         };
+         const notFound = (): ThunkResult => {
++            Logger.startupTrace("dll_missing", dllName);
+             Logger.log(LogCategory.KERNEL32, `LoadLibraryExW("${dllName}"): NOT FOUND`);
+             system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
+             return { value: 0, stackCleanup: 12 };
+@@ -998,6 +999,7 @@ function initModuleFunctions(): void {
+             return { value: module.baseAddress, stackCleanup: 12 };
+         };
+         const notFound = (): ThunkResult => {
++            Logger.startupTrace("dll_missing", dllName);
+             Logger.log(LogCategory.KERNEL32, `LoadLibraryExA("${dllName}"): NOT FOUND`);
+             system.process!.lastError = 126;
+             return { value: 0, stackCleanup: 12 };
+@@ -1080,6 +1082,7 @@ function initModuleFunctions(): void {
+             return { value: module.baseAddress, stackCleanup: 4 };
+         };
+         const notFound = (): ThunkResult => {
++            Logger.startupTrace("dll_missing", dllName);
+             if (verbose) {
+                 Logger.verbose(LogCategory.KERNEL32, `LoadLibraryW("${dllName}") -> NOT FOUND`);
+             }
+@@ -1187,6 +1190,7 @@ function initModuleFunctions(): void {
+             return { value: module.baseAddress, stackCleanup: 4 };
+         };
+         const notFound = (): ThunkResult => {
++            Logger.startupTrace("dll_missing", dllName);
+             system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
+             Logger.log(
+                 LogCategory.KERNEL32,
