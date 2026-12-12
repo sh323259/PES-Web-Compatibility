@@ -9,13 +9,14 @@ import time
 from make_storage import memory_config
 
 
-def probe(mib, cycles, serve=False):
+def probe(mib, cycles, serve=False, flags=False, benchmark=False):
     memory_config(mib)
     root = Path("build/io45", str(mib)).resolve(strict=True)
     address = ("127.0.0.1", 5174)
     with socket.socket() as check:
         check.bind(address)
-    env = dict(os.environ, BS_WGB_ROOTS=str(root), VITE_BS_RAM_MB=str(mib))
+    env = dict(os.environ, BS_WGB_ROOTS=str(root), VITE_BS_RAM_MB=str(mib),
+               VITE_BS_CPU46_FLAGS="1" if flags else "0")
     proc = subprocess.Popen(["bun", "node_modules/vite/bin/vite.js", "--host", address[0],
                              "--port", str(address[1]), "--strictPort"],
                             cwd="../bottleship-v080", env=env,
@@ -38,8 +39,11 @@ def probe(mib, cycles, serve=False):
             except KeyboardInterrupt:
                 pass
             return
+        if benchmark:
+            subprocess.run(["node", "probes/check_jit.cjs", "../lab"], check=True)
+            return
         subprocess.run(["node", "probes/check_memory.cjs", "../lab", str(mib), str(cycles)],
-                       check=True)
+                       check=True, env=env)
     finally:
         proc.terminate()
         proc.wait(timeout=10)
@@ -51,8 +55,12 @@ if __name__ == "__main__":
                         default=[1536, 1024, 768])
     parser.add_argument("--cycles", type=int, default=3, choices=range(1, 31))
     parser.add_argument("--serve", action="store_true", help="Keep one selected development profile running")
+    parser.add_argument("--flags", action="store_true", help="Opt into integer JIT flag locals in the development worker")
+    parser.add_argument("--benchmark", action="store_true", help="Compare five CPU profiles using the Phase 4.6 probe")
     args = parser.parse_args()
+    if args.benchmark and (args.serve or args.flags or args.ram != [1024]):
+        parser.error("--benchmark requires --ram 1024 without --flags or --serve")
     if args.serve and len(args.ram) != 1:
         parser.error("--serve requires one --ram value")
     for profile in args.ram:
-        probe(profile, args.cycles, args.serve)
+        probe(profile, args.cycles, args.serve, args.flags, args.benchmark)

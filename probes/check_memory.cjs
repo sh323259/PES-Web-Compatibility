@@ -10,6 +10,7 @@ const {renderer}=require("./renderer.cjs");
 const origin="http://127.0.0.1:5174";
 const profile=Number(process.argv[3]), cycles=Number(process.argv[4]||3);
 assert.ok([768,1024,1536].includes(profile)&&Number.isInteger(cycles)&&cycles>0&&cycles<=30);
+const flags=process.env.VITE_BS_CPU46_FLAGS==="1";
 const root=path.resolve("build/io45",String(profile));
 const hash=buf=>createHash("sha256").update(buf).digest("hex");
 const reference=hash(fs.readFileSync("build/coast-base.png"));
@@ -62,6 +63,12 @@ async function cycle(context,cdp,mode,iteration) {
     const {wasm,guestDirty,gpu,sab,jsHeap}=fp;
     item.memory={wasm,guestDirty,buffers:gpu.bufferMB,textures:gpu.textureMB,sab:sab.totalMB,jsHeap};
     assert.equal(wasm.guestRamMB,profile);
+    if(flags) {
+        const cfg=await page.evaluate(()=>window.__BS__.harness.dbgCall("jitConfig"));
+        assert.equal(cfg.flagLocals,1);
+        assert.equal(cfg.jitDisabled,0);
+        item.flagLocals=cfg.flagLocals;
+    }
     if(mode==="large") {
         item.io=summarize(ranges);
         assert.equal(item.io.maxEnd,size);
@@ -90,7 +97,7 @@ async function run() {
         report.samples.push(await cycle(context,cdp,"coast",1));
         for(let i=1;i<=cycles;i++) report.samples.push(await cycle(context,cdp,"large",i));
         report.samples.push(report.samples.shift());
-        fs.writeFileSync("build/ram-"+profile+".json",JSON.stringify(report,null,2));
+        fs.writeFileSync((flags?"build/flags-ram-":"build/ram-")+profile+".json",JSON.stringify(report,null,2));
     } finally {await browser.close();}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

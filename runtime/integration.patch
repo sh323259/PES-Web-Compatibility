@@ -240,3 +240,35 @@ index 28028c1..d7ba7c0 100644
  function normalizeZipPath(path: string): string {
 +    if (!path.startsWith("/") && !path.startsWith("./") && !path.includes("\\")) return path;
      return path.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^\.\/+/, "");
+diff --git a/src/worker/emulator.worker.ts b/src/worker/emulator.worker.ts
+index dbf5c90..b2105fe 100644
+--- a/src/worker/emulator.worker.ts
++++ b/src/worker/emulator.worker.ts
+@@ -3052,6 +3052,11 @@ const initV86 = async (canvas: OffscreenCanvas) => {
+           }
+           // Host policy (iOS WebKit 27 gate / ?jit=). Same placement and reason as above.
+           const hostJitWrites = applyHostJitMode(cpu.wm.exports, hostJitMode);
++          // Opt-in integer workload profile. Leave production and restricted hosts unchanged.
++          if (import.meta.env?.DEV && import.meta.env?.VITE_BS_CPU46_FLAGS === "1" &&
++              hostJitMode === "on" && cpu.wm.exports.get_jit_config?.(0) === 0) {
++            preemptionManager.setFlagLocals(true);
++          }
+           if (hostJitWrites.length) {
+             Logger.log(LogCategory.SYSTEM, `[JIT] host mode "${hostJitMode}": set_jit_config ${hostJitWrites.map(([i, v]) => `${i}=${v}`).join(",")}`);
+           }
+diff --git a/src/worker/modules/kernel32/error.ts b/src/worker/modules/kernel32/error.ts
+index a966f4f..bffecbe 100644
+--- a/src/worker/modules/kernel32/error.ts
++++ b/src/worker/modules/kernel32/error.ts
+@@ -165,6 +165,11 @@ export const exports: Record<string, ThunkImplementation> = (() => {
+         const callerRet = (ctx?.esp && ctx.esp >= 0 && ctx.esp + 4 <= mem.length)
+             ? view.getUint32(ctx.esp, true) >>> 0
+             : 0;
++        // Local CPU probe: keep guest time intact and label only benchmark markers.
++        if (import.meta.env?.DEV && text.startsWith("CPU46 ")) {
++            Logger.warn(LogCategory.KERNEL32, `wallUs=${Math.round(performance.now()*1000)} ${text}`);
++            return 0;
++        }
+         Logger.warn(LogCategory.KERNEL32, `OutputDebugStringA(ret=0x${callerRet.toString(16)}): "${text}"`);
+         return 0;
+     };

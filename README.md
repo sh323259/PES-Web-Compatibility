@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> 2026-12-13 기준 · [Phase 4.5](docs/PHASE4_5.md)에서 합성 저장 예제와 3D 장면을 세 가지 게스트 RAM 설정으로 검증했다. 실제 게임 및 패치 구동은 미검증.
+> 2026-12-13 기준 · [Phase 4.6](docs/PHASE4_6.md)에서 x86 합성 연산 4종으로 JIT 설정을 비교했다. 실제 게임과 Android 성능은 미검증이다.
 >
 > 작성일: 2026-12-11
 
@@ -62,6 +62,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 선택 도구인 `tools/compare_imports.py`는 Python의 pefile과 Bun, 별도 BottleShip v0.8.0 소스를 사용한다. 기본 검사기와 요약 도구는 종전대로 표준 라이브러리만 필요하다. [실행 절차와 판정 기준](docs/PHASE3.md)을 참고한다.
 
 ## 다음 단계
+
+[Phase 4.6 CPU와 JIT](docs/PHASE4_6.md)에 정수 연산용 개발 옵션과 첫 실행·예열 후 성능 비교 절차를 정리했다.
 
 [Phase 4.5 메모리 프로필과 반복 실행](docs/PHASE4_5.md)에 개발 서버 RAM 설정과 저장 복구 검사를 정리했다.
 
