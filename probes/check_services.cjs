@@ -7,6 +7,7 @@ const deps = createRequire(path.resolve(process.argv[2] || ".", "package.json"))
 const { chromium } = deps("playwright-core");
 const { PNG } = deps("pngjs");
 const origin = "http://127.0.0.1:5174";
+const compat = process.argv.includes("--compat");
 const httpMode = process.argv.includes("--winhttp");
 const filters = process.argv.includes("--filters");
 const textures = process.argv.includes("--textures");
@@ -76,7 +77,7 @@ async function run() {
             await page.waitForFunction(()=>typeof window.loadApp === "function" && !!window.worker);
             await page.mouse.click(480,360);
             await page.evaluate(url=>window.loadApp(url), filters ? "/filters.wgb" : textures ? "/textures.wgb" :
-                httpMode ? "/http.wgb" : "/services.wgb");
+                compat ? "/compat47.wgb" : httpMode ? "/http.wgb" : "/services.wgb");
         }
         await boot();
         if (textures || filters) {
@@ -84,10 +85,17 @@ async function run() {
             assert.deepEqual(checks, Array(10).fill("ok"));
             return;
         }
+        if (compat) {
+            const checks = await sample(page,"compat47");
+            fs.writeFileSync("build/compat47.json", JSON.stringify({edge:browser.version(),checks}));
+            assert.deepEqual(checks,Array(10).fill("ok"));
+            return;
+        }
         if (httpMode) {
             const http = await sample(page,"winhttp");
             console.log("WinHTTP loader reached a frame. Platform call:",http[9]);
             assert.equal(http[8], "ok");
+            assert.equal(http[9], "ok");
             return;
         }
         const results = {};

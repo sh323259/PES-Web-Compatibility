@@ -272,3 +272,210 @@ index a966f4f..bffecbe 100644
          Logger.warn(LogCategory.KERNEL32, `OutputDebugStringA(ret=0x${callerRet.toString(16)}): "${text}"`);
          return 0;
      };
+diff --git a/src/worker/api/winhttp.api.ts b/src/worker/api/winhttp.api.ts
+new file mode 100644
+--- /dev/null
++++ b/src/worker/api/winhttp.api.ts
+@@ -0,0 +1,34 @@
++import { ModuleDescriptor, FunctionDescriptor, ParameterDescriptor } from "./types";
++
++const buildParams = (count: number): ParameterDescriptor[] => {
++    const params: ParameterDescriptor[] = [];
++    for (let i = 0; i < count; i++) {
++        params.push({ name: `arg${i}`, type: "u32" });
++    }
++    return params;
++};
++
++const makeFunc = (name: string, argCount: number, overrides: Partial<FunctionDescriptor> = {}): FunctionDescriptor => ({
++    ...overrides,
++    name,
++    params: overrides.params ?? buildParams(argCount),
++    returnType: overrides.returnType ?? "u32",
++    callingConvention: overrides.callingConvention ?? "stdcall",
++});
++
++export const winhttpModule: ModuleDescriptor = {
++    name: "winhttp",
++    functions: [
++        makeFunc("WinHttpCheckPlatform", 0),
++        makeFunc("WinHttpCloseHandle", 1),
++        makeFunc("WinHttpConnect", 4),
++        makeFunc("WinHttpOpen", 5),
++        makeFunc("WinHttpOpenRequest", 7),
++        makeFunc("WinHttpQueryDataAvailable", 2),
++        makeFunc("WinHttpQueryHeaders", 6),
++        makeFunc("WinHttpReadData", 4),
++        makeFunc("WinHttpReceiveResponse", 2),
++        makeFunc("WinHttpSendRequest", 7),
++        makeFunc("WinHttpSetStatusCallback", 4),
++    ]
++};
+diff --git a/src/worker/api/winmm.api.ts b/src/worker/api/winmm.api.ts
+--- a/src/worker/api/winmm.api.ts
++++ b/src/worker/api/winmm.api.ts
+@@ -22,2 +22,3 @@
+         makeFunc("timeGetTime", 0),
++        makeFunc("timeGetSystemTime", 2),
+         makeFunc("DefDriverProc", 5),
+diff --git a/src/worker/core/hle-system-catalog.ts b/src/worker/core/hle-system-catalog.ts
+--- a/src/worker/core/hle-system-catalog.ts
++++ b/src/worker/core/hle-system-catalog.ts
+@@ -71,2 +71,3 @@
+     dpnlobby: 38,
++    winhttp: 39,
+ };
+diff --git a/src/worker/emulator.worker.ts b/src/worker/emulator.worker.ts
+--- a/src/worker/emulator.worker.ts
++++ b/src/worker/emulator.worker.ts
+@@ -130,2 +130,3 @@
+ import { Wininet } from "./modules/wininet";
++import { WinHttp } from "./modules/winhttp";
+ import { IFC20 } from "./modules/ifc20";
+@@ -2784,2 +2785,3 @@
+       const wininet = new Wininet();
++      const winhttp = new WinHttp();
+
+@@ -2859,2 +2861,3 @@
+       wininet.initialize(process);
++      winhttp.initialize(process);
+       tapi32.initialize(process);
+@@ -2951,2 +2954,3 @@
+       process.registerModule(wininet.name, wininet);
++      process.registerModule(winhttp.name, winhttp);
+
+@@ -3033,2 +3037,3 @@
+       process.dispatcher.registerModule(wininet.name, wininet.exports);
++      process.dispatcher.registerModule(winhttp.name, winhttp.exports);
+
+diff --git a/src/worker/modules/kernel32/file-io-volume.ts b/src/worker/modules/kernel32/file-io-volume.ts
+--- a/src/worker/modules/kernel32/file-io-volume.ts
++++ b/src/worker/modules/kernel32/file-io-volume.ts
+@@ -194,3 +194,3 @@
+     // GetLogicalDriveStringsA - returns MULTI_SZ list like "C:\\\0D:\\\0\0"
+-    exports['GetLogicalDriveStringsA'] = (ctx, mem, args) => {
++    const driveStrings = (wide: boolean): ThunkImplementation => (_ctx, _mem, args) => {
+         const nBufferLength = args[0] >>> 0; // chars
+@@ -212,3 +212,3 @@
+                 LogCategory.KERNEL32,
+-                `GetLogicalDriveStringsA(buffer=${nBufferLength}) -> insufficient (required=${requiredChars})`
++                `GetLogicalDriveStrings${wide ? "W" : "A"}(buffer=${nBufferLength}) -> insufficient (required=${requiredChars})`
+             );
+@@ -217,3 +217,4 @@
+
+-        const data = encodeAnsi(multiSz);
++        // encodeUTF16LE supplies the last NUL.
++        const data = wide ? encodeUTF16LE(multiSz.slice(0, -1)) : encodeAnsi(multiSz);
+
+@@ -227,3 +228,3 @@
+             LogCategory.KERNEL32,
+-            `GetLogicalDriveStringsA(buffer=${nBufferLength}) -> "${driveRoots.join(', ')}" (${successChars} chars)`
++            `GetLogicalDriveStrings${wide ? "W" : "A"}(buffer=${nBufferLength}) -> "${driveRoots.join(', ')}" (${successChars} chars)`
+         );
+@@ -231,2 +232,5 @@
+     };
++
++    exports['GetLogicalDriveStringsA'] = driveStrings(false);
++    exports['GetLogicalDriveStringsW'] = driveStrings(true);
+
+diff --git a/src/worker/modules/winhttp.ts b/src/worker/modules/winhttp.ts
+new file mode 100644
+--- /dev/null
++++ b/src/worker/modules/winhttp.ts
+@@ -0,0 +1,80 @@
++// SPDX-License-Identifier: MIT
++// Synchronous offline compatibility. No DNS, sockets, browser fetch or synthetic responses.
++import type { IModule } from "../core/module";
++import type { Process } from "../core/process";
++import type { ThunkImplementation } from "../core/thunking/thunk-dispatcher";
++import { System } from "../core/system";
++
++type Kind = "session" | "connection" | "request";
++type Entry = { kind: Kind; children: Set<number>; parent?: Entry };
++const INVALID_HANDLE = 6, NOT_SUPPORTED = 50, INVALID_PARAMETER = 87;
++const WRONG_TYPE = 12018, WRONG_STATE = 12019, CANNOT_CONNECT = 12029;
++
++export class WinHttp implements IModule {
++    name = "winhttp";
++    exports: Record<string, ThunkImplementation> = {};
++    private handles = new Map<number, Entry>();
++    private next = 0x57470000;
++
++    reset(): void { this.handles.clear(); }
++
++    private fail(code: number, value = 0): number {
++        System.getInstance().scheduler.setLastError(code);
++        return value;
++    }
++
++    private create(kind: Kind, parent?: Entry): number {
++        if (this.handles.size >= 4096 || this.next >= 0x7fffffff) return this.fail(8);
++        const id = this.next++;
++        this.handles.set(id, {kind, parent, children: new Set()});
++        parent?.children.add(id);
++        return id;
++    }
++
++    private close(id: number): number {
++        const item = this.handles.get(id);
++        if (!item) return this.fail(INVALID_HANDLE);
++        for (const child of item.children) this.close(child);
++        item.parent?.children.delete(id);
++        this.handles.delete(id);
++        return 1;
++    }
++
++    private withHandle(id: number, kind: Kind, fn: (entry: Entry) => number): number {
++        const item = this.handles.get(id);
++        if (!item) return this.fail(INVALID_HANDLE);
++        return item.kind === kind ? fn(item) : this.fail(WRONG_TYPE);
++    }
++
++    initialize(_process: Process): void {
++        this.reset();
++        this.exports["WinHttpCheckPlatform"] = () => 1;
++        this.exports["WinHttpOpen"] = (_c, _m, a) => {
++            // Default and direct access only. Never silently downgrade asynchronous callers.
++            if (a[4] || a[1] > 1) return this.fail(NOT_SUPPORTED);
++            return this.create("session");
++        };
++        this.exports["WinHttpConnect"] = (_c, mem, a) =>
++            this.withHandle(a[0], "session", parent => {
++                const p = a[1] >>> 0;
++                if (a[3] || !p || p + 2 > mem.length || !(mem[p] | mem[p+1])) return this.fail(INVALID_PARAMETER);
++                return this.create("connection", parent);
++            });
++        this.exports["WinHttpOpenRequest"] = (_c, _m, a) =>
++            this.withHandle(a[0], "connection", parent => this.create("request", parent));
++        this.exports["WinHttpCloseHandle"] = (_c, _m, a) => this.close(a[0]);
++        this.exports["WinHttpSetStatusCallback"] = (_c, _m, a) => {
++            if (!this.handles.has(a[0])) return this.fail(INVALID_HANDLE, 0xffffffff);
++            if (a[3]) return this.fail(INVALID_PARAMETER, 0xffffffff);
++            return a[1] ? this.fail(NOT_SUPPORTED, 0xffffffff) : 0;
++        };
++        this.exports["WinHttpSendRequest"] = (_c, _m, a) =>
++            this.withHandle(a[0], "request", () => this.fail(CANNOT_CONNECT));
++        const unavailable: ThunkImplementation = (_c, _m, a) =>
++            this.withHandle(a[0], "request", () => this.fail(WRONG_STATE));
++        this.exports["WinHttpReceiveResponse"] = unavailable;
++        this.exports["WinHttpQueryHeaders"] = unavailable;
++        this.exports["WinHttpQueryDataAvailable"] = unavailable;
++        this.exports["WinHttpReadData"] = unavailable;
++    }
++}
+diff --git a/src/worker/modules/winmm.ts b/src/worker/modules/winmm.ts
+--- a/src/worker/modules/winmm.ts
++++ b/src/worker/modules/winmm.ts
+@@ -1668,2 +1668,12 @@
+
++        this.exports["timeGetSystemTime"] = (_ctx, mem, args) => {
++            const ptr = args[0] >>> 0;
++            if (!ptr || (args[1] >>> 0) < 12 || ptr + 12 > mem.length) return 97; // TIMERR_NOCANDO
++            const bytes = new Uint8Array(12);
++            const view = new DataView(bytes.buffer);
++            view.setUint32(0, 1, true); // TIME_MS
++            view.setUint32(4, TimeService.getInstance().guestTickMs(), true);
++            return Mem.writeBytes(ptr, bytes) === 12 ? 0 : 97;
++        };
++
+         this.exports["timeGetTime"] = () => {
