@@ -173,6 +173,29 @@ static void textures(void) {
         CHECK(IDirect3DDevice9_SetSamplerState(d,s,D3DSAMP_MINFILTER,D3DTEXF_LINEAR));
     }
 }
+#ifndef STREAM_GEOMETRY
+static IDirect3DVertexBuffer9 *geometry;
+
+static void upload_geometry(void) {
+    UINT bytes=count*sizeof(Vertex);
+    void *dst=NULL;
+    CHECK(IDirect3DDevice9_CreateVertexBuffer(d,bytes,D3DUSAGE_WRITEONLY,0,
+        D3DPOOL_MANAGED,&geometry,NULL));
+    CHECK(IDirect3DVertexBuffer9_Lock(geometry,0,bytes,&dst,0));
+    for (UINT i=0;i<bytes;i++) ((BYTE*)dst)[i]=((const BYTE*)mesh)[i];
+    CHECK(IDirect3DVertexBuffer9_Unlock(geometry));
+    CHECK(IDirect3DDevice9_SetStreamSource(d,0,geometry,0,sizeof(Vertex)));
+}
+#endif
+
+static void draw_batch(UINT start,UINT vertices) {
+#ifdef STREAM_GEOMETRY
+    CHECK(IDirect3DDevice9_DrawPrimitiveUP(d,D3DPT_TRIANGLELIST,vertices/3,mesh+start,sizeof(Vertex)));
+#else
+    CHECK(IDirect3DDevice9_DrawPrimitive(d,D3DPT_TRIANGLELIST,start,vertices/3));
+#endif
+}
+
 static void render(void) {
     float side=HELD('C') ? -.6f : .6f, front=.8f;
     if (HELD('M')) {
@@ -196,11 +219,11 @@ static void render(void) {
     STATE(ALPHABLENDENABLE,FALSE);
     CHECK(IDirect3DDevice9_Clear(d,0,NULL,D3DCLEAR_TARGET|D3DCLEAR_ZBUFFER,0xffc5e7ef,1,0));
     CHECK(IDirect3DDevice9_BeginScene(d));
-    CHECK(IDirect3DDevice9_DrawPrimitiveUP(d,D3DPT_TRIANGLELIST,opaque/3,mesh,sizeof(Vertex)));
+    draw_batch(0,opaque);
     if (!HELD('S')) {
         STATE(ZWRITEENABLE,FALSE);
         STATE(ALPHABLENDENABLE,HELD('A')?FALSE:TRUE);
-        CHECK(IDirect3DDevice9_DrawPrimitiveUP(d,D3DPT_TRIANGLELIST,(count-opaque)/3,mesh+opaque,sizeof(Vertex)));
+        draw_batch(opaque,count-opaque);
     }
     CHECK(IDirect3DDevice9_EndScene(d));
     CHECK(IDirect3DDevice9_Present(d,NULL,NULL,NULL,NULL));
@@ -227,6 +250,9 @@ void start(void) {
     STATE(CULLMODE,D3DCULL_NONE); STATE(ZFUNC,D3DCMP_LESSEQUAL);
     STATE(SRCBLEND,D3DBLEND_SRCALPHA); STATE(DESTBLEND,D3DBLEND_INVSRCALPHA);
     build(); shaders(); textures();
+#ifndef STREAM_GEOMETRY
+    upload_geometry();
+#endif
     for (;;) {
         while (PeekMessageA(&msg,NULL,0,0,PM_REMOVE)) {
             if (msg.message==WM_QUIT) goto done;
@@ -237,6 +263,9 @@ void start(void) {
         Sleep(1);
     }
 done:
+#ifndef STREAM_GEOMETRY
+    IDirect3DVertexBuffer9_Release(geometry);
+#endif
     ID3DXConstantTable_Release(vt); ID3DXConstantTable_Release(pt);
     for (int i=0;i<2;i++) IDirect3DTexture9_Release(tex[i]);
     IDirect3DDevice9_Release(d); IDirect3D9_Release(api);

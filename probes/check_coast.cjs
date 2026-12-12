@@ -129,4 +129,5 @@ async function run() {
         for(const change of Object.values(report.changes)) assert.ok(change>300);
     } finally {await browser.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={stats};
+if (require.main===module) run().catch(e=>{console.error(e);process.exitCode=1});

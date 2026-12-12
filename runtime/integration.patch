@@ -90,3 +90,153 @@ index c075885..bf75161 100644
 -        return d3dxFilterTexture(args[0] >>> 0, args[2] >>> 0, args[3] >>> 0);
 +        return filterLevels(args[0] >>> 0, args[2] >>> 0, args[3] >>> 0);
      };
+diff --git a/packages/formats/src/zip/index.ts b/packages/formats/src/zip/index.ts
+index b3084d3..21f3da5 100644
+--- a/packages/formats/src/zip/index.ts
++++ b/packages/formats/src/zip/index.ts
+@@ -402,2 +402,5 @@ export class ZipArchive {
+         const decoderUtf8 = new TextDecoder("utf-8");
++        // Adjacent files often share the same two-second DOS timestamp.
++        let previousStamp = -1;
++        let modified: number | undefined;
+         let offset = 0;
+@@ -410,3 +413,2 @@ export class ZipArchive {
+
+-            const flags = view.getUint16(offset + 8, true);
+             const compression = view.getUint16(offset + 10, true);
+@@ -419,3 +421,7 @@ export class ZipArchive {
+             let localHeaderOffset = view.getUint32(offset + 42, true);
+-            const modified = dosDateTimeToUnix(view.getUint16(offset + 14, true), view.getUint16(offset + 12, true));
++            const stamp = view.getUint32(offset + 12, true);
++            if (stamp !== previousStamp) {
++                modified = dosDateTimeToUnix(stamp >>> 16, stamp & 0xffff);
++                previousStamp = stamp;
++            }
+
+@@ -441,4 +447,4 @@ export class ZipArchive {
+
+-            const nameBytes = cd.slice(offset + 46, offset + 46 + nameLen);
+-            const name = (flags & 0x0800) ? decoderUtf8.decode(nameBytes) : decoderUtf8.decode(nameBytes);
++            const nameBytes = cd.subarray(offset + 46, offset + 46 + nameLen);
++            const name = decoderUtf8.decode(nameBytes);
+             const isDirectory = name.endsWith("/");
+diff --git a/src/worker/runtime/filesystem/vfs.ts b/src/worker/runtime/filesystem/vfs.ts
+index 717f6a7..b136cc6 100644
+--- a/src/worker/runtime/filesystem/vfs.ts
++++ b/src/worker/runtime/filesystem/vfs.ts
+@@ -64,5 +64,7 @@ export interface VfsFileHandle {
+ interface RomDirNode {
+-    names: string[];
++    // For files with canonical spelling, keys alone carry all the information.
++    // Allocate side tables only when spelling differs or a directory occurs.
++    names?: string[];
+     keys: string[];
+-    isDir: boolean[];
++    isDir?: boolean[];
+     /** An explicit ZIP directory entry (trailing "/") names this directory. */
+@@ -425,7 +427,6 @@ export class VirtualFileSystem {
+             // Record every parent directory (and explicit dir entries) for O(1) lookup.
+-            const normKey = lowerKey.replace(/\/+$/, "");
+-            const dirPath = entry.isDirectory
+-                ? normKey
+-                : (normKey.includes("/") ? normKey.replace(/\/[^/]*$/, "") : "");
+-            let dir = dirPath;
++            const normKey = lowerKey.endsWith("/") ? lowerKey.replace(/\/+$/, "") : lowerKey;
++            const slash = normKey.lastIndexOf("/");
++            const parent = slash < 0 ? "" : normKey.slice(0, slash);
++            let dir = entry.isDirectory ? normKey : parent;
+             while (dir && !this.romDirs.has(dir)) {
+@@ -435,3 +436,13 @@ export class VirtualFileSystem {
+             }
+-            this.indexRomChildren(lowerKey, entry);
++            // Once a parent is indexed, append siblings without splitting their
++            // paths or rebuilding intermediate prefixes. Preserve legacy handling
++            // of explicit directories, empty segments and original spelling.
++            const existing = this.romChildren.get(parent);
++            if (existing && !entry.isDirectory && lowerKey && normKey === lowerKey &&
++                lowerKey[0] !== "/" && !lowerKey.includes("//")) {
++                const original = this.romEntryOriginalRel(entry, lowerKey);
++                this.addRomChild(existing, lowerKey, original, false);
++            } else {
++                this.indexRomChildren(lowerKey, entry);
++            }
+             if (!entry.isDirectory && !isRangeReadableEntry(entry)) {
+@@ -1899,5 +1910,5 @@ export class VirtualFileSystem {
+         for (let i = 0; i < node.keys.length; i++) {
+-            const name = node.names[i];
+             const key = node.keys[i];
+-            if (node.isDir[i]) {
++            const name = node.names?.[i] ?? key;
++            if (node.isDir?.[i]) {
+                 // A subdirectory exists only as long as something under it is visible.
+@@ -1932,2 +1943,9 @@ export class VirtualFileSystem {
+
++    private addRomChild(node: RomDirNode, key: string, name: string, directory: boolean): void {
++        const i = node.keys.length;
++        if (name !== key) (node.names ??= [])[i] = name;
++        if (directory) (node.isDir ??= [])[i] = true;
++        node.keys.push(key);
++    }
++
+     /** Get-or-create the child list of a ROM directory (mount-time only). */
+@@ -1936,3 +1954,3 @@ export class VirtualFileSystem {
+         if (!node) {
+-            node = { names: [], keys: [], isDir: [], selfEntry: false };
++            node = { keys: [], selfEntry: false };
+             this.romChildren.set(dir, node);
+@@ -1967,9 +1985,5 @@ export class VirtualFileSystem {
+                 // Files carry the whole original-case rel path: it is the entry's `path`.
+-                node.names.push(originalFull);
+-                node.keys.push(lowerKey);
+-                node.isDir.push(false);
++                this.addRomChild(node, lowerKey, originalFull, false);
+             } else if (!this.romChildren.has(child)) {
+-                node.names.push(original[i] ?? seg);
+-                node.keys.push(child);
+-                node.isDir.push(true);
++                this.addRomChild(node, child, original[i] ?? seg, true);
+                 this.romDirNode(child);
+@@ -1989,3 +2003,3 @@ export class VirtualFileSystem {
+         for (let i = 0; i < node.keys.length; i++) {
+-            if (node.isDir[i]) {
++            if (node.isDir?.[i]) {
+                 if (this.romDirHasVisibleEntry(node.keys[i])) return true;
+@@ -2003,3 +2017,8 @@ export class VirtualFileSystem {
+     private romEntryOriginalRel(entry: ZipEntry, lowerRel: string): string {
++        if (this.romPrefix && entry.name.length === this.romPrefix.length + 1 + lowerRel.length &&
++            entry.name.startsWith(this.romPrefix) && entry.name[this.romPrefix.length] === "/" &&
++            entry.name.endsWith(lowerRel)) return lowerRel;
+         let p = entry.name.replace(/\\/g, "/").replace(/^\/+/, "").replace(/\/+/g, "/");
++        // Match normalizeZipPath when the archive stores "./rom/..." entries.
++        if (p.startsWith("./")) p = p.slice(2);
+         if (this.romPrefix && p.toLowerCase().startsWith(`${this.romPrefix.toLowerCase()}/`)) {
+diff --git a/src/worker/runtime/filesystem/wgb-loader.ts b/src/worker/runtime/filesystem/wgb-loader.ts
+index 28028c1..d7ba7c0 100644
+--- a/src/worker/runtime/filesystem/wgb-loader.ts
++++ b/src/worker/runtime/filesystem/wgb-loader.ts
+@@ -496,7 +496,6 @@ export function buildRomIndex(archive: ZipArchive, romRoot: string): Map<string,
+
+-    const allEntries = archive.listEntries().map(e => e.name);
++    const allEntries = archive.listEntries();
+     Logger.log(LogCategory.SYSTEM, `VFS: buildRomIndex scanning ${allEntries.length} entries, prefix="${prefix}"`);
+-    // Logger.verbose(LogCategory.SYSTEM, `VFS: All ZIP entries: ${allEntries.join(", ")}`);
+
+-    for (const entry of archive.listEntries()) {
++    for (const entry of allEntries) {
+         const entryName = normalizeZipPath(entry.name);
+@@ -511,5 +510,9 @@ export function buildRomIndex(archive: ZipArchive, romRoot: string): Map<string,
+         );
+-        Logger.verbose(LogCategory.SYSTEM, `VFS: ZIP entries sample: ${allEntries.slice(0, 20).join(", ")}`);
++        Logger.verbose(LogCategory.SYSTEM, `VFS: ZIP entries sample: ${allEntries.slice(0, 20).map(e => e.name).join(", ")}`);
+     } else {
+-        const sample = Array.from(index.keys()).slice(0, 30);
++        const sample: string[] = [];
++        for (const key of index.keys()) {
++            sample.push(key);
++            if (sample.length === 30) break;
++        }
+         Logger.log(LogCategory.SYSTEM, `VFS: ROM index sample (${sample.length}/${index.size}): ${sample.join(", ")}`);
+@@ -520,2 +523,3 @@ export function buildRomIndex(archive: ZipArchive, romRoot: string): Map<string,
+ function normalizeZipPath(path: string): string {
++    if (!path.startsWith("/") && !path.startsWith("./") && !path.includes("\\")) return path;
+     return path.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^\.\/+/, "");

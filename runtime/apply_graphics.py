@@ -1,4 +1,4 @@
-"""Install the local graphics changes in a BottleShip v0.8.0 development checkout."""
+"""Install the local graphics and storage changes in a BottleShip v0.8.0 development checkout."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -32,7 +32,7 @@ def main():
         for dest in created:
             dest.unlink()
         raise
-    print("Installed the graphics changes. Restart the development server.")
+    print("Installed the graphics and storage changes. Restart the development server.")
 
 
 if __name__ == "__main__":

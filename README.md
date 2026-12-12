@@ -63,6 +63,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
+[Phase 4.4 CPU·메모리 측정](docs/PHASE4_4.md)에서 파일 인덱스와 32비트 텍스처 처리를 최적화하고, 등대 장면과 대용량 저장 예제의 렌더러 부하를 비교했다.
+
 [Phase 4.3 저장 실험](docs/PHASE4_3.md)에서 약 41 GiB 합성 WGB의 부분 읽기와 저장 분리를 확인했다.
 
 [Phase 4.2 등대 예제](docs/PHASE4_2.md)에는 3D 장면의 기능별 비교와 제출 속도 측정 절차가 있다.

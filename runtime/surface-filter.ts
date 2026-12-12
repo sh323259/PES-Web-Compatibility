@@ -88,6 +88,89 @@ function taps(i: number, src: number, dst: number, mode: number, mirror: boolean
     return result;
 }
 
+// Fast paths for the common 32-bit uploads. Do not retain views across
+// transfers: the source may refer to movable guest memory. A single output
+// scanline is reused; write() has the same synchronous contract as below.
+function transfer32(src: Uint8Array, pitch: number, sw: number, sh: number,
+    dw: number, dh: number, xrgb: boolean, flags: number, write: WriteRow): number {
+    const mode = flags & 0xffff;
+    const alpha = xrgb ? 0xff000000 : 0;
+    const line = new Uint8Array(dw*4);
+    const out = new DataView(line.buffer);
+    const input = new DataView(src.buffer,src.byteOffset,src.byteLength);
+    if (mode === NONE) {
+        const n = 4*Math.min(dw,sw);
+        if (xrgb) for (let i=3; i<line.length; i+=4) line[i]=255;
+        for (let y=0; y<dh; y++) {
+            if (y<sh) line.set(src.subarray(y*pitch,y*pitch+n));
+            else if (y===sh) line.fill(0,0,n);
+            if (xrgb) for (let i=3; i<n; i+=4) line[i]=255;
+            if (!write(y,line)) return INVALID;
+        }
+        return 0;
+    }
+    if (mode === POINT) {
+        const offsets = new Uint32Array(dw);
+        for (let x=0;x<dw;x++) offsets[x]=4*Math.floor((x+.5)*sw/dw);
+        let previous=-1;
+        for (let y=0;y<dh;y++) {
+            const row=pitch*Math.floor((y+.5)*sh/dh);
+            if (row!==previous) {
+                for (let x=0;x<dw;x++) out.setUint32(4*x, input.getUint32(row+offsets[x],true)|alpha,true);
+                previous=row;
+            }
+            if (!write(y,line)) return INVALID;
+        }
+        return 0;
+    }
+    if (mode === BOX) {
+        // Average pairs of independent 8-bit channels in 16-bit lanes.
+        // Bias each sum by 2 to match Math.round(sum / 4).
+        const step=sw===dw?4:8, rowStep=sh===dh?0:pitch;
+        for (let y=0;y<dh;y++) {
+            let i=y*(pitch+rowStep);
+            for (let x=0;x<dw;x++,i+=step) {
+                const j=i+step-4;
+                const a=input.getUint32(i,true), b=input.getUint32(j,true);
+                const c=input.getUint32(i+rowStep,true), d=input.getUint32(j+rowStep,true);
+                const mask=0x00ff00ff;
+                const lo=(a&mask)+(b&mask)+(c&mask)+(d&mask)+0x20002;
+                const hi=(a>>>8&mask)+(b>>>8&mask)+(c>>>8&mask)+(d>>>8&mask)+0x20002;
+                out.setUint32(4*x,(lo>>>2&mask)|((hi>>>2&mask)<<8)|alpha,true);
+            }
+            if (!write(y,line)) return INVALID;
+        }
+        return 0;
+    }
+    // LINEAR: precompute the two horizontal offsets and weights per column.
+    // Keep the original multiply/add order, including at wrap boundaries.
+    const left = new Uint32Array(dw), right = new Uint32Array(dw);
+    const weight = new Float64Array(dw*2);
+    for (let x=0;x<dw;x++) {
+        const pair=taps(x,sw,dw,LINEAR,!!(flags&MIRROR_U));
+        left[x]=4*pair[0].index;
+        right[x]=4*(pair[1] ?? pair[0]).index;
+        weight[2*x]=pair[0].weight;
+        weight[2*x+1]=pair[1]?.weight ?? 0;
+    }
+    for (let y=0;y<dh;y++) {
+        const pair=taps(y,sh,dh,LINEAR,!!(flags&MIRROR_V));
+        const top=pitch*pair[0].index, bottom=pitch*(pair[1] ?? pair[0]).index;
+        const v=pair[0].weight, v2=pair[1]?.weight ?? 0;
+        for (let x=0;x<dw;x++) {
+            const u=weight[2*x], u2=weight[2*x+1], a=u*v, b=u2*v, c=u*v2, d=u2*v2;
+            const l=left[x], r=right[x];
+            for (let k=0;k<4;k++) {
+                line[4*x+k]=Math.round(src[top+l+k]*a+src[top+r+k]*b+
+                    src[bottom+l+k]*c+src[bottom+r+k]*d);
+            }
+            if (xrgb) line[4*x+3]=255;
+        }
+        if (!write(y,line)) return INVALID;
+    }
+    return 0;
+}
+
 export function transfer(src: Uint8Array, pitch: number, rect: Rect, from: number,
     dw: number, dh: number, to: number, flags: number, key: number, write: WriteRow): number {
     const same = rect.w === dw && rect.h === dh;
@@ -101,6 +184,10 @@ export function transfer(src: Uint8Array, pitch: number, rect: Rect, from: numbe
     // Expand the sentinel before testing modifier bits (especially MIRROR).
     if (flags === DEFAULT) flags = TRIANGLE | DITHER;
     const mode = flags & 0xffff;
+    if (!same && !key && (from === ARGB || from === XRGB) && (to === ARGB || to === XRGB)
+        && (mode === POINT || mode === BOX || mode === LINEAR || (mode === NONE && from === ARGB))) {
+        return transfer32(src,pitch,rect.w,rect.h,dw,dh,from === XRGB || to === XRGB,flags,write);
+    }
     const dither = to === RGB565 && !!(flags & DITHER);
     const read = reader(src,pitch,rect,from,key);
     const row = new Uint32Array(rect.w);
