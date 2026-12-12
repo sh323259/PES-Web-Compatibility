@@ -29,11 +29,14 @@ __attribute__((used)) const IMAGE_TLS_DIRECTORY32 _tls_used={
 };
 #ifdef HELPER
 BOOL WINAPI DllMain(HINSTANCE module,DWORD reason,LPVOID reserved) {
+#ifdef INTEGRATED
+    if (reason == DLL_PROCESS_ATTACH) trace=8;
+#endif
     if (reason == DLL_THREAD_ATTACH) record(2);
     if (reason == DLL_THREAD_DETACH) record(6);
     return TRUE;
 }
-#else
+#elif !defined(INTEGRATED)
 static DWORD WINAPI run(void *arg) {
     record(4);
     return (DWORD)arg;

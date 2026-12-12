@@ -142,4 +142,5 @@ async function run() {
         await browser.close();
     }
 }
-run().catch(e=>{console.error(e.message);process.exitCode=1});
+module.exports={instruments,chromium,PNG,origin};
+if (require.main===module) run().catch(e=>{console.error(e.message);process.exitCode=1});

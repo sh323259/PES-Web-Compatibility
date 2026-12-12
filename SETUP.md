@@ -51,3 +51,6 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 
 
 [Phase 4.10.1](docs/PHASE4_10_1.md)은 같은 준비 후 `./scripts/verify.ps1 -Threads`로 실행한다. -Tls와 -Browser를 포함한다. 직접 빌드한 스레드, 동기화와 DLL 대조 예제를 Windows에서도 실행한다.
+
+
+[Phase 4.11](docs/PHASE4_11.md)은 `./scripts/verify.ps1 -Integration`으로 앞 단계까지 실행한 뒤 `python probes/report_integration411.py`로 화면을 포함한 보고서를 만든다.

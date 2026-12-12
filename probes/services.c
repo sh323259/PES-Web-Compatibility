@@ -151,6 +151,10 @@ static void graphics(IDirect3DDevice9 *device) {
 #include "compat47.h"
 #endif
 
+#ifdef INTEGRATED
+#include "integration411.h"
+#endif
+
 void start(void) {
     static WNDCLASSA wc;
     static D3DPRESENT_PARAMETERS params;
@@ -171,7 +175,9 @@ void start(void) {
     if (!window || !api || FAILED(IDirect3D9_CreateDevice(api, 0, D3DDEVTYPE_HAL, window,
         D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &device))) ExitProcess(2);
     for (int i = 0; i < 10; ++i) status[i] = FAIL;
-#ifdef CHECK_INIT
+#ifdef INTEGRATED
+    startIntegration(window,device);
+#elif defined(CHECK_INIT)
     checkInit();
 #elif defined(CHECK_COMPAT)
     checkCompat();
@@ -196,10 +202,19 @@ void start(void) {
     for (;;) {
         MSG msg;
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+#ifdef INTEGRATED
+            if (msg.message == WM_QUIT) finishIntegration();
+#else
             if (msg.message == WM_QUIT) ExitProcess(0);
+#endif
             TranslateMessage(&msg);
             DispatchMessageA(&msg);
         }
+#ifdef INTEGRATED
+        if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) finishIntegration();
+        pollInput();
+        drawIntegration(device);
+#else
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) ExitProcess(0);
 #if !defined(CHECK_TEXTURES) && !defined(CHECK_STORAGE) && !defined(CHECK_COMPAT) && !defined(CHECK_INIT)
         pollInput();
@@ -210,6 +225,7 @@ void start(void) {
             IDirect3DDevice9_Clear(device, 1, &rect, D3DCLEAR_TARGET, status[i], 1, 0);
         }
         IDirect3DDevice9_Present(device, NULL, NULL, NULL, NULL);
+#endif
         Sleep(16);
     }
 }
