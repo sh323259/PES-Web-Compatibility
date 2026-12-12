@@ -63,6 +63,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
+[Phase 4.2 등대 예제](docs/PHASE4_2.md)에는 3D 장면의 기능별 비교와 제출 속도 측정 절차가 있다.
+
 [Phase 4.1 실험 기록](docs/PHASE4_1.md)에 DXT1·3·5, 필터링, 밉맵과 화면 비교 절차를 정리했다.
 
 [Phase 4 실험과 재현 절차](docs/PHASE4.md)에서 선택형 WASM 셰이더 컴파일러, 2×2 텍스처 샘플링, 터치와 게임패드 검증 결과를 확인할 수 있다.
