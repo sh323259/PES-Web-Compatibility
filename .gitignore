@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+installation-report*.json
+local-data/
+original/
+game/
+build/
+*.exe
+*.dll
+*.iso
+*.img
+*.bin
