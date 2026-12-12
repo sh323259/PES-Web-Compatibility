@@ -10,25 +10,61 @@ index 43e386b..2af25a8 100644
 +        makeFunc("D3DXCreateVolumeTexture", 9, { onUnimplemented: "hresult" }),
          makeFunc("D3DXVec3CatmullRom", 6),
 diff --git a/src/worker/modules/d3dx9/compile-shader.ts b/src/worker/modules/d3dx9/compile-shader.ts
-index 9d8206c..5066e44 100644
+index 9d8206c..252a783 100644
 --- a/src/worker/modules/d3dx9/compile-shader.ts
 +++ b/src/worker/modules/d3dx9/compile-shader.ts
-@@ -17,2 +17,3 @@ import { createD3DXTextBuffer } from './buffer';
+@@ -15,4 +15,6 @@ import { Mem } from '../../core/memory/mem-accessor';
+ import { Logger, LogCategory } from '../../core/logger';
+-import { createD3DXTextBuffer } from './buffer';
++import { tryWasmShader } from './wasm-hlsl';
++import { createD3DXBufferFrom, createD3DXTextBuffer } from './buffer';
  import { getShaderConstantTable } from './shaders';
 +import { trySimpleShader } from './simple-hlsl';
 
-@@ -168,5 +169,4 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
+@@ -168,5 +170,4 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
              binding.missing = true;
 -            Logger.error(LogCategory.D3D9,
 -                `D3DXCompileShader: ${D3DX_COMPILER_DLL} could not be loaded — the DirectX runtime ` +
 -                `installs it into C:\\Windows\\System32; without it no HLSL compiles`);
 +            Logger.warn(LogCategory.D3D9,
-+                `D3DXCompileShader: ${D3DX_COMPILER_DLL} unavailable, limited SM3 subset only`);
++                `D3DXCompileShader: ${D3DX_COMPILER_DLL} unavailable, using local shader fallback`);
              return 0;
-@@ -210,2 +210,3 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
-                 if (!d3dCompile) {
-+                    if (trySimpleShader(process, mem, args)) return 0;
-                     if (ppErrorMsgs) {
+@@ -209,16 +210,23 @@ export function createCompileShaderExports(process: Process): Record<string, Thu
+                 const d3dCompile = yield* bindCompiler(scratch + 8);
+-                if (!d3dCompile) {
+-                    if (ppErrorMsgs) {
+-                        const msg = createD3DXTextBuffer(process, `${D3DX_COMPILER_DLL} is not installed`);
+-                        if (msg) Mem.writeUint32(ppErrorMsgs, msg);
++                let hr: number;
++                if (d3dCompile) {
++                    hr = yield {
++                        fn: d3dCompile,
++                        args: [pSrcData, srcDataLen, 0, pDefines, pInclude, pFunctionName, pProfile,
++                            flags & ~D3DXSHADER_USE_LEGACY_D3DX9_31_DLL, 0, codeOut, errorOut],
++                        tag: 'D3DCompile',
++                    };
++                } else {
++                    const result = tryWasmShader(mem, args);
++                    if (!result && trySimpleShader(process, mem, args)) return 0;
++                    const message = result?.message ?? 'No compiler for this HLSL request';
++                    if (message && ppErrorMsgs) {
++                        Mem.writeUint32(ppErrorMsgs, createD3DXTextBuffer(process, message));
+                     }
+-                    return E_FAIL;
++                    if (!result?.code) return E_FAIL;
++                    const blob = createD3DXBufferFrom(process, result.code);
++                    if (!blob) return E_FAIL;
++                    Mem.writeUint32(codeOut, blob);
++                    hr = 0;
+                 }
+-
+-                const hr = yield {
+-                    fn: d3dCompile,
+-                    args: [pSrcData, srcDataLen, 0, pDefines, pInclude, pFunctionName, pProfile,
+-                        flags & ~D3DXSHADER_USE_LEGACY_D3DX9_31_DLL, 0, codeOut, errorOut],
+-                    tag: 'D3DCompile',
+-                };
+                 const code = Mem.readUint32(codeOut) ?? 0;
 diff --git a/src/worker/modules/d3dx9/index.ts b/src/worker/modules/d3dx9/index.ts
 index f3e7063..14f218e 100644
 --- a/src/worker/modules/d3dx9/index.ts

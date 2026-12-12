@@ -22,7 +22,7 @@ def main():
     # Never overwrite a locally edited module.
     created = []
     try:
-        for name in ("memory-textures.ts", "simple-hlsl.ts"):
+        for name in ("memory-textures.ts", "simple-hlsl.ts", "wasm-hlsl.ts"):
             dest = target / name
             with dest.open("xb") as fp:
                 created.append(dest)

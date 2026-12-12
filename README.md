@@ -63,4 +63,6 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
+[Phase 4 실험과 재현 절차](docs/PHASE4.md)에서 선택형 WASM 셰이더 컴파일러, 2×2 텍스처 샘플링, 터치와 게임패드 검증 결과를 확인할 수 있다.
+
 [BottleShip 실험 기록](docs/BOTTLESHIP.md)과 [로드맵](docs/ROADMAP.md)을 참고한다. 새 설치본은 사용자가 경로를 지정한 경우에만 검사한다.

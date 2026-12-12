@@ -6,6 +6,9 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <d3d9.h>
+#ifdef SAMPLE_TEXTURE
+#include "sample.h"
+#endif
 #ifdef RUNTIME_HLSL
 #include <d3dx9.h>
 static ID3DXBuffer *compile(const char *source, UINT n, const char *profile) {
@@ -93,7 +96,9 @@ void start(void) {
         ExitProcess(12);
     if (FAILED(IDirect3DDevice9_CreateVertexDeclaration(device, layout, &decl)) ||
         FAILED(IDirect3DDevice9_SetVertexDeclaration(device, decl))) ExitProcess(8);
-#ifdef RUNTIME_HLSL
+#ifdef SAMPLE_TEXTURE
+    setup_sample(device, &vertex, &pixel);
+#elif defined(RUNTIME_HLSL)
     static const char position[] = "float4 paint(float4 p:POSITION0):POSITION{return p*float4(1,1,1,1);}";
     static const char cold[] = "float4 paint():COLOR0{return float4(0.12549,0.37647,0.87843,1);}";
     static const char hot[] = "float4 paint():COLOR0{return float4(0.5,0.25,0,1)+float4(0.5,0.25196,0.12549,0);}";
@@ -137,12 +142,16 @@ void start(void) {
             color, 1.0f, 0))) ExitProcess(5);
 #ifdef DRAW_SM3
         if (FAILED(IDirect3DDevice9_BeginScene(device)) ||
+#ifdef SAMPLE_TEXTURE
+            FAILED(draw_sample(device, pressed)) ||
+#else
 #ifdef RUNTIME_HLSL
             FAILED(IDirect3DDevice9_SetPixelShader(device, pressed ? alternate : pixel)) ||
 #else
             FAILED(IDirect3DDevice9_SetPixelShaderConstantF(device, 0, pressed ? orange : blue, 1)) ||
 #endif
             FAILED(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1, vertices, sizeof vertices[0])) ||
+#endif
             FAILED(IDirect3DDevice9_EndScene(device))) ExitProcess(11);
 #endif
         if (FAILED(IDirect3DDevice9_Present(device, NULL, NULL, NULL, NULL)))
@@ -154,7 +163,10 @@ done:
     IDirect3DVertexDeclaration9_Release(decl);
     IDirect3DVertexShader9_Release(vertex);
     IDirect3DPixelShader9_Release(pixel);
-#ifdef RUNTIME_HLSL
+#ifdef SAMPLE_TEXTURE
+    ID3DXConstantTable_Release(colors);
+    IDirect3DTexture9_Release(texture);
+#elif defined(RUNTIME_HLSL)
     IDirect3DPixelShader9_Release(alternate);
 #endif
 #endif
