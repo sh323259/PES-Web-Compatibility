@@ -63,6 +63,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
+[Phase 4.3 저장 실험](docs/PHASE4_3.md)에서 약 41 GiB 합성 WGB의 부분 읽기와 저장 분리를 확인했다.
+
 [Phase 4.2 등대 예제](docs/PHASE4_2.md)에는 3D 장면의 기능별 비교와 제출 속도 측정 절차가 있다.
 
 [Phase 4.1 실험 기록](docs/PHASE4_1.md)에 DXT1·3·5, 필터링, 밉맵과 화면 비교 절차를 정리했다.

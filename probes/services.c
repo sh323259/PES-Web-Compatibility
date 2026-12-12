@@ -140,6 +140,10 @@ static void graphics(IDirect3DDevice9 *device) {
 #endif
 #endif
 
+#ifdef CHECK_STORAGE
+#include "storage_checks.h"
+#endif
+
 void start(void) {
     static WNDCLASSA wc;
     static D3DPRESENT_PARAMETERS params;
@@ -160,7 +164,9 @@ void start(void) {
     if (!window || !api || FAILED(IDirect3D9_CreateDevice(api, 0, D3DDEVTYPE_HAL, window,
         D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &device))) ExitProcess(2);
     for (int i = 0; i < 10; ++i) status[i] = FAIL;
-#ifdef CHECK_FILTERS
+#ifdef CHECK_STORAGE
+    checkStorage();
+#elif defined(CHECK_FILTERS)
     checkBlocks(device);
 #elif defined(CHECK_TEXTURES)
     textureChecks(device);
@@ -184,7 +190,7 @@ void start(void) {
             DispatchMessageA(&msg);
         }
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) ExitProcess(0);
-#ifndef CHECK_TEXTURES
+#if !defined(CHECK_TEXTURES) && !defined(CHECK_STORAGE)
         pollInput();
 #endif
         IDirect3DDevice9_Clear(device, 0, NULL, D3DCLEAR_TARGET, 0xff101820, 1, 0);
