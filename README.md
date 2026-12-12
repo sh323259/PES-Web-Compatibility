@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> 2026-12-12 기준 · 32비트 Windows 예제로 Edge에서 Direct3D 9 셰이더와 키 입력 확인. 실제 게임 및 패치 구동은 미검증.
+> 2026-12-12 기준 · [Phase 3 호환성 평가](docs/PHASE3.md) 완료. 자체 예제에서 입력·소리·DLL·저장 확인. WinHTTP 및 D3DX9에 제약이 있으며 실제 게임 및 패치 구동은 미검증.
 >
 > 작성일: 2026-12-11
 
@@ -55,6 +55,10 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 `--target`에는 JSON의 설치 폴더 기준 상대 경로를 사용한다. 대소문자와 경로 구분 기호는 무시한다. 파일을 찾지 못하거나 여러 개가 일치하면 오류를 반환한다. 출력에는 경로, 해시, 원본 경고문이 포함되지 않는다.
 
 `static_import_counts`는 모듈별로 정적 참조를 가진 바이너리 수를 집계한다. DLL 이름에 따른 분류이며 동적 호출은 포함하지 않는다. `partial`이 참이면 전체 검사 경고, 후보 수 불일치 또는 선택한 항목의 누락·오류가 있다. `inventory`는 전체 범위, `issues`는 선택 범위의 문제를 나타낸다. 기존 검사 결과의 분류 필드에 빠진 D3DX9도 원본 imports 목록으로 다시 분류한다.
+
+## 함수 단위 호환성 비교
+
+선택 도구인 `tools/compare_imports.py`는 Python의 pefile과 Bun, 별도 BottleShip v0.8.0 소스를 사용한다. 기본 검사기와 요약 도구는 종전대로 표준 라이브러리만 필요하다. [실행 절차와 판정 기준](docs/PHASE3.md)을 참고한다.
 
 ## 다음 단계
 

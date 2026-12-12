@@ -11,3 +11,5 @@ build/
 *.iso
 *.img
 *.bin
+phase3-api*.json
+*.wgb

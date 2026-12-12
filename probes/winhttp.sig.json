@@ -1,0 +1,16 @@
+{
+  "module": "winhttp",
+  "functions": [
+    {"name": "WinHttpCheckPlatform", "argCount": 0},
+    {"name": "WinHttpCloseHandle", "argCount": 1},
+    {"name": "WinHttpConnect", "argCount": 4},
+    {"name": "WinHttpOpen", "argCount": 5},
+    {"name": "WinHttpOpenRequest", "argCount": 7},
+    {"name": "WinHttpQueryDataAvailable", "argCount": 2},
+    {"name": "WinHttpQueryHeaders", "argCount": 6},
+    {"name": "WinHttpReadData", "argCount": 4},
+    {"name": "WinHttpReceiveResponse", "argCount": 2},
+    {"name": "WinHttpSendRequest", "argCount": 7},
+    {"name": "WinHttpSetStatusCallback", "argCount": 4}
+  ]
+}
