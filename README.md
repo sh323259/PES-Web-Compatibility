@@ -1,8 +1,15 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> [Phase 4.9](docs/PHASE4_9.md)에서 자체 x86 예제의 정상 종료·충돌·대기·첫 프레임 제출을 구분했다. 실제 게임과 Android는 미검증이다.
->
-> 작성일: 2026-12-11
+**Phase 4.9 · 2026-12-13**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+
+Windows용 Edge에서 자체 제작한 32비트 프로그램으로 그래픽, 입력, 저장, 초기화와 오류 진단을 시험했다. **PES 2013의 실제 경기 실행과 Android 성능은 아직 검증하지 않았다.** 게임 파일과 실행용 번들은 제공하지 않는다.
+
+| 확인하려는 내용 | 시작 문서 |
+|---|---|
+| 추가 패키지 없이 Python으로 합성 파일 검사 | [기본 검사 명령](#지금-할-수-있는-일) |
+| 브라우저 실험 환경 준비 | [BottleShip v0.8.0](docs/BOTTLESHIP.md) · [누적 패치 적용](docs/PHASE4.md) |
+| 시작 중 멈춤과 종료 구분 | [Windows 초기화](docs/PHASE4_8.md) · [자동 진단](docs/PHASE4_9.md) |
+| 그래픽과 성능 검증 범위 | [단계별 변경 이력](CHANGELOG.md) |
 
 ## 목표
 
@@ -19,7 +26,7 @@ docs/ROADMAP.md                단계별 목표와 판단 기준
 tools/inspect_installation.py  읽기 전용 설치 폴더 검사 CLI
 tools/summarize_report.py      기존 JSON에서 전체 또는 개별 파일의 의존성 요약
 probes/                        자체 제작한 32비트 Direct3D 9 예제와 화면 검사 도구
-runtime/                       BottleShip v0.8.0용 그래픽 모듈과 설치 스크립트
+runtime/                       BottleShip v0.8.0 누적 패치, 그래픽 모듈과 설치 도구
 docs/BOTTLESHIP.md             로컬 실행 조건, 재현 명령, 관찰 결과
 tests/test_inspector.py        합성 PE 파일 기반 단위 테스트
 tests/test_summary.py          합성 보고서 기반 단위 테스트
@@ -63,20 +70,8 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
-[Phase 4.7 Win32와 DLL](docs/PHASE4_7.md)에 오프라인 구현 범위와 재현 절차를 정리했다.
+TLS 콜백과 DLL 초기화 함수가 실제로 호출되는 순서와 스레드 대기 동작을 자체 예제로 확인할 예정이다. 현재 진단기는 TLS 테이블과 DLL 초기화 대기열을 기록한다. 호출 완료 여부는 별도 검증이 필요하다.
 
-[Phase 4.6 CPU와 JIT](docs/PHASE4_6.md)에 정수 연산용 개발 옵션과 첫 실행·예열 후 성능 비교 절차를 정리했다.
+## 외부 구성 요소
 
-[Phase 4.5 메모리 프로필과 반복 실행](docs/PHASE4_5.md)에 개발 서버 RAM 설정과 저장 복구 검사를 정리했다.
-
-[Phase 4.4 CPU·메모리 측정](docs/PHASE4_4.md)에서 파일 인덱스와 32비트 텍스처 처리를 최적화하고, 등대 장면과 대용량 저장 예제의 렌더러 부하를 비교했다.
-
-[Phase 4.3 저장 실험](docs/PHASE4_3.md)에서 약 41 GiB 합성 WGB의 부분 읽기와 저장 분리를 확인했다.
-
-[Phase 4.2 등대 예제](docs/PHASE4_2.md)에는 3D 장면의 기능별 비교와 제출 속도 측정 절차가 있다.
-
-[Phase 4.1 실험 기록](docs/PHASE4_1.md)에 DXT1·3·5, 필터링, 밉맵과 화면 비교 절차를 정리했다.
-
-[Phase 4 실험과 재현 절차](docs/PHASE4.md)에서 선택형 WASM 셰이더 컴파일러, 2×2 텍스처 샘플링, 터치와 게임패드 검증 결과를 확인할 수 있다.
-
-[BottleShip 실험 기록](docs/BOTTLESHIP.md)과 [로드맵](docs/ROADMAP.md)을 참고한다. 새 설치본은 사용자가 경로를 지정한 경우에만 검사한다.
+`runtime/integration.patch`는 [BottleShip v0.8.0](https://github.com/jenissimo/bottleship/tree/v0.8.0)의 일부 소스 문맥과 이 프로젝트의 변경 사항을 포함한다. 변경 범위는 [변경 이력](CHANGELOG.md)에 정리했다. BottleShip 원본의 [Apache 2.0 라이선스](runtime/BottleShip-LICENSE.txt)와 [외부 구성 요소 고지](https://github.com/jenissimo/bottleship/blob/v0.8.0/THIRD-PARTY-NOTICES.md)를 참고한다.
