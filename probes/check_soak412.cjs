@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: MIT
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const {chromium,PNG,origin,instruments}=require("./check_services.cjs");
+const {decode}=require("./check_integration411.cjs");
+const {renderer}=require("./renderer.cjs");
+const seconds=Number(process.argv[3]||3600);
+assert(Number.isInteger(seconds)&&seconds>=10&&seconds<=3600);
+const base="build/phase412";
+fs.mkdirSync(base,{recursive:true});
+const dir=fs.mkdtempSync(base+"/run-");
+console.log(dir);
+const report={seconds,started:new Date(),milestones:[],events:[],samples:[]};
+const save=()=>fs.writeFileSync(dir+"/report.json",JSON.stringify(report));
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const now=()=>Math.round(performance.now());
+let context,page,canvas,cdp,started,prev,frames=0,generation=0,exited,boot=0;
+async function launch(){
+    context=await chromium.launchPersistentContext(path.resolve(dir,"profile"),{
+        channel:"msedge",headless:true,viewport:{width:960,height:720},args:["--no-first-run"]});
+    const browser=context.browser();
+    report.edge=browser.version();
+    cdp=await browser.newBrowserCDPSession();
+    page=context.pages()[0]||await context.newPage();
+    page.setDefaultTimeout(7000);
+    await page.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+    await page.addInitScript(instruments);
+    await page.exposeFunction("note412",e=>{
+        report.events.push({boot,ms:now(),...e});
+        if(e.type==="process_exit"||e.type==="error") exited=e;
+    });
+    await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded",timeout:30000});
+    await page.waitForFunction(()=>window.worker&&typeof window.loadApp==="function",null,{timeout:30000});
+    await page.mouse.click(480,360);
+    await page.evaluate(()=>{
+        window.pad.connected=false;
+        document.addEventListener("visibilitychange",()=>window.note412({type:document.visibilityState}));
+        window.worker.addEventListener("message",({data:d})=>{
+            if(["process_exit","error","first_present"].includes(d?.type))
+                window.note412({type:d.type,code:d.exitCode,crashed:!!d.crashed});
+        });
+        void window.loadApp("/soak412.wgb");
+    });
+    canvas=page.locator("canvas").first();
+}
+async function read(pressed,expected,initial=false){
+    const begin=now();
+    const wanted=[pressed?"active":"ok",initial?"absent":pressed?"active":"ok",initial?"absent":"ok",boot?"ok":"absent"];
+    let last;
+    while(now()-begin<(initial?25000:6000)){
+        if(exited) throw Error("Early exit "+JSON.stringify(exited));
+        await pause(100);
+        const box=await canvas.boundingBox();
+        if(!box||box.width<100) continue;
+        const png=await page.screenshot();
+        const s=decode(png,box);
+        if(!s) continue;
+        const {width,data}=PNG.sync.read(png);
+        let gen=0;
+        for(let i=0;i<16;i++){
+            const x=Math.floor(box.x+box.width*(20+i*40)/640);
+            const y=Math.floor(box.y+box.height*438/480);
+            if(data[4*(width*y+x)+1]>150) gen+=1<<i;
+        }
+        last={...s,gen};
+        if(s.bars.join()!==wanted.join()||s.rgb!==(pressed?"ff8020":"2060e0")||gen!==expected||s.frame===prev) continue;
+        const sound=await page.evaluate(()=>{
+            const m=window.meter;
+            if(!m||m.context.state!=="running")return null;
+            const a=new Float32Array(m.frequencyBinCount);
+            m.getFloatFrequencyData(a);
+            const peak=Math.max(...a);
+            return {hz:a.indexOf(peak)*m.context.sampleRate/m.fftSize,peak};
+        });
+        last.sound=sound;
+        if(!sound||!(sound.peak>-80&&Math.abs(sound.hz-441)<10)) continue;
+        const delta=prev===undefined?0:(s.frame-prev+65536)%65536;
+        assert(delta<32768,"unexpected frame reversal");
+        frames+=delta;prev=s.frame;
+        const row={boot,t:started===undefined?0:now()-started,frames,frame:s.frame,gen,pressed,hz:sound.hz,peak:sound.peak,observeMs:now()-begin};
+        report.samples.push(row);
+        if(initial||pressed)fs.writeFileSync(dir+"/boot"+boot+(initial?"-initial":"-saved")+".png",png);
+        return row;
+    }
+    throw Error("Progress timeout "+JSON.stringify(last));
+}
+async function input(){
+    await page.evaluate(()=>{window.pad.connected=true;});
+    const t=now();
+    await page.keyboard.down("Space");
+    await page.evaluate(()=>{window.pad.buttons[0]={pressed:true,value:1};});
+    const row=await read(true,generation+1);
+    row.inputObservedMs=now()-t;
+    generation++;
+    await page.keyboard.up("Space");
+    await page.evaluate(()=>{window.pad.buttons[0]={pressed:false,value:0};});
+    await read(false,generation);
+}
+async function finish(){
+    await page.keyboard.down("Escape");
+    for(let i=0;i<80&&!exited;i++) await pause(100);
+    assert(exited?.code===0&&!exited.crashed,"exit "+JSON.stringify(exited));
+    await context.close();context=null;
+}
+async function main(){
+    await launch();
+    await read(false,0,true);
+    await input();
+    started=now();
+    let nextSave=60000,nextMem=0,nextSample=0;
+    for(;;){
+        await pause(Math.max(0,started+nextSample-now()));
+        if(now()-started>=nextSave){
+            await input();
+            nextSave+=60000;
+        }
+        const row=await read(false,generation);
+        if(row.t>=nextMem||row.t>=seconds*1000){
+            const m=await renderer(cdp);
+            row.privateMiB=m.privateBytes/1048576;
+            row.renderers=m.ids.length;
+            nextMem+=30000;
+        }
+        for(const mark of new Set([600,1800,3600,seconds])){
+            if(row.t>=mark*1000&&!report.milestones.includes(mark)){
+                report.milestones.push(mark);
+                console.log("milestone",mark,row);
+            }
+        }
+        save();
+        if(row.t>=seconds*1000)break;
+        nextSample+=5000;
+    }
+    report.continuous=true;save();
+    const tab=await context.newPage();
+    await tab.bringToFront();
+    await pause(3000);
+    await page.bringToFront();
+    await tab.close();
+    await read(false,generation);
+    await input();
+    report.tabCycle=true;save();
+    await finish();
+    boot=1;exited=null;prev=undefined;
+    await launch();
+    await read(false,generation,true);
+    report.restored=generation;
+    await input();
+    await finish();
+    report.pass=true;
+}
+main().catch(e=>{report.error=e.message.slice(0,400);console.error(e);process.exitCode=1;})
+.finally(async()=>{save();if(context)await context.close();console.log("done",report.pass,report.restored);});

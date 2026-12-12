@@ -1,0 +1,65 @@
+{
+  "milestones": [
+    {
+      "minutes": 10,
+      "elapsedMs": 600455,
+      "samples": 141,
+      "frames": 31153,
+      "generation": 11,
+      "privateMiB": 2700.59765625,
+      "maxMiB": 2742.1484375
+    },
+    {
+      "minutes": 30,
+      "elapsedMs": 1800449,
+      "samples": 421,
+      "frames": 93284,
+      "generation": 31,
+      "privateMiB": 2700.2421875,
+      "maxMiB": 2752.0625
+    },
+    {
+      "minutes": 60,
+      "elapsedMs": 3600435,
+      "samples": 841,
+      "frames": 186562,
+      "generation": 61,
+      "privateMiB": 2679.4765625,
+      "maxMiB": 2767.45703125
+    }
+  ],
+  "timedSamples": 841,
+  "memorySamples": 121,
+  "progress": true,
+  "wraps": 2,
+  "longestGapMs": 5022,
+  "minHz": 439.453125,
+  "maxHz": 439.453125,
+  "minPeakDb": -41.53715133666992,
+  "maxInputObservedMs": 156,
+  "timedWrites": 60,
+  "initialMiB": 2366.59765625,
+  "lastMiB": 2679.4765625,
+  "maxMiB": 2767.45703125,
+  "rendererCounts": [
+    2
+  ],
+  "restored": 62,
+  "passed": true,
+  "earlyMedian": 2690.03125,
+  "lateMedian": 2705.0078125,
+  "medianDelta": 14.9765625,
+  "edge": "159.0.4402.55",
+  "visibility": [
+    "visible",
+    "hidden",
+    "visible"
+  ],
+  "audioControl": {
+    "pass": true,
+    "hostMs": 60047.30500000715,
+    "clockDeltaMs": -7.305000007152557,
+    "maxSilenceMs": 0.020833333333333332,
+    "gaps20ms": 0
+  }
+}

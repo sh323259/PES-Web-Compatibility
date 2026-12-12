@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 python tools/inspect_installation.py --help
 ```
 
-PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 19개 통과다.
+PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 23개 통과다.
 
 ## Windows 브라우저 검사
 
@@ -54,3 +54,6 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 
 
 [Phase 4.11](docs/PHASE4_11.md)은 `./scripts/verify.ps1 -Integration`으로 앞 단계까지 실행한 뒤 `python probes/report_integration411.py`로 화면을 포함한 보고서를 만든다.
+
+
+[Phase 4.12 장시간 검사](docs/PHASE4_12.md)는 선택적으로 실행한다. 기본 검사에는 60분 실행이 포함되지 않는다.

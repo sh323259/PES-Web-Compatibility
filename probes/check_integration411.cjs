@@ -94,7 +94,8 @@ async function cycle(page,index) {
     console.log(index,"exit",exit.code);
 }
 
-(async()=>{
+module.exports={decode};
+if (require.main===module) (async()=>{
     fs.mkdirSync(dir,{recursive:true});
     const browser=await chromium.launch({channel:"msedge",headless:true});
     report.edge=browser.version();

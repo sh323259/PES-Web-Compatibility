@@ -8,17 +8,54 @@ static DWORD workerId, frame;
 static volatile DWORD command, completed;
 static volatile BOOL saved, prior;
 
+#ifdef SOAK412
+static volatile DWORD generation;
+static DWORD loadGeneration(void) {
+    DWORD value=0, size=0;
+    HANDLE h=CreateFileA("soak.dat",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    if (h==INVALID_HANDLE_VALUE) return 0;
+    BOOL ok=ReadFile(h,&value,4,&size,NULL);
+    CloseHandle(h);
+    return ok && size==4 ? value : 0;
+}
+static BOOL advanceSave(void) {
+    DWORD value=generation+1, size=0;
+    HANDLE h=CreateFileA("soak.dat",GENERIC_WRITE,0,NULL,CREATE_ALWAYS,0,NULL);
+    if (h==INVALID_HANDLE_VALUE) return FALSE;
+    BOOL ok=WriteFile(h,&value,4,&size,NULL);
+    CloseHandle(h);
+    if (!ok || size!=4 || loadGeneration()!=value) return FALSE;
+    generation=value;
+    return TRUE;
+}
+#endif
+
 static DWORD WINAPI serviceWorker(void *unused) {
     record(4);
+#ifdef SOAK412
+    BOOL held=FALSE;
+    generation=loadGeneration();
+    prior=generation!=0;
+#else
     prior = readMarker();
+#endif
     for (;;) {
         if (WaitForSingleObject(request,5000)!=WAIT_OBJECT_0) return 91;
         if (command==2) return 73;
+#ifdef SOAK412
+        if (command==1 && !held) {
+            if (!advanceSave()) return 94;
+            saved=TRUE;
+        }
+        held=command==1;
+        if (generation && loadGeneration()!=generation) return 92;
+#else
         if (command==1 && !saved) {
             storage();
             saved = status[4]==OK;
         }
         if (saved && !readMarker()) return 92;
+#endif
         completed++;
         if (!SetEvent(complete)) return 93;
     }
@@ -61,6 +98,10 @@ static void drawIntegration(IDirect3DDevice9 *d) {
         IDirect3DDevice9_Clear(d,1,&rect,D3DCLEAR_TARGET,status[i],1,0);
     }
     for (int i=0;i<16;i++) {
+#ifdef SOAK412
+        D3DRECT gen={i*40+2,418,i*40+38,442};
+        IDirect3DDevice9_Clear(d,1,&gen,D3DCLEAR_TARGET,(generation>>i)&1?OK:ABSENT,1,0);
+#endif
         D3DRECT rect={i*40+2,448,i*40+38,476};
         IDirect3DDevice9_Clear(d,1,&rect,D3DCLEAR_TARGET,(frame>>i)&1?OK:ABSENT,1,0);
     }
