@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-> 상태: Phase 0 준비 완료 / 실제 게임 구동 및 패치 호환성 미검증
+> 2026-12-12 기준 · 32비트 Windows 예제로 Edge에서 Direct3D 9 셰이더와 키 입력 확인. 실제 게임 및 패치 구동은 미검증.
 >
 > 작성일: 2026-12-11
 
@@ -17,7 +17,11 @@ AGENTS.md                      Codex가 따라야 할 프로젝트 규칙
 docs/RESEARCH.md               조사된 공개 프로젝트와 비교
 docs/ROADMAP.md                단계별 목표와 판단 기준
 tools/inspect_installation.py  읽기 전용 설치 폴더 검사 CLI
+tools/summarize_report.py      기존 JSON에서 전체 또는 개별 파일의 의존성 요약
+probes/                        자체 제작한 32비트 Direct3D 9 예제와 화면 검사 도구
+docs/BOTTLESHIP.md             로컬 실행 조건, 재현 명령, 관찰 결과
 tests/test_inspector.py        합성 PE 파일 기반 단위 테스트
+tests/test_summary.py          합성 보고서 기반 단위 테스트
 ```
 
 ## 지금 할 수 있는 일
@@ -39,6 +43,19 @@ python tools/inspect_installation.py 'D:\Games\Example' --output .\installation-
 
 주의: import 목록만으로 모든 런타임 의존성, 암호화/DRM, 런타임 동적 로딩, 패치 호환성 또는 실행 가능 여부를 확정할 수 없다.
 
-## Codex에서 이어가기
+## 기존 보고서에서 의존성 비교
 
-`AGENTS.md`와 `docs/ROADMAP.md`를 최초 컨텍스트로 사용한다. 사용자의 설치 경로가 필요하며, 해당 경로를 제공받기 전에는 임의로 드라이브 전체를 검색하지 않는다. 합성 테스트가 통과한 후 설치본 진단 → 범용 런타임의 비상용 테스트 → 지원 범위 비교 순으로 나아간다.
+설치 폴더를 다시 읽지 않고 전체 목록과 본체 하나를 따로 살펴볼 수 있다.
+
+```powershell
+python tools/summarize_report.py .\installation-report.json
+python tools/summarize_report.py .\installation-report.json --target 'bin\app.exe'
+```
+
+`--target`에는 JSON의 설치 폴더 기준 상대 경로를 사용한다. 대소문자와 경로 구분 기호는 무시한다. 파일을 찾지 못하거나 여러 개가 일치하면 오류를 반환한다. 출력에는 경로, 해시, 원본 경고문이 포함되지 않는다.
+
+`static_import_counts`는 모듈별로 정적 참조를 가진 바이너리 수를 집계한다. DLL 이름에 따른 분류이며 동적 호출은 포함하지 않는다. `partial`이 참이면 전체 검사 경고, 후보 수 불일치 또는 선택한 항목의 누락·오류가 있다. `inventory`는 전체 범위, `issues`는 선택 범위의 문제를 나타낸다. 기존 검사 결과의 분류 필드에 빠진 D3DX9도 원본 imports 목록으로 다시 분류한다.
+
+## 다음 단계
+
+[BottleShip 실험 기록](docs/BOTTLESHIP.md)과 [로드맵](docs/ROADMAP.md)을 참고한다. 새 설치본은 사용자가 경로를 지정한 경우에만 검사한다.
