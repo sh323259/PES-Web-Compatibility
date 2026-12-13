@@ -1,6 +1,6 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-**[Phase 4.17](docs/PHASE4_17.md) · 2026-12-13**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+**[Phase 4.18](docs/PHASE4_18.md) · 2026-12-13**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
 
 Windows용 Edge에서 자체 제작한 32비트 프로그램으로 그래픽, 입력, 저장, 초기화와 오류 진단을 시험했다. **PES 2013의 실제 경기 실행과 Android 성능은 아직 검증하지 않았다.** 게임 파일과 실행용 번들은 제공하지 않는다.
 
@@ -74,7 +74,7 @@ python tools/summarize_report.py .\installation-report.json --target 'bin\app.ex
 
 ## 다음 단계
 
-[60분 연속 실행](docs/PHASE4_12.md)과 브라우저 재시작 후 저장 복구를 확인했다. [부하별 통합 검사](docs/PHASE4_13.md)에서 CPU 연산 추가 시 진행 속도가 가장 크게 낮아졌다. [CPU 비교](docs/PHASE4_14.md)에서 가변 대기와 JIT 설정을 교차 검증했다. [최적화 후 60분 복합 부하 검사](docs/PHASE4_15.md)에서 초당 58.78프레임 진행과 저장 복구를 확인했다. [동기 읽기 버퍼 재사용](docs/PHASE4_16.md)은 초기 지연을 줄였지만 약 64초에 더 긴 지연이 발생해 기본값을 유지했다. [4.17](docs/PHASE4_17.md)에서 대기와 중복 재그리기를 조정해 긴 지연을 완화했다. [다음 과제](NEXT_TASK.md)는 초기 지연과 진행 속도 저하를 줄이는 것이다.
+[60분 연속 실행](docs/PHASE4_12.md)과 브라우저 재시작 후 저장 복구를 확인했다. [부하별 통합 검사](docs/PHASE4_13.md)에서 CPU 연산 추가 시 진행 속도가 가장 크게 낮아졌다. [CPU 비교](docs/PHASE4_14.md)에서 가변 대기와 JIT 설정을 교차 검증했다. [최적화 후 60분 복합 부하 검사](docs/PHASE4_15.md)에서 초당 58.78프레임 진행과 저장 복구를 확인했다. [동기 읽기 버퍼 재사용](docs/PHASE4_16.md)은 초기 지연을 줄였지만 약 64초에 더 긴 지연이 발생해 기본값을 유지했다. [4.17](docs/PHASE4_17.md)에서 대기와 중복 재그리기를 조정해 긴 지연을 완화했다. [다음 과제](NEXT_TASK.md)는 설치본 분석에서 발견한 일반 API 연결 문제를 자체 예제로 확인하는 것이다.
 
 ## 외부 구성 요소
 

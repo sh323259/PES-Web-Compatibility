@@ -7,14 +7,17 @@ import subprocess
 import pefile
 
 
-def imports(path):
+def imports(path, *, unreadable=None):
     rows = []
     with pefile.PE(str(path), fast_load=True) as pe:
         pe.parse_data_directories(directories=[1, 13])
         for number, field in [(1, "DIRECTORY_ENTRY_IMPORT"), (13, "DIRECTORY_ENTRY_DELAY_IMPORT")]:
             descriptors = getattr(pe, field, [])
             if pe.OPTIONAL_HEADER.DATA_DIRECTORY[number].VirtualAddress and not descriptors:
-                raise ValueError("Unreadable import table")
+                if unreadable is None:
+                    raise ValueError("Unreadable import table")
+                unreadable.append("delayed" if number == 13 else "normal")
+                continue
             for dll in descriptors:
                 for symbol in dll.imports:
                     ref = {"dll": dll.dll.decode("ascii").lower(), "delayLoad": number == 13}
