@@ -10,11 +10,15 @@ assert(mask===null || [0,1,2,4,7].includes(mask));
 const load=mask!==null;
 const bundle=process.argv[5],flags=process.argv[6]==="flags";
 if(bundle)assert(load && /^(cpu414-(0|300|750|1500)-(1|16)|paced414-[27]|load413-[47])$/.test(bundle));
-const base=bundle?"build/phase414":load?"build/phase413":"build/phase412";
+const mode=process.argv[7];
+const soak=mode==="trace"||mode==="control";
+if(soak)assert(mask===7 && ["load413-7","paced414-7"].includes(bundle));
+const timing=require("./timing415.cjs");
+const base=soak?"build/phase415":bundle?"build/phase414":load?"build/phase413":"build/phase412";
 fs.mkdirSync(base,{recursive:true});
 const dir=fs.mkdtempSync(base+"/run-");
 console.log(dir);
-const report={bundle,flags,seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
+const report={mode,bundle,flags,seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
 const save=()=>fs.writeFileSync(dir+"/report.json",JSON.stringify(report));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const now=()=>Math.round(performance.now());
@@ -28,6 +32,7 @@ async function launch(){
     page=context.pages()[0]||await context.newPage();
     page.setDefaultTimeout(7000);
     await page.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+    if(!boot && mode==="trace")await timing.instrument(page);
     await page.addInitScript(instruments);
     await page.exposeFunction("note412",e=>{
         report.events.push({boot,ms:now(),...e});
@@ -151,15 +156,22 @@ async function main(){
     await read(false,0,true);
     await input();
     if(load)await pause(2000);
+    const trace=mode==="trace"?await timing.start(page):null;
     started=now();
-    let nextSave=load?10000:60000,nextMem=0,nextSample=0;
+    const saveEvery=load&&!soak?10000:60000;
+    let nextSave=saveEvery,nextMem=0,nextSample=0;
     for(;;){
         await pause(Math.max(0,started+nextSample-now()));
         if(now()-started>=nextSave){
             await input();
-            nextSave+=load?10000:60000;
+            nextSave+=saveEvery;
         }
-        const row=await read(false,generation);
+        let row=await read(false,generation);
+        if(soak && row.t>=nextSave){
+            await input();
+            nextSave+=saveEvery;
+            row=await read(false,generation);
+        }
         if(row.t>=nextMem||row.t>=seconds*1000){
             const m=await renderer(cdp);
             row.privateMiB=m.privateBytes/1048576;
@@ -168,7 +180,7 @@ async function main(){
                 row.rendererCPU=m.rendererCPU;
                 row.rendererIds=m.ids.slice().sort((a,b)=>a-b);
             }
-            nextMem+=bundle && mask===4?1000:load?5000:30000;
+            nextMem+=soak?15000:bundle && mask===4?1000:load?5000:30000;
         }
         for(const mark of new Set([600,1800,3600,seconds])){
             if(row.t>=mark*1000&&!report.milestones.includes(mark)){
@@ -178,7 +190,12 @@ async function main(){
         }
         save();
         if(row.t>=seconds*1000)break;
-        nextSample+=load?1000:5000;
+        nextSample+=soak?5000:load?1000:5000;
+    }
+    if(trace){
+        const times=await timing.stop(page,trace);
+        fs.writeFileSync(dir+"/timing.json",JSON.stringify(times));
+        report.counts=[times.present.length,times.raf.length];
     }
     report.continuous=true;save();
     if(!load){
@@ -202,7 +219,7 @@ async function main(){
         const timed=report.samples.filter(r=>!r.boot&&r.t>0&&!r.pressed);
         const first=timed[0],last=timed.at(-1);
         report.rate=1000*(last.frames-first.frames)/(last.t-first.t);
-        assert(report.rate>0 && timed.length>=5);
+        assert(report.rate>0 && timed.length>=(soak?3:5));
         if(mask&1)assert(new Set(timed.map(r=>r.gridHash)).size>=3,"grid did not move");
     }
     report.pass=true;
