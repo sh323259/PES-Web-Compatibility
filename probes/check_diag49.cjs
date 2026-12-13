@@ -6,7 +6,7 @@ const origin = "http://127.0.0.1:5174";
 const scenarios = { "exit-49":"exit", "fault-49":"crash", "wait-49":"waiting", init48:"present" };
 const destination = "build/diag49.json";
 
-async function inspect(browser, name) {
+async function inspect(browser, name, lifetime=false) {
     const page = await browser.newPage();
     const events = [];
     const result = {name, events, last:"launch", replies:0};
@@ -24,7 +24,7 @@ async function inspect(browser, name) {
         await page.waitForFunction(()=>!!window.worker && typeof window.loadApp==="function",null,{timeout:15000});
         await page.mouse.click(480,360);
         const worker = page.workers().find(w=>w.url().includes("emulator.worker")) || await page.waitForEvent("worker",{predicate:w=>w.url().includes("emulator.worker"),timeout:5000});
-        await worker.evaluate(()=>{self.__startup49=true;});
+        await worker.evaluate(enabled=>{self.__startup49=true; if (enabled) self.__lifetime423=0; if (enabled==="control") self.__noHeapSlab=true;},lifetime);
         await page.exposeFunction("record49",e=>{
             if (result.outcome) return;
             if (e.stage==="reply") { result.replies++; lastReply=now(); return; }
@@ -36,6 +36,7 @@ async function inspect(browser, name) {
         });
         await page.evaluate(name=>{
             window.worker.addEventListener("message",({data:d})=>{
+                if (d?.type==="lifetime423") window.record49({...d,stage:"sample"});
                 if (d?.type==="startup49") window.record49({stage:d.stage,dll:d.dll,api:d.api});
                 if (d?.type==="loading_progress" && d.phase==="done") window.record49({stage:"bundle_ready"});
                 if (d?.type==="render_stats") window.record49({stage:"reply"});
@@ -50,11 +51,11 @@ async function inspect(browser, name) {
             void window.loadApp("/"+name+".wgb");
         },name);
         const launched=now();
-        while (!result.outcome && now()-launched<13000) {
+        while (!result.outcome && now()-launched<(lifetime ? 180000 : 13000)) {
             await page.evaluate(()=>window.worker.postMessage({type:"render_stats"}));
             await page.waitForTimeout(400);
             const loaded=events.find(e=>e.stage==="pe_loaded");
-            if (loaded && now()-loaded.ms>8500 && now()-lastReply<1200) finish("waiting");
+            if (!lifetime && loaded && now()-loaded.ms>8500 && now()-lastReply<1200) finish("waiting");
         }
         finish(now()-lastReply<1200 ? "waiting" : "no_reply");
     } catch (err) {

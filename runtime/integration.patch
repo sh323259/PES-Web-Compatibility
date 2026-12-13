@@ -1726,3 +1726,253 @@ diff --git a/tools/tests/savestate-participants.test.ts b/tools/tests/savestate-
              "time": { version: 1, schemaHash: "728d1b2522148901" },
              "address-space": { version: 1, schemaHash: "a1c4ce059654c36f" },
              "memory-manager": { version: 1, schemaHash: "4a5dbc8ebbd40e94" },
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -5,7 +5,7 @@
+ import { markHleModuleLoaded, redirectHleImageExport } from './hle-module-images';
+ import { hleExportBindingAddress } from './thunking/export-resolver';
+ import { APIRegistry } from './api-registry';
+-import { System } from './system';
++import { System, type ImplicitTlsEntry } from './system';
+ import { Logger, LogCategory } from './logger';
+ import { ModuleRegistry, LoadedPEModule } from './module-registry';
+ import type { AddressSpace, RegionEntry } from './memory/address-space';
+@@ -314,6 +314,15 @@
+      */
+     private pendingDllInits: DllInitEntry[] = [];
+     private bootImagesLoaded = false;
++    private readonly imageTls = new WeakMap<LoadedPEModule, ImplicitTlsEntry>();
++
++    releaseImageTls(image: LoadedPEModule): void {
++        const entry = this.imageTls.get(image);
++        if (entry) {
++            System.getInstance().scheduler.releaseImplicitEntry(entry);
++            this.imageTls.delete(image);
++        }
++    }
+     private readonly threadTls = new Map<LoadedPEModule, DllInitEntry[]>();
+
+     // Only statically loaded images with registered callbacks. A reused base address
+@@ -806,6 +815,7 @@
+
+         let registered = false;
+         let registeredBase = 0;
++        let imageEntry: ImplicitTlsEntry | undefined;
+         const runTime = this.bootImagesLoaded;
+         try {
+             // Open and read DLL from VFS
+@@ -894,7 +904,7 @@
+             // Must be after sections+relocations so guest memory has correct VAs.
+             let tlsTable = 0;
+             this.processTlsDirectory(peView, optHeaderPtr, baseAddress, dllNameLower, sizeOfImage,
+-                table => { tlsTable = table; });
++                table => { tlsTable = table; }, entry => { imageEntry = entry; });
+
+             // Parse export table (from guest memory — relocations already applied)
+             const { exports, ordinals } = this.parseExportTable(peData, baseAddress);
+@@ -914,6 +924,7 @@
+                 sections
+             };
+             if (runTime) {
++                if (imageEntry) this.imageTls.set(module, imageEntry);
+                 module.dynamicImports = [];
+                 module.unsaved = 'has no content hash';
+             }
+@@ -1001,6 +1012,7 @@
+             // the registry entry must go so subsequent loads report NOT FOUND.
+             loadDiagnostics.noteDllFailure({ name: dllName, path: dllPath,
+                 searchDirectories: dependencyDirectories, reason: String(e) });
++            if (imageEntry) System.getInstance().scheduler.releaseImplicitEntry(imageEntry);
+             if (registered) {
+                 this.moduleRegistry.unregister(dllNameLower, registeredBase);
+                 this.pendingDllInits = this.pendingDllInits.filter(p => p.name !== dllNameLower);
+@@ -1194,7 +1206,8 @@
+         baseAddress: number,
+         moduleName: string,
+         imageSize: number,
+-        onCallbacks: (table: number) => void
++        onCallbacks: (table: number) => void,
++        onEntry?: (entry: ImplicitTlsEntry) => void
+     ): void {
+         // TLS directory is DataDirectory[9] at optional header offset 96 + 9*8 = 168
+         const tlsDirRVA = peView.getUint32(optHeaderPtr + 168, true);
+@@ -1253,6 +1266,7 @@
+             moduleName,
+         };
+         system.implicitTlsEntries.push(entry);
++        onEntry?.(entry);
+         // ...and give the threads that already exist theirs now, as Windows' loader does.
+         // A LoadLibrary'd module (any mod/plugin DLL) always arrives after its threads.
+         scheduler.initImplicitTlsEntryForExistingThreads(entry);
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -189,6 +189,18 @@
+
+     // TLS
+     private tlsSlots = new Set<number>();
++    // Only reclaim blocks allocated here. Guest TLS slot values are writable.
++    private readonly implicitBlocks = new WeakMap<ImplicitTlsEntry, number[]>();
++
++    releaseImplicitEntry(entry: ImplicitTlsEntry): void {
++        const system = System.getInstance();
++        const pos = system.implicitTlsEntries.indexOf(entry);
++        if (pos < 0) return;
++        system.implicitTlsEntries.splice(pos, 1);
++        this.tlsFree(entry.tlsIndex);
++        for (const ptr of this.implicitBlocks.get(entry) ?? []) system.process?.memory.free(ptr);
++        this.implicitBlocks.delete(entry);
++    }
+     private nextTlsIndex = 0;
+
+     // Owned subsystems
+@@ -3917,6 +3929,9 @@
+         const totalSize = entry.templateSize + entry.zeroFillSize;
+         const tlsDataAddr = memManager.alloc(Math.max(totalSize, 16));
+
++        const blocks = this.implicitBlocks.get(entry) ?? [];
++        blocks.push(tlsDataAddr);
++        this.implicitBlocks.set(entry, blocks);
+         // Copy template data
+         if (entry.templateSize > 0 && entry.templateStart > 0) {
+             memory.copyWithin(tlsDataAddr, entry.templateStart, entry.templateStart + entry.templateSize);
+diff --git a/src/worker/core/thunking/thunk-dispatcher.ts b/src/worker/core/thunking/thunk-dispatcher.ts
+--- a/src/worker/core/thunking/thunk-dispatcher.ts
++++ b/src/worker/core/thunking/thunk-dispatcher.ts
+@@ -467,6 +467,8 @@
+     private writeBufPairRuns: WriteBufPairRunRegistration[] = [];
+     private writeBufPairRunByFirst: Array<WriteBufPairRunBinding[] | null> = new Array(MAX_THUNK_ID).fill(null);
+     // Write-buffer ring addresses (populated from thunkMemoryManager regions)
++    // Rebinding existing stubs on DLL load must not emit identical code again.
++    private readonly captureCode = new Map<string, ReturnType<typeof writeStructCaptureTrampoline>>();
+     private writeBufControlAddr = 0;
+     private writeBufDataBase = 0;
+     private writeBufCapacity = 0;
+@@ -5269,10 +5271,16 @@
+             structCapture: { ptrArgIndex, payloadDwords },
+         });
+         if (this.writeBufControlAddr === 0 || !this.thunkMemoryManager || !this.getMemory) return;
+-        const h = writeStructCaptureTrampoline(
+-            this.thunkMemoryManager.stubAllocator,
+-            this.getMemory, this.writeBufControlAddr, this.writeBufDataBase, this.writeBufCapacity,
+-            { argCount, ptrArgIndex, payloadDwords });
++        const signature = JSON.stringify(["Struct", key, this.writeBufControlAddr,
++            this.writeBufDataBase, this.writeBufCapacity, argCount, ptrArgIndex, payloadDwords]);
++        let h = this.captureCode.get(signature);
++        if (!h) {
++            h = writeStructCaptureTrampoline(
++                this.thunkMemoryManager.stubAllocator,
++                this.getMemory, this.writeBufControlAddr, this.writeBufDataBase, this.writeBufCapacity,
++                { argCount, ptrArgIndex, payloadDwords });
++            this.captureCode.set(signature, h);
++        }
+         try { System.getInstance().scheduler?.registerNonPreemptibleRange(h.codeRegionBase, h.codeRegionEnd); } catch { /* non-fatal */ }
+         const id = this.patchStubToTrampoline(dllName, funcName, h.trampAddr);
+         if (id < 0) {
+@@ -5321,10 +5329,16 @@
+             multiStructCapture: { ptrArgIndices: [...ptrArgIndices], payloadDwords },
+         });
+         if (this.writeBufControlAddr === 0 || !this.thunkMemoryManager || !this.getMemory) return;
+-        const h = writeMultiStructCaptureTrampoline(
+-            this.thunkMemoryManager.stubAllocator,
+-            this.getMemory, this.writeBufControlAddr, this.writeBufDataBase, this.writeBufCapacity,
+-            { argCount, ptrArgIndices, payloadDwords });
++        const signature = JSON.stringify(["MultiStruct", key, this.writeBufControlAddr,
++            this.writeBufDataBase, this.writeBufCapacity, argCount, ptrArgIndices, payloadDwords]);
++        let h = this.captureCode.get(signature);
++        if (!h) {
++            h = writeMultiStructCaptureTrampoline(
++                this.thunkMemoryManager.stubAllocator,
++                this.getMemory, this.writeBufControlAddr, this.writeBufDataBase, this.writeBufCapacity,
++                { argCount, ptrArgIndices, payloadDwords });
++            this.captureCode.set(signature, h);
++        }
+         try { System.getInstance().scheduler?.registerNonPreemptibleRange(h.codeRegionBase, h.codeRegionEnd); } catch { /* non-fatal */ }
+         const id = this.patchStubToTrampoline(dllName, funcName, h.trampAddr);
+         if (id < 0) {
+@@ -9129,6 +9143,7 @@
+     }
+
+     reset(): void {
++        this.captureCode.clear();
+         this.asyncEpoch++;
+         // The pending registrations below intentionally survive reset and will publish the
+         // regenerated stub addresses. First remove descriptors for the old thunk arena.
+diff --git a/src/worker/modules/kernel32/module/module.ts b/src/worker/modules/kernel32/module/module.ts
+--- a/src/worker/modules/kernel32/module/module.ts
++++ b/src/worker/modules/kernel32/module/module.ts
+@@ -1,3 +1,4 @@
++import { slabReport } from '../memory';
+ import type { LoadedPEModule } from '../../../core/module-registry';
+ // Module management functions for kernel32
+ // GetModuleHandle*, LoadLibrary*, GetProcAddress, FreeLibrary, GetModuleFileName*
+@@ -340,8 +341,20 @@
+     const registry = System.getInstance().process?.moduleRegistry;
+     for (const m of images) {
+         if (registry?.getByBase(m.baseAddress) !== m) continue;
++        System.getInstance().process?.loader?.releaseImageTls?.(m);
+         registry.unregister(m.name, m.baseAddress);
+         forgetModuleHandles(m.baseAddress);
++        if (import.meta.env.DEV && typeof (globalThis as any).__lifetime423 === "number") {
++            const n = ++(globalThis as any).__lifetime423;
++            if (n === 1 || n % 100 === 0 || n === 130) {
++                const system = System.getInstance();
++                const metrics = system.process!.memory.getMetrics();
++                const slab = slabReport();
++                globalThis.postMessage({type:"lifetime423", n, slab:slab.totalBytes, arenas:slab.generations.length, bytes:metrics.currentBytes,
++                    allocations:metrics.allocationCount, modules:registry.getAllModules().length,
++                    refs:dynamicLoadRefs.size, tls:system.implicitTlsEntries.length});
++            }
++        }
+     }
+ }
+
+diff --git a/tools/tests/savestate-module-images.test.ts b/tools/tests/savestate-module-images.test.ts
+--- a/tools/tests/savestate-module-images.test.ts
++++ b/tools/tests/savestate-module-images.test.ts
+@@ -265,6 +265,44 @@
+         expect(captureModuleRefs().dynamicRefs).toEqual([[again, 1]]);
+     });
+
++    test("restored dynamic parents retain their shared child until the last release", async () => {
++        const files = { ...FILES(), "C:\\APP\\first.dll": image({ importDll: "other.dll" }),
++            "C:\\APP\\second.dll": image({ importDll: "other.dll" }) };
++        const mem = new Uint8Array(0x11000);
++        const call = async (name: string, arg: number) =>
++            (await kernel32[name]!({ esp: 0x800, eip: 0 } as never, mem, [arg]) as {value:number}).value;
++        const load = (name: string) => {
++            mem.set(new TextEncoder().encode(name + "\0"), 0x100);
++            return call("LoadLibraryA", 0x100);
++        };
++        const a = await booted(files);
++        system.process = a.process as never;
++        const first = await load("first.dll"), second = await load("second.dll");
++        const child = a.registry.getByName("other.dll")!.baseAddress;
++        expect(first).not.toBe(second);
++        const { state, blobs } = capture(a);
++        const refs = structuredClone(captureModuleRefs());
++        const b = await booted(files);
++        system.process = b.process as never;
++        await restoreInto(b, state, blobs);
++        restoreModuleRefs(refs);
++        const removed: number[] = [];
++        const unregister = b.registry.unregister.bind(b.registry);
++        b.registry.unregister = (name, base) => {
++            const ok = unregister(name, base);
++            if (ok && base !== undefined) removed.push(base);
++            return ok;
++        };
++        for (const parent of [first, second]) expect(b.registry.getByBase(parent)?.dynamicImports).toContain(child);
++        expect(await call("FreeLibrary", first)).toBe(1);
++        expect(b.registry.getByBase(first)).toBeUndefined();
++        expect(b.registry.getByBase(child)).toBeDefined();
++        expect(await call("FreeLibrary", second)).toBe(1);
++        expect(b.registry.getByBase(second)).toBeUndefined();
++        expect(b.registry.getByBase(child)).toBeUndefined();
++        expect(removed).toEqual([first, second, child]);
++    });
++
+     test("the base allocator continues from the saved layout", () => {
+         const a = new ModuleRegistry();
+         const mod = (name: string, size: number): LoadedPEModule => ({
