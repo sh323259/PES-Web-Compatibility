@@ -8,11 +8,13 @@ assert(Number.isInteger(seconds)&&seconds>=10&&seconds<=3600);
 const mask=process.argv[4]===undefined ? null : Number(process.argv[4]);
 assert(mask===null || [0,1,2,4,7].includes(mask));
 const load=mask!==null;
-const base=load?"build/phase413":"build/phase412";
+const bundle=process.argv[5],flags=process.argv[6]==="flags";
+if(bundle)assert(load && /^(cpu414-(0|300|750|1500)-(1|16)|paced414-[27]|load413-[47])$/.test(bundle));
+const base=bundle?"build/phase414":load?"build/phase413":"build/phase412";
 fs.mkdirSync(base,{recursive:true});
 const dir=fs.mkdtempSync(base+"/run-");
 console.log(dir);
-const report={seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
+const report={bundle,flags,seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
 const save=()=>fs.writeFileSync(dir+"/report.json",JSON.stringify(report));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const now=()=>Math.round(performance.now());
@@ -33,6 +35,23 @@ async function launch(){
     });
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.worker&&typeof window.loadApp==="function",null,{timeout:30000});
+    if(bundle){
+        await page.waitForFunction(()=>!!window.__BS__?.harness);
+        await pause(600);
+        await page.evaluate(async enable=>{
+            const h=window.__BS__.harness;
+            for(let i=0;i<30;i++){
+                const c=await h.dbgCall("jitConfig");
+                if(c.jitDisabled===0){
+                    if(enable)await h.dbgCall("flagLocals",true);
+                    return;
+                }
+                await new Promise(r=>setTimeout(r,100));
+            }
+            throw Error("JIT unavailable");
+        },flags);
+        await verifyJit();
+    }
     await page.mouse.click(480,360);
     await page.evaluate(url=>{
         window.pad.connected=false;
@@ -42,7 +61,7 @@ async function launch(){
                 window.note412({type:d.type,code:d.exitCode,crashed:!!d.crashed});
         });
         void window.loadApp(url);
-    },load?"/load413-"+mask+".wgb":"/soak412.wgb");
+    },bundle?"/"+bundle+".wgb":load?"/load413-"+mask+".wgb":"/soak412.wgb");
     canvas=page.locator("canvas").first();
 }
 async function read(pressed,expected,initial=false){
@@ -113,7 +132,15 @@ async function input(){
     await page.evaluate(()=>{window.pad.buttons[0]={pressed:false,value:0};});
     await read(false,generation);
 }
+async function verifyJit(){
+    const c=await page.evaluate(()=>window.__BS__.harness.dbgCall("jitConfig"));
+    assert.equal(c.jitDisabled,0);
+    assert.equal(c.flagLocals,+flags);
+    assert.equal(c.x87Locals,0);
+    (report.jitChecks??=[]).push(c.flagLocals);
+}
 async function finish(){
+    if(bundle)await verifyJit();
     await page.keyboard.down("Escape");
     for(let i=0;i<80&&!exited;i++) await pause(100);
     assert(exited?.code===0&&!exited.crashed,"exit "+JSON.stringify(exited));
@@ -137,7 +164,11 @@ async function main(){
             const m=await renderer(cdp);
             row.privateMiB=m.privateBytes/1048576;
             row.renderers=m.ids.length;
-            nextMem+=load?5000:30000;
+            if(bundle){
+                row.rendererCPU=m.rendererCPU;
+                row.rendererIds=m.ids.slice().sort((a,b)=>a-b);
+            }
+            nextMem+=bundle && mask===4?1000:load?5000:30000;
         }
         for(const mark of new Set([600,1800,3600,seconds])){
             if(row.t>=mark*1000&&!report.milestones.includes(mark)){

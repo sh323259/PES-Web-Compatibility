@@ -199,7 +199,14 @@ void start(void) {
     if (playTone(window)) status[2] = OK;
     graphics(device);
 #endif
+#if defined(WAIT414) && WAIT414 == -1
+    LARGE_INTEGER freq, start, end;
+    if (!QueryPerformanceFrequency(&freq) || freq.QuadPart<=0) ExitProcess(46);
+#endif
     for (;;) {
+#if defined(WAIT414) && WAIT414 == -1
+        if (!QueryPerformanceCounter(&start)) ExitProcess(46);
+#endif
         MSG msg;
         while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
 #ifdef INTEGRATED
@@ -226,6 +233,16 @@ void start(void) {
         }
         IDirect3DDevice9_Present(device, NULL, NULL, NULL, NULL);
 #endif
+#ifndef WAIT414
         Sleep(16);
+#elif WAIT414 == -1
+        // Target 60 Hz. Deduct work already done and yield even on overruns.
+        if (!QueryPerformanceCounter(&end) || end.QuadPart<start.QuadPart) ExitProcess(46);
+        LONGLONG ticks=freq.QuadPart/60-(end.QuadPart-start.QuadPart);
+        DWORD ms=ticks>0 ? (DWORD)((ticks*1000+freq.QuadPart/2)/freq.QuadPart) : 0;
+        Sleep(ms ? ms : 1);
+#else
+        Sleep(WAIT414);
+#endif
     }
 }

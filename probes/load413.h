@@ -1,15 +1,21 @@
 /* SPDX-License-Identifier: MIT. Deterministic synthetic guest loads. */
 #if LOAD413 & 2
 static volatile DWORD seed413=1;
-static void cpuBatch413(void) {
+static void cpuBatch413(unsigned count, DWORD expected) {
     DWORD x=seed413;
-    for (unsigned i=0;i<300000;i++) {
+    for (unsigned i=0;i<count;i++) {
         x^=x<<13; x^=x>>17; x^=x<<5;
     }
-    if (x!=0x5cc39bb0u) ExitProcess(41);
+    if (x!=expected) ExitProcess(41);
 }
 static void cpu413(void) {
-    for(unsigned i=0;i<5;i++) cpuBatch413();
+#ifndef CPU414_K
+#define CPU414_K 1500
+#endif
+    for(unsigned i=0;i<CPU414_K/300;i++) cpuBatch413(300000,0x5cc39bb0u);
+#if CPU414_K % 300 == 150
+    cpuBatch413(150000,0x9a0c6e47u);
+#endif
 }
 #endif
 #if LOAD413 & 4

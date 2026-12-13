@@ -1,5 +1,5 @@
 #requires -Version 7.4
-param([string]$BottleShip='../bottleship-v080')
+param([string]$BottleShip='../bottleship-v080',[switch]$Cpu)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 $include=Join-Path (Split-Path (Get-Command zig.exe).Source) 'lib/libc/include/any-windows-any'
@@ -17,7 +17,23 @@ with Path("build/phase413/rom/stream.bin").open("wb") as stream:
             struct.pack_into("<I",block,i,k*524288+i)
         stream.write(block)
 '@ | python -
-foreach ($mask in 0,1,2,4,7) {
-    zig.exe @flags "-DLOAD413=$mask" '-Wl,--entry,start' '-Wl,/subsystem:windows' probes/services.c "$dir/helper.lib" -o "$dir/rom/start.exe" -ld3d9 -ldinput8 -ldsound -luser32 -lkernel32
-    bun.exe "$BottleShip/tools/make-wgb.ts" "$dir/rom" "$BottleShip/public/load413-$mask.wgb" --name "load413-$mask" --exe start.exe --os winxp --game-id "app:local.compat.load413-$mask" --bpp 32
+$cases=if ($Cpu) {
+    foreach ($k in 0,300,750,1500) {
+        foreach ($wait in 16,1) {
+            @{mask=2;name="cpu414-$k-$wait";extra=@("-DCPU414_K=$k","-DWAIT414=$wait")}
+        }
+    }
+    foreach ($mask in 2,7) {
+        @{mask=$mask;name="paced414-$mask";extra=@("-DWAIT414=-1")}
+    }
+    foreach ($mask in 4,7) { @{mask=$mask;name="load413-$mask";extra=@()} }
+} else {
+    foreach ($mask in 0,1,2,4,7) { @{mask=$mask;name="load413-$mask";extra=@()} }
+}
+foreach ($case in $cases) {
+    $mask=$case.mask
+    $extra=$case.extra
+    $name=$case.name
+    zig.exe @flags @extra "-DLOAD413=$mask" '-Wl,--entry,start' '-Wl,/subsystem:windows' probes/services.c "$dir/helper.lib" -o "$dir/rom/start.exe" -ld3d9 -ldinput8 -ldsound -luser32 -lkernel32
+    bun.exe "$BottleShip/tools/make-wgb.ts" "$dir/rom" "$BottleShip/public/$name.wgb" --name $name --exe start.exe --os winxp --game-id "app:local.compat.$name" --bpp 32
 }

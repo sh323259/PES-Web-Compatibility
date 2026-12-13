@@ -1,12 +1,12 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load)
+param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
-    if ($Load) { $Browser = $true }
+    if ($Load -or $Cpu) { $Browser = $true }
     if ($Integration) { $Threads = $true }
     if ($Threads) { $Tls = $true }
     if ($Tls) { $Browser = $true }
@@ -42,5 +42,10 @@ try {
         python probes/run_load413.py ../lab
         python probes/report_load413.py
     }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load)"
+    if ($Cpu) {
+        ./probes/build_load413.ps1 -Cpu
+        python probes/run_cpu414.py ../lab
+        python probes/report_cpu414.py
+    }
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu)"
 } finally { Pop-Location }

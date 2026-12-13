@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 python tools/inspect_installation.py --help
 ```
 
-PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 28개 통과다.
+PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 32개 통과다.
 
 ## Windows 브라우저 검사
 
@@ -60,3 +60,5 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 
 
 [Phase 4.13](docs/PHASE4_13.md)의 `./scripts/verify.ps1 -Load`는 기본·브라우저 검사 뒤 5개 번들을 빌드하고 11회 측정한다. -Threads와 -Integration은 별도다. 128 MiB 파일과 5개 WGB, 임시 프로필을 위한 디스크 공간이 필요하다.
+
+[Phase 4.14](docs/PHASE4_14.md)의 `./scripts/verify.ps1 -Cpu`는 기본·브라우저 검사 뒤 12개 번들로 23회 측정한다. 기본 JIT 서버에서 실행한다. 디스크에 번들과 23개 브라우저 프로필을 저장할 공간이 필요하다.
