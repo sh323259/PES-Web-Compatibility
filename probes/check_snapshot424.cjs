@@ -6,6 +6,7 @@ const addr=Number(fs.readFileSync(dir+"/phase.txt","utf8"));
 assert(Number.isSafeInteger(addr) && addr>0);
 const defaultHeap=process.argv.includes("--default-heap");
 const report={samples:[],defaultHeap};
+const overlay=process.argv.includes("--overlay425") ? require("./overlay425.cjs")(rpc,report) : null;
 let page,id=0;
 function rpc(cmd,...args) {
     return page.evaluate(({id,cmd,args})=>new Promise((resolve,reject)=>{
@@ -58,10 +59,11 @@ async function advance() {
         await context.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
         await boot(context);
     }
-    async function cycle(step){
+    async function cycle(step,afterSave){
         const slot="check424-"+step;
         const result=await rpc("savestateSave",slot);
         const save={bytes:result.bytes,chunkBytes:result.chunkBytes,ms:result.ms};
+        if(afterSave)await afterSave();
         await rpc("savestateLoadOnNextBoot",slot);
         await context.close();
         await launch();
@@ -78,10 +80,16 @@ async function advance() {
     report.cycles=[];
     try {
         await launch();
-        const saved=await sample(1);
-        const restored=await cycle(1);
-        await advance();const one=await sample(2);
-        assert.deepEqual(await cycle(2),one);
+        let saved,restored,one;
+        if (overlay) {
+            [saved,restored,one]=await overlay(cycle,sample,advance);
+        } else {
+            saved=await sample(1);
+            restored=await cycle(1);
+            await advance();
+            one=await sample(2);
+            assert.deepEqual(await cycle(2),one);
+        }
         await advance();const released=await sample(3);
         await advance();const final=await sample(4);
         await advance();
@@ -98,7 +106,8 @@ async function advance() {
         assert.deepEqual(final,{...released,phase:4});
         report.pass=true;
     } finally {
-        fs.writeFileSync(dir+(defaultHeap?"/default.json":"/browser.json"),JSON.stringify(report,null,2));
+        const output=overlay ? (defaultHeap?"overlay-default":"overlay") : (defaultHeap?"default":"browser");
+        fs.writeFileSync(dir+"/"+output+".json",JSON.stringify(report,null,2));
         await context?.close();
         fs.rmSync(profile,{recursive:true,force:true,maxRetries:4});
     }

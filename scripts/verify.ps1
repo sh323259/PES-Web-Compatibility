@@ -1,13 +1,19 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay, [switch]$Api419, [switch]$Loader420, [switch]$Loader422, [switch]$Lifetime423, [switch]$Snapshot424)
+param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay, [switch]$Api419, [switch]$Loader420, [switch]$Loader422, [switch]$Lifetime423, [switch]$Snapshot424, [switch]$Overlay425, [string]$BottleShip='../bottleship-v080')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
+    if ($Snapshot424 -or $Overlay425) {
+        ./probes/build_snapshot424.ps1 -BottleShip $BottleShip
+    }
+    if ($Overlay425) {
+        node probes/check_snapshot424.cjs ../lab --overlay425
+        node probes/check_snapshot424.cjs ../lab --overlay425 --default-heap
+    }
     if ($Snapshot424) {
-        ./probes/build_snapshot424.ps1
         node probes/check_snapshot424.cjs ../lab
         node probes/check_snapshot424.cjs ../lab --default-heap
     }
@@ -93,5 +99,5 @@ try {
         python probes/run_delay417.py ../lab
         python probes/report_delay417.py
     }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay, Api419=$Api419, Loader420=$Loader420, Loader422=$Loader422, Lifetime423=$Lifetime423, Snapshot424=$Snapshot424)"
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay, Api419=$Api419, Loader420=$Loader420, Loader422=$Loader422, Lifetime423=$Lifetime423, Snapshot424=$Snapshot424, Overlay425=$Overlay425)"
 } finally { Pop-Location }

@@ -2160,3 +2160,15 @@ diff --git a/tools/tests/savestate-participants.test.ts b/tools/tests/savestate-
              "time": { version: 1, schemaHash: "728d1b2522148901" },
              "address-space": { version: 1, schemaHash: "a1c4ce059654c36f" },
              "memory-manager": { version: 1, schemaHash: "4a5dbc8ebbd40e94" },
+diff --git a/src/worker/runtime/filesystem/vfs.ts b/src/worker/runtime/filesystem/vfs.ts
+--- a/src/worker/runtime/filesystem/vfs.ts
++++ b/src/worker/runtime/filesystem/vfs.ts
+@@ -2541,6 +2541,8 @@
+         const rows: string[] = [];
+         for (const key of [...this.entries.keys()].sort()) {
+             const e = this.entries.get(key)!;
++            // OPFS discovers the drive container on rescan. It is implicit on first boot.
++            if (e.kind === "dir" && /^[a-z]:\\$/i.test(key)) continue;
+             let modified = 0;
+             if (e.kind === 'file') {
+                 try { modified = (await (await this.getFileHandle(e.path, false)).getFile()).lastModified; } catch { modified = -1; }
