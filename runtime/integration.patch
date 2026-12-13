@@ -1316,3 +1316,413 @@ diff --git a/src/worker/modules/kernel32/module/module.ts b/src/worker/modules/k
              Logger.log(LogCategory.KERNEL32,
                  `FreeLibrary(0x${hModule.toString(16)}): unloaded "${mod.name}" (image left mapped; next LoadLibrary maps fresh)`);
          };
+diff --git a/src/worker/core/module-registry.ts b/src/worker/core/module-registry.ts
+--- a/src/worker/core/module-registry.ts
++++ b/src/worker/core/module-registry.ts
+@@ -8,6 +8,8 @@
+  * Information about a loaded PE module (EXE or DLL)
+  */
+ export interface LoadedPEModule {
++    /** Native import edges for runtime images only. */
++    dynamicImports?: number[];
+     /** Module name without extension (e.g., "smackw32") */
+     name: string;
+     /** Full path to the module (e.g., "C:\\smackw32.dll") */
+@@ -110,7 +112,11 @@
+      * Register a loaded module
+      */
+     register(mod: LoadedPEModule): void {
+-        const nameLower = this.normalizeModuleLookupKey(mod.name);
++        let nameLower = this.normalizeModuleLookupKey(mod.name);
++        const first = this.modules.get(nameLower);
++        if (mod.dynamicImports && first && first.path.toLowerCase() !== mod.path.toLowerCase()) {
++            nameLower = mod.path.toLowerCase();
++        }
+
+         // Check for duplicate registration
+         const previous = this.modules.get(nameLower);
+@@ -135,12 +141,23 @@
+     /**
+      * Unregister a module (for FreeLibrary)
+      */
+-    unregister(name: string): boolean {
+-        const nameLower = this.normalizeModuleLookupKey(name);
++    unregister(name: string, base?: number): boolean {
++        const key = this.normalizeModuleLookupKey(name);
++        const nameLower = base === undefined ? key :
++            [...this.modules].find(([, image]) => image.baseAddress === base)?.[0];
++        if (!nameLower) return false;
+         const mod = this.modules.get(nameLower);
+         if (!mod) return false;
+
+         this.modules.delete(nameLower);
++        if (nameLower === key) {
++            for (const [otherKey, other] of this.modules) {
++                if (this.normalizeModuleLookupKey(other.name) !== key) continue;
++                this.modules.delete(otherKey);
++                this.modules.set(key, other);
++                break;
++            }
++        }
+         this.byBase.delete(mod.baseAddress);
+         this.spanIndex = null;
+         this.releaseBase(mod.baseAddress, mod.size);
+@@ -154,7 +171,11 @@
+         // The key is the basename with its extension, so a full-path request
+         // ("c:\system\engine.dll") and an import-table one ("engine.dll") land on the same
+         // entry, while "hl.dll" / "xiii.dll" cannot reach the hl.exe / XIII.exe module.
+-        return this.modules.get(this.normalizeModuleLookupKey(name));
++        const first = this.modules.get(this.normalizeModuleLookupKey(name));
++        if (!first?.dynamicImports || !/^[a-z]:[\\/]/i.test(name)) return first;
++        const canonical = (path: string) => path.toLowerCase().replaceAll("/", "\\").replace(/\.dll$/, "");
++        const requested = canonical(name);
++        return [...this.modules.values()].find(m => m.isRealDll && canonical(m.path) === requested);
+     }
+
+     /**
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -805,6 +805,7 @@
+         this.loadingDlls.add(dllNameLower);
+
+         let registered = false;
++        let registeredBase = 0;
+         const runTime = this.bootImagesLoaded;
+         try {
+             // Open and read DLL from VFS
+@@ -912,8 +913,12 @@
+                 initialized: false,
+                 sections
+             };
+-            if (runTime) module.unsaved = 'has no content hash';
++            if (runTime) {
++                module.dynamicImports = [];
++                module.unsaved = 'has no content hash';
++            }
+             this.moduleRegistry.register(module);
++            registeredBase = baseAddress;
+             registered = true;
+             let hostPatched = false;
+
+@@ -997,7 +1002,7 @@
+             loadDiagnostics.noteDllFailure({ name: dllName, path: dllPath,
+                 searchDirectories: dependencyDirectories, reason: String(e) });
+             if (registered) {
+-                this.moduleRegistry.unregister(dllNameLower);
++                this.moduleRegistry.unregister(dllNameLower, registeredBase);
+                 this.pendingDllInits = this.pendingDllInits.filter(p => p.name !== dllNameLower);
+                 Logger.warn(LogCategory.SYSTEM,
+                     `[PE] Load of "${dllName}" failed after registration — unregistered half-linked module: ${e}`);
+@@ -2077,6 +2082,8 @@
+                 const dllModule = await this.loadDll(dllName, true, 0, searchDirectories);
+
+                 if (dllModule) {
++                    const imports = this.moduleRegistry?.getByBase(baseAddress)?.dynamicImports;
++                    if (imports && !imports.includes(dllModule.baseAddress)) imports.push(dllModule.baseAddress);
+                     isRealDll = true;
+
+                     // Partial HLE: this real DLL ships a broken CRT (Borland cw3220's stdio
+diff --git a/src/worker/core/thunking/thunk-dispatcher.ts b/src/worker/core/thunking/thunk-dispatcher.ts
+--- a/src/worker/core/thunking/thunk-dispatcher.ts
++++ b/src/worker/core/thunking/thunk-dispatcher.ts
+@@ -1,4 +1,4 @@
+-import { rejectDllAttach } from '../../modules/kernel32/module/module';
++import { rollbackDllAttach } from '../../modules/kernel32/module/module';
+ import { ThunkGenerator, ThunkStub } from './thunk-generator';
+ import { restartableCheck } from './restartable';
+ import { CallbackManager } from './callback-manager';
+@@ -4217,10 +4217,23 @@
+             // the real one does — d3dx9 binding d3dcompiler) returns into the outer callback's
+             // live stub, which a suspended frame may not hold. Run the DllMains as direct
+             // thunk returns instead: they resume exactly where LoadLibrary's RET N would have.
+-            const rejected = (index: number, result: number): boolean => {
+-                const init = dllInits[index];
+-                return result === 0 && index === dllInits.length - 1 && init.baseAddress === baseAddress &&
+-                    rejectDllAttach(baseAddress, init.entryPoint);
++            let rollingBack = false;
++            const isEntry = (init: typeof dllInits[number]): boolean => {
++                const mod = System.getInstance().process?.moduleRegistry.getByBase(init.baseAddress);
++                return !!mod?.entryPoint && ((mod.baseAddress + mod.entryPoint) >>> 0) === init.entryPoint;
++            };
++            // TLS callbacks have no BOOL result. On failed attach, replace the
++            // unvisited suffix with detach calls for entered DLLs in reverse order.
++            const advance = (index: number, result: number): void => {
++                if (rollingBack || result !== 0 || !isEntry(dllInits[index])) return;
++                rollingBack = true;
++                const undo = dllInits.slice(0, index + 1).filter(isEntry).reverse();
++                dllInits.splice(index + 1, dllInits.length, ...undo);
++            };
++            const finish = (): number => {
++                if (!rollingBack) return baseAddress;
++                rollbackDllAttach(baseAddress);
++                return 0;
+             };
+             const stubPool = this._callbackManager.getStubPoolRange();
+             const ret = (returnAddr ?? 0) >>> 0;
+@@ -4231,9 +4244,9 @@
+                     postEsp: (esp + 4 + cleanupBytes) >>> 0,
+                     entryEsp: esp >>> 0,
+                     complete: (_ret: number): number | null => {
+-                        if (rejected(next, _ret)) return 0;
++                        advance(next, _ret);
+                         next++;
+-                        return next < dllInits.length && invokeInit(next) ? null : baseAddress;
++                        return next < dllInits.length && invokeInit(next) ? null : finish();
+                     },
+                 };
+                 let next = 0;
+@@ -4241,7 +4254,7 @@
+                     const init = dllInits[index];
+                     try {
+                         return callbacks.invokeCallback(
+-                            init.entryPoint, [init.baseAddress, 1, 0], 0, undefined, false,
++                            init.entryPoint, [init.baseAddress, rollingBack ? 0 : 1, 0], 0, undefined, false,
+                             'DllMainChain', undefined, { directThunkReturn: direct },
+                         ).callbackId !== 0;
+                     } catch (e) {
+@@ -4272,7 +4285,7 @@
+
+             let initIndex = 0;
+             const completeThunk = (_ret: number): number | null => {
+-                if (rejected(initIndex, _ret)) return 0;
++                advance(initIndex, _ret);
+                 initIndex++;
+                 if (initIndex < dllInits.length) {
+                     const next = dllInits[initIndex];
+@@ -4281,7 +4294,7 @@
+                     try {
+                         this._callbackManager!.invokeCallback(
+                             next.entryPoint,
+-                            [next.baseAddress, 1, 0],
++                            [next.baseAddress, rollingBack ? 0 : 1, 0],
+                             0,
+                             completeThunk,
+                             false,
+@@ -4291,11 +4304,11 @@
+                         return null;
+                     } catch (e) {
+                         Logger.warn(LogCategory.THUNK, `[DllMain] Failed to invoke ${next.name}: ${e}`);
+-                        return baseAddress;
++                        return finish();
+                     }
+                 }
+                 Logger.log(LogCategory.THUNK, `[DllMain] All ${dllInits.length} DllMain(s) completed`);
+-                return baseAddress;
++                return finish();
+             };
+
+             const first = dllInits[0];
+diff --git a/src/worker/modules/kernel32/module/module.ts b/src/worker/modules/kernel32/module/module.ts
+--- a/src/worker/modules/kernel32/module/module.ts
++++ b/src/worker/modules/kernel32/module/module.ts
+@@ -1,3 +1,4 @@
++import type { LoadedPEModule } from '../../../core/module-registry';
+ // Module management functions for kernel32
+ // GetModuleHandle*, LoadLibrary*, GetProcAddress, FreeLibrary, GetModuleFileName*
+
+@@ -123,7 +124,7 @@
+     const registry = System.getInstance().process?.moduleRegistry;
+     for (const m of registry?.getAllModules?.() ?? []) {
+         const base = m.baseAddress >>> 0;
+-        if (!dynamicLoadRefs.has(base)) pinnedModuleBases.add(base);
++        if (!m.dynamicImports && !dynamicLoadRefs.has(base)) pinnedModuleBases.add(base);
+     }
+ }
+
+@@ -310,21 +311,46 @@
+     }
+ }
+
+-// Only the explicit LoadLibrary target's entry point has a BOOL result here.
+-// TLS callbacks return void and must never be interpreted as failed attaches.
+-export function rejectDllAttach(hModule: number, entryPoint: number): boolean {
++// A dependency stays live while reachable from any other root, even when
++// its last explicit handle closes. Visit dependants before their imports.
++function releasePlan(root: LoadedPEModule): LoadedPEModule[] {
++    const registry = System.getInstance().process?.moduleRegistry;
++    if (!registry || !root.dynamicImports) return [root];
++    const live = new Set<number>();
++    const keep = (m?: LoadedPEModule): void => {
++        if (!m || live.has(m.baseAddress)) return;
++        live.add(m.baseAddress);
++        for (const child of m.dynamicImports ?? []) keep(registry.getByBase(child));
++    };
++    for (const m of registry.getAllModules()) {
++        if (!m.dynamicImports || pinnedModuleBases.has(m.baseAddress) || dynamicLoadRefs.has(m.baseAddress)) keep(m);
++    }
++    const ordered: LoadedPEModule[] = [];
++    const visit = (m?: LoadedPEModule): void => {
++        if (!m?.dynamicImports || live.has(m.baseAddress)) return;
++        live.add(m.baseAddress);
++        for (const child of m.dynamicImports) visit(registry.getByBase(child));
++        ordered.push(m);
++    };
++    visit(root);
++    return ordered.reverse();
++}
++
++function retireImages(images: LoadedPEModule[]): void {
++    const registry = System.getInstance().process?.moduleRegistry;
++    for (const m of images) {
++        if (registry?.getByBase(m.baseAddress) !== m) continue;
++        registry.unregister(m.name, m.baseAddress);
++        forgetModuleHandles(m.baseAddress);
++    }
++}
++
++export function rollbackDllAttach(base: number): void {
+     const system = System.getInstance();
+-    const registry = system.process?.moduleRegistry;
+-    const mod = registry?.getByBase(hModule);
+-    if (!registry || !mod?.isRealDll || !mod.entryPoint ||
+-        ((hModule + mod.entryPoint) >>> 0) !== entryPoint) return false;
+-    mod.initialized = false;
+-    registry.unregister(mod.name);
+-    dynamicLoadRefs.delete(hModule);
+-    pinnedModuleBases.delete(hModule);
+-    forgetModuleHandles(hModule);
+-    system.scheduler.setLastError(1114); // ERROR_DLL_INIT_FAILED
+-    return true;
++    const root = system.process?.moduleRegistry.getByBase(base);
++    dynamicLoadRefs.delete(base);
++    if (root) retireImages(releasePlan(root));
++    system.scheduler.setLastError(1114);
+ }
+
+ function rememberLoadLibraryHandle(name: string, handle: number): void {
+@@ -334,7 +360,7 @@
+     const baseNoExt = stripDllExtension(normalized.split("\\").pop() ?? normalized);
+     const value = handle >>> 0;
+     if (fullNoExt) loadLibraryHandleCache.set(fullNoExt, value);
+-    if (baseNoExt) loadLibraryHandleCache.set(baseNoExt, value);
++    if (baseNoExt && !loadLibraryHandleCache.has(baseNoExt)) loadLibraryHandleCache.set(baseNoExt, value);
+     rememberModuleHandlePath(value, name);
+     dynamicLoadRefs.set(value, (dynamicLoadRefs.get(value) ?? 0) + 1);
+ }
+@@ -416,7 +442,8 @@
+     if (!normalized) return undefined;
+     const fullNoExt = stripDllExtension(normalized);
+     const baseNoExt = stripDllExtension(normalized.split("\\").pop() ?? normalized);
+-    const handle = loadLibraryHandleCache.get(fullNoExt) ?? loadLibraryHandleCache.get(baseNoExt);
++    const handle = loadLibraryHandleCache.get(fullNoExt) ??
++        (/^[a-z]:\\/i.test(normalized) ? undefined : loadLibraryHandleCache.get(baseNoExt));
+     if (handle !== undefined) {
+         // Repeat LoadLibrary on a live module takes another reference.
+         dynamicLoadRefs.set(handle, (dynamicLoadRefs.get(handle) ?? 0) + 1);
+@@ -1292,34 +1319,34 @@
+         }
+         dynamicLoadRefs.delete(hModule);
+
+-        // Refcount hit zero: drop the module from the registry and all handle caches so
+-        // the NEXT LoadLibrary maps a FRESH image (clean .data/.bss, DllMain re-run) —
+-        // games rely on statics resetting across an unload/reload cycle (e.g. a UI DLL
+-        // whose static object lists must not survive into the next menu session). The
+-        // old image bytes stay mapped: safer than a real unmap, and any straggler
+-        // pointer into the old code keeps working instead of faulting.
+-        const unload = (): void => {
+-            registry!.unregister(mod.name);
+-            forgetModuleHandles(hModule);
+-            Logger.log(LogCategory.KERNEL32,
+-                `FreeLibrary(0x${hModule.toString(16)}): unloaded "${mod.name}" (image left mapped; next LoadLibrary maps fresh)`);
+-        };
++        const images = releasePlan(mod);
++        const unload = () => retireImages(images);
+         const system = System.getInstance();
+         const callbackManager = system.process?.dispatcher?.callbackManager;
+-        if (!ctx || !mod.isRealDll || !mod.initialized || !mod.entryPoint || !callbackManager || system.isExiting) {
++        const pending = images.filter(m => m.isRealDll && m.initialized && m.entryPoint);
++        if (!ctx || !pending.length || !callbackManager || system.isExiting) {
+             unload();
+             return { value: 1, stackCleanup: 4 };
+         }
+-        mod.initialized = false;
+         const frameId = callbackManager.saveSuspendedThunkContext(ctx as never, 4, 'FreeLibrary DllMain');
+         if (!frameId) {
+             unload();
+             return { value: 1, stackCleanup: 4 };
+         }
+-        const { callbackId } = callbackManager.invokeCallback(
+-            (hModule + mod.entryPoint) >>> 0, [hModule, DLL_PROCESS_DETACH, 0], 0, () => { unload(); return 1; },
+-            false, 'FreeLibrary DllMain', frameId,
+-        );
++        let index = 0;
++        const dispatch = (): number => {
++            const m = pending[index];
++            m.initialized = false;
++            return callbackManager.invokeCallback(
++                (m.baseAddress + m.entryPoint) >>> 0, [m.baseAddress, DLL_PROCESS_DETACH, 0], 0,
++                () => {
++                    if (++index < pending.length && dispatch()) return null;
++                    unload();
++                    return 1;
++                }, false, 'FreeLibrary DllMain', frameId,
++            ).callbackId;
++        };
++        const callbackId = dispatch();
+         if (!callbackId) {
+             callbackManager.abandonSuspendedFrame(frameId);
+             unload();
+diff --git a/src/worker/savestate/core-participants.ts b/src/worker/savestate/core-participants.ts
+--- a/src/worker/savestate/core-participants.ts
++++ b/src/worker/savestate/core-participants.ts
+@@ -211,7 +211,7 @@
+     });
+     const moduleImages = moduleImagesHooks(() => ({ registry: process().moduleRegistry, loader: process().loader }));
+     savestateParticipants.add({
+-        id: 'module-images', version: 1, order: 7, schema: schema(MODULE_IMAGES_SCHEMA),
++        id: 'module-images', version: 2, order: 7, schema: schema(MODULE_IMAGES_SCHEMA),
+         capture: (ctx) => refusing('module images', () => moduleImages.capture(ctx)),
+         verify: moduleImages.verify,
+         restore: moduleImages.restore,
+diff --git a/src/worker/savestate/participants/module-images.ts b/src/worker/savestate/participants/module-images.ts
+--- a/src/worker/savestate/participants/module-images.ts
++++ b/src/worker/savestate/participants/module-images.ts
+@@ -8,12 +8,12 @@
+
+ export const MODULE_IMAGE_FIELDS = {
+     name: 'save', path: 'save', baseAddress: 'save', size: 'save', fileSize: 'save', entryPoint: 'save',
+-    initialized: 'save', sections: 'save', contentHash: 'save', imageBytes: 'save',
++    dynamicImports: 'save', initialized: 'save', sections: 'save', contentHash: 'save', imageBytes: 'save',
+     exports: 'derive', ordinalExports: 'derive', isRealDll: 'derive', isExecutable: 'derive', unsaved: 'transient',
+ } as const satisfies Record<keyof LoadedPEModule, FieldPolicy>;
+
+ export type ModuleImageState = Pick<LoadedPEModule, 'name' | 'path' | 'baseAddress' | 'size' | 'entryPoint' | 'initialized'>
+-    & Partial<Pick<LoadedPEModule, 'fileSize' | 'sections' | 'contentHash'>> & { blob?: string };
++    & Partial<Pick<LoadedPEModule, 'dynamicImports' | 'fileSize' | 'sections' | 'contentHash'>> & { blob?: string };
+
+ export interface ModuleImagesState {
+     images: ModuleImageState[];
+diff --git a/tools/tests/savestate-module-images.test.ts b/tools/tests/savestate-module-images.test.ts
+--- a/tools/tests/savestate-module-images.test.ts
++++ b/tools/tests/savestate-module-images.test.ts
+@@ -603,6 +603,7 @@
+             initialized: m => { m.initialized = !m.initialized; },
+             sections: m => { m.sections = [...m.sections!, { name: ".x", virtualAddress: 0, virtualSize: 0, rawSize: 0, characteristics: 0 }]; },
+             contentHash: m => { m.contentHash = "00"; },
++            dynamicImports: m => { m.dynamicImports = [0x12340000]; },
+             imageBytes: m => { m.imageBytes = new Uint8Array([1]); },
+             exports: m => { m.exports = new Map([["other", 1]]); },
+             ordinalExports: m => { m.ordinalExports = new Map([[9, 1]]); },
+@@ -654,6 +655,6 @@
+     });
+
+     test("the schema is pinned", () => {
+-        expect(schemaHash(MODULE_IMAGES_SCHEMA as unknown as SaveValue)).toBe("d20656b52f2472e7");
+-    });
+-});
++        expect(schemaHash(MODULE_IMAGES_SCHEMA as unknown as SaveValue)).toBe("d2bdc875273ee113");
++    });
++});
+diff --git a/tools/tests/savestate-participants.test.ts b/tools/tests/savestate-participants.test.ts
+--- a/tools/tests/savestate-participants.test.ts
++++ b/tools/tests/savestate-participants.test.ts
+@@ -342,7 +342,7 @@
+         for (const u of undo) u();
+         expect(schemas).toEqual({
+             "kernel32": { version: 4, schemaHash: "6bbba5ed115386df" },
+-            "module-images": { version: 1, schemaHash: "d20656b52f2472e7" },
++            "module-images": { version: 2, schemaHash: "d2bdc875273ee113" },
+             "time": { version: 1, schemaHash: "728d1b2522148901" },
+             "address-space": { version: 1, schemaHash: "a1c4ce059654c36f" },
+             "memory-manager": { version: 1, schemaHash: "4a5dbc8ebbd40e94" },
