@@ -72,3 +72,5 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 [Phase 4.16](docs/PHASE4_16.md)의 `./scripts/verify.ps1 -Startup`은 새 누적 패치를 적용한 BottleShip에서 OPFS 동기 읽기 버퍼와 지연을 비교한다. 기존 패치가 적용된 디렉터리는 보존하고 새 상위 폴더에서 설정한다.
 
 [Phase 4.17](docs/PHASE4_17.md)의 `./scripts/verify.ps1 -Delay`는 4.17 누적 패치가 적용된 개발 서버에서 11회 측정한다. 측정 시간은 26분 20초이며 빌드·재시작 시간이 추가된다.
+
+[4.26](docs/PHASE4_26.md)은 `./scripts/verify.ps1 -Integrity426`으로 실행한다. [4.27](docs/PHASE4_27.md)의 `./scripts/verify.ps1 -Preflight427`은 4.26을 포함한다. 두 명령 모두 패치된 5174 개발 서버와 임시 Edge 프로필을 사용한다. 별도 체크아웃은 `-BottleShip $env:BOTTLESHIP_ROOT`로 지정한다.

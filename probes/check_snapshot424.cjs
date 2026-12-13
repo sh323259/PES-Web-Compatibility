@@ -6,7 +6,8 @@ const addr=Number(fs.readFileSync(dir+"/phase.txt","utf8"));
 assert(Number.isSafeInteger(addr) && addr>0);
 const defaultHeap=process.argv.includes("--default-heap");
 const report={samples:[],defaultHeap};
-const overlay=process.argv.includes("--overlay425") ? require("./overlay425.cjs")(rpc,report) : null;
+const integrity=process.argv.includes("--integrity426");
+const overlay=integrity || process.argv.includes("--overlay425") ? require("./overlay425.cjs")(rpc,report) : null;
 let page,id=0;
 function rpc(cmd,...args) {
     return page.evaluate(({id,cmd,args})=>new Promise((resolve,reject)=>{
@@ -27,7 +28,21 @@ async function boot(context) {
     await page.mouse.click(480,360);
     const match=w=>w.url().includes("emulator.worker");
     const worker=page.workers().find(match)||await page.waitForEvent("worker",{predicate:match});
-    await worker.evaluate(normal=>{self.__savestates=true;if(!normal)self.__noHeapSlab=true;},defaultHeap);
+    await worker.evaluate(([normal,fixed])=>{
+        if(fixed){
+            Object.defineProperty(File.prototype,"lastModified",{get:()=>1700000000000});
+            const slice=File.prototype.slice;
+            self.read426={count:0,max:0};
+            File.prototype.slice=function(...args){
+                const part=slice.apply(this,args);
+                if(this.name.toLowerCase().includes("large426")){
+                    self.read426.count++;
+                    self.read426.max=Math.max(self.read426.max,part.size);
+                }
+                return part;
+            };
+        }
+        self.__savestates=true;if(!normal)self.__noHeapSlab=true;},[defaultHeap,integrity]);
     await page.evaluate(()=>{
         window.worker.addEventListener("message",({data:d})=>{
             if(d?.type==="process_exit")window.exit424={code:d.exitCode,crash:!!d.crashed};
@@ -61,11 +76,13 @@ async function advance() {
     }
     async function cycle(step,afterSave){
         const slot="check424-"+step;
+        const start=Date.now();
         const result=await rpc("savestateSave",slot);
-        const save={bytes:result.bytes,chunkBytes:result.chunkBytes,ms:result.ms};
+        const save={wallMs:Date.now()-start,bytes:result.bytes,chunkBytes:result.chunkBytes,ms:result.ms};
         if(afterSave)await afterSave();
         await rpc("savestateLoadOnNextBoot",slot);
         await context.close();
+        const restart=Date.now();
         await launch();
         let load;
         for(let i=0;i<250;i++){
@@ -73,7 +90,7 @@ async function advance() {
             if(load)break;
             await page.waitForTimeout(100);
         }
-        report.cycles.push({save,load});
+        report.cycles.push({save,load,restartMs:Date.now()-restart});
         if(load?.kind!=="restored" || load.name!==slot)throw Error(JSON.stringify(load));
         return sample(step);
     }
@@ -106,7 +123,7 @@ async function advance() {
         assert.deepEqual(final,{...released,phase:4});
         report.pass=true;
     } finally {
-        const output=overlay ? (defaultHeap?"overlay-default":"overlay") : (defaultHeap?"default":"browser");
+        const output=integrity?"integrity":overlay ? (defaultHeap?"overlay-default":"overlay") : (defaultHeap?"default":"browser");
         fs.writeFileSync(dir+"/"+output+".json",JSON.stringify(report,null,2));
         await context?.close();
         fs.rmSync(profile,{recursive:true,force:true,maxRetries:4});

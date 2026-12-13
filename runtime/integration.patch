@@ -2172,3 +2172,156 @@ diff --git a/src/worker/runtime/filesystem/vfs.ts b/src/worker/runtime/filesyste
              let modified = 0;
              if (e.kind === 'file') {
                  try { modified = (await (await this.getFileHandle(e.path, false)).getFile()).lastModified; } catch { modified = -1; }
+diff --git a/src/worker/runtime/filesystem/vfs.ts b/src/worker/runtime/filesystem/vfs.ts
+--- a/src/worker/runtime/filesystem/vfs.ts
++++ b/src/worker/runtime/filesystem/vfs.ts
+@@ -366,8 +366,8 @@
+     /** The disc's volume label, as GetVolumeInformation reports it for D:\. See manifest emulator.cdLabel. */
+     private cdVolumeLabel: string | null = null;
+
+-    async describeOverlay(): Promise<string[]> {
+-        return this.overlay ? this.overlay.describeEntries() : [];
++    async describeOverlay(visit?: (file: File) => Promise<void>): Promise<string[]> {
++        return this.overlay ? this.overlay.describeEntries(visit) : [];
+     }
+
+     /** Overlay (game save tree) writes not yet durable in OPFS. */
+@@ -2537,7 +2537,7 @@
+     private policy: PathPolicy = DEFAULT_PATH_POLICY;
+     private ephemeralFiles = new Map<string, Uint8Array>();
+
+-    async describeEntries(): Promise<string[]> {
++    async describeEntries(visit?: (file: File) => Promise<void>): Promise<string[]> {
+         const rows: string[] = [];
+         for (const key of [...this.entries.keys()].sort()) {
+             const e = this.entries.get(key)!;
+@@ -2545,7 +2545,14 @@
+             if (e.kind === "dir" && /^[a-z]:\\$/i.test(key)) continue;
+             let modified = 0;
+             if (e.kind === 'file') {
+-                try { modified = (await (await this.getFileHandle(e.path, false)).getFile()).lastModified; } catch { modified = -1; }
++                try {
++                    const file = await (await this.getFileHandle(e.path, false)).getFile();
++                    modified = file.lastModified;
++                    if (visit) await visit(file);
++                } catch (err) {
++                    if (visit) throw err;
++                    modified = -1;
++                }
+             }
+             rows.push(`${key}\t${e.kind}\t${e.size}\t${modified}`);
+         }
+diff --git a/src/worker/savestate/host.ts b/src/worker/savestate/host.ts
+--- a/src/worker/savestate/host.ts
++++ b/src/worker/savestate/host.ts
+@@ -107,7 +107,19 @@
+ }
+
+ async function overlayDigest(): Promise<string> {
+-    return sha256Hex(text((await System.getInstance().fileSystem.describeOverlay()).join('\n')));
++    // Keep the legacy metadata digest for snapshots written before content checks.
++    const files: string[] = [];
++    const rows = await System.getInstance().fileSystem.describeOverlay(async file => {
++        const parts: string[] = [];
++        const chunk = 1024 * 1024;
++        for (let pos = 0; pos < file.size; pos += chunk) {
++            const bytes = new Uint8Array(await file.slice(pos, pos + chunk).arrayBuffer());
++            parts.push(await sha256Hex(bytes));
++        }
++        files.push(await sha256Hex(text(parts.join(''))));
++    });
++    const legacy = await sha256Hex(text(rows.join('\n')));
++    return legacy + ':v1:' + await sha256Hex(text(files.join('')));
+ }
+
+ /** @transient(in-flight save/delete/collect operations per game, serialised so a collection never runs inside a save) */
+@@ -181,7 +193,7 @@
+     participants?: ParticipantRegistry;
+     storage: SavestateStorage;
+     game: string;
+-    target: SavestateTarget;
++    target: SavestateTarget | (() => Promise<SavestateTarget>);
+     freshWorker: boolean;
+     now: number;
+ }
+@@ -215,10 +227,11 @@
+     const state = await store.read(name);
+     if (!state) throw new Error(`savestate: slot ${name} is empty`);
+     const t0 = performance.now();
+-    const check = checkSavestate(input.target, state);
++    const current = typeof input.target === 'function' ? await input.target() : input.target;
++    const check = checkSavestate(current, state);
+     if (!check.ok) throw new Error(`savestate ${name} does not fit this boot: ${check.reasons.join('; ')}`);
+     if (check.overlayChanged) Logger.warn(LogCategory.SYSTEM, `[SAVESTATE] ${name}: the game's files changed since it was taken`);
+-    await restoreSession(input.target, check.state, store.chunkStore, input.participants);
++    await restoreSession(current, check.state, store.chunkStore, input.participants);
+     return { kind: 'restored', name, ms: Math.round(performance.now() - t0), overlayChanged: check.overlayChanged };
+ }
+
+@@ -262,11 +275,11 @@
+     return withGameLock(game, async () => {
+         const store = await gameStore(game);
+         const known = new Set(await store.chunkStore.list());
+-        const t = target(await overlayDigest());
+         const t0 = performance.now();
+         const safe = await halt();
+         let result;
+         try {
++            const t = target(await overlayDigest());
+             result = await captureSession(t, known, () => safe.stillReady());
+         } finally {
+             safe.release();
+@@ -288,7 +301,7 @@
+ export async function restorePendingAtEntry(freshWorker: boolean): Promise<PendingLoadOutcome> {
+     lastLoadOutcome = null;
+     try {
+-        const outcome = await runPendingLoad({ storage: opfsStorage, game: gameDir(), target: target(await overlayDigest()), freshWorker, now: Date.now() });
++        const outcome = await runPendingLoad({ storage: opfsStorage, game: gameDir(), target: async () => target(await overlayDigest()), freshWorker, now: Date.now() });
+         lastLoadOutcome = outcome;
+         if (outcome.kind === 'restored') Logger.log(LogCategory.SYSTEM, `[SAVESTATE] restored ${outcome.name} in ${outcome.ms} ms`);
+         return outcome;
+diff --git a/src/worker/savestate/session.ts b/src/worker/savestate/session.ts
+--- a/src/worker/savestate/session.ts
++++ b/src/worker/savestate/session.ts
+@@ -103,7 +103,10 @@
+     const state = decodeSavestate(bytes);
+     const reasons = incompatibilities(state.header.key, target.compatibilityKey());
+     if (state.header.gameId !== target.gameId()) reasons.unshift(`snapshot is for ${state.header.gameId}`);
+-    return { ok: reasons.length === 0, reasons, overlayChanged: state.header.overlay !== target.overlayState(), state };
++    const current = target.overlayState();
++    const saved = state.header.overlay;
++    const legacyMatch = /^[a-f0-9]{64}$/.test(saved) && current.startsWith(saved + ':v1:');
++    return { ok: reasons.length === 0, reasons, overlayChanged: !legacyMatch && saved !== current, state };
+ }
+
+ export class RestoreFailed extends Error {}
+diff --git a/tools/tests/savestate-load.test.ts b/tools/tests/savestate-load.test.ts
+--- a/tools/tests/savestate-load.test.ts
++++ b/tools/tests/savestate-load.test.ts
+@@ -3,7 +3,7 @@
+ import { RAM_CHUNK_SIZE } from "../../src/worker/savestate/ram";
+ import { MemoryDir, type Dir } from "../../src/worker/savestate/slots";
+ import { ParticipantRegistry } from "../../src/worker/savestate/participant";
+-import { captureSession, restoreSession, RestoreFailed, type SavestateTarget } from "../../src/worker/savestate/session";
++import { checkSavestate, captureSession, restoreSession, RestoreFailed, type SavestateTarget } from "../../src/worker/savestate/session";
+ import { decodeSavestate, type CompatibilityKey } from "../../src/worker/savestate/container";
+ import { snapshotRam, writeRamChunks } from "../../src/worker/savestate/ram";
+ import { sha256HexSync } from "../../src/worker/savestate/sha256";
+@@ -243,3 +243,17 @@
+         expect(other.every(b => b === 1)).toBe(true);
+     });
+ });
++
++test("metadata-only saves compare the old digest, new saves also compare content", async () => {
++    const t = target(new Uint8Array(RAM_CHUNK_SIZE));
++    const meta = "a".repeat(64);
++    t.overlayState = () => meta;
++    const old = await captureSession(t, new Set(), () => undefined, registry([]));
++    t.overlayState = () => meta + ":v1:" + "b".repeat(64);
++    expect(checkSavestate(t, old.bytes).overlayChanged).toBe(false);
++    const fresh = await captureSession(t, new Set(), () => undefined, registry([]));
++    t.overlayState = () => meta + ":v1:" + "c".repeat(64);
++    expect(checkSavestate(t, fresh.bytes).overlayChanged).toBe(true);
++    t.overlayState = () => "d".repeat(64) + ":v1:" + "b".repeat(64);
++    expect(checkSavestate(t, old.bytes).overlayChanged).toBe(true);
++});

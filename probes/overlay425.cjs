@@ -41,6 +41,9 @@ module.exports = (rpc,report) => {
         const initial=await sample(1);
         let current=null,firstRestore;
         for (const [name,write,late,expected] of cases) {
+            if(name==="delete" && process.argv.includes("--integrity426")){
+                await require("./integrity426.cjs")(rpc,cycle,report,initial);
+            }
             const before=await state(write);
             if(write!==null)current=write==="delete"?null:write;
             assert.equal(before.sha256,hash(current));
@@ -57,6 +60,7 @@ module.exports = (rpc,report) => {
             assert.deepEqual(resumed,checkpoint);
             assert.equal(durable.sha256,hash(expected));
             assert.deepEqual(after,durable);
+            if(late && process.argv.includes("--integrity426"))assert.deepEqual(before.rows,after.rows);
             assert.equal(warning,late!==null);
             current=expected;
         }
