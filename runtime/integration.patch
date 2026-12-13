@@ -1144,3 +1144,175 @@ index 419a60c..72466ed 100644
          this.exports["ord_4"] = (ctx, mem, args) => {
              const psz = args[0] >>> 0;
              const len = args[1] >>> 0;
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -965,10 +965,10 @@
+             // Queue DllMain for bootloader trampoline (runs as x86 code before EXE entry).
+             // Runtime LoadLibrary* path can defer this to thunk-dispatcher callback flow.
+             Logger.startupTrace("dll_mapped", dllNameLower);
+-            // Imports have now queued their own initializers. Static attach only.
++            // Dependencies precede TLS callbacks, which precede the image entry point.
+             // The import-free DLL control runs DllMain only on the Windows reference host.
+-            if (invokeDllMain && !runTime && tlsTable && importDirRVA !== 0) {
+-                this.queueStartupTls(tlsTable, baseAddress, sizeOfImage, dllNameLower, sections);
++            if (invokeDllMain && tlsTable && (runTime || importDirRVA !== 0)) {
++                this.queueStartupTls(tlsTable, baseAddress, sizeOfImage, dllNameLower, sections, !runTime);
+             }
+             if (invokeDllMain && entryPointRVA !== 0) {
+                 Logger.startupTrace("dll_queued", dllNameLower);
+@@ -1259,9 +1259,9 @@
+     }
+
+     // The boot trampoline already supplies the three stdcall process-attach arguments.
+-    // Validate the complete array before publishing any entries to the boot queue.
++    // Validate all callbacks before publishing to the boot or LoadLibrary queue.
+     private queueStartupTls(table: number, baseAddress: number, size: number, name: string,
+-                            sections: import('./module-registry').PESection[]): void {
++                            sections: import('./module-registry').PESection[], trackThreads = true): void {
+         const view = new DataView(this.memory.buffer, this.memory.byteOffset, this.memory.byteLength);
+         const entries: DllInitEntry[] = [];
+         const end = Math.min(baseAddress + size, view.byteLength);
+@@ -1269,7 +1269,7 @@
+             const entryPoint = view.getUint32(ptr, true);
+             if (!entryPoint) {
+                 const mod = this.moduleRegistry?.getByBase(baseAddress);
+-                if (mod && entries.length) this.threadTls.set(mod, entries.slice());
++                if (trackThreads && mod && entries.length) this.threadTls.set(mod, entries.slice());
+                 this.pendingDllInits.push(...entries);
+                 return;
+             }
+diff --git a/src/worker/core/thunking/thunk-dispatcher.ts b/src/worker/core/thunking/thunk-dispatcher.ts
+--- a/src/worker/core/thunking/thunk-dispatcher.ts
++++ b/src/worker/core/thunking/thunk-dispatcher.ts
+@@ -1,3 +1,4 @@
++import { rejectDllAttach } from '../../modules/kernel32/module/module';
+ import { ThunkGenerator, ThunkStub } from './thunk-generator';
+ import { restartableCheck } from './restartable';
+ import { CallbackManager } from './callback-manager';
+@@ -4216,6 +4217,11 @@
+             // the real one does — d3dx9 binding d3dcompiler) returns into the outer callback's
+             // live stub, which a suspended frame may not hold. Run the DllMains as direct
+             // thunk returns instead: they resume exactly where LoadLibrary's RET N would have.
++            const rejected = (index: number, result: number): boolean => {
++                const init = dllInits[index];
++                return result === 0 && index === dllInits.length - 1 && init.baseAddress === baseAddress &&
++                    rejectDllAttach(baseAddress, init.entryPoint);
++            };
+             const stubPool = this._callbackManager.getStubPoolRange();
+             const ret = (returnAddr ?? 0) >>> 0;
+             if (ret >= stubPool.base && ret < stubPool.end) {
+@@ -4225,6 +4231,7 @@
+                     postEsp: (esp + 4 + cleanupBytes) >>> 0,
+                     entryEsp: esp >>> 0,
+                     complete: (_ret: number): number | null => {
++                        if (rejected(next, _ret)) return 0;
+                         next++;
+                         return next < dllInits.length && invokeInit(next) ? null : baseAddress;
+                     },
+@@ -4265,6 +4272,7 @@
+
+             let initIndex = 0;
+             const completeThunk = (_ret: number): number | null => {
++                if (rejected(initIndex, _ret)) return 0;
+                 initIndex++;
+                 if (initIndex < dllInits.length) {
+                     const next = dllInits[initIndex];
+diff --git a/src/worker/modules/kernel32/module/module.ts b/src/worker/modules/kernel32/module/module.ts
+--- a/src/worker/modules/kernel32/module/module.ts
++++ b/src/worker/modules/kernel32/module/module.ts
+@@ -295,6 +295,38 @@
+     }
+ }
+
++function forgetModuleHandles(hModule: number): void {
++    for (const [k, v] of loadLibraryHandleCache) {
++        if (v === hModule) loadLibraryHandleCache.delete(k);
++    }
++    handleToPathCache.delete(hModule);
++    const prefix = `${hModule}:`;
++    const ordPrefix = `${hModule}#`;
++    for (const k of getProcAddressCache.keys()) {
++        if (k.startsWith(prefix) || k.startsWith(ordPrefix)) getProcAddressCache.delete(k);
++    }
++    for (const k of getProcAddressPointerCache.keys()) {
++        if (k.startsWith(prefix) || k.startsWith(ordPrefix)) getProcAddressPointerCache.delete(k);
++    }
++}
++
++// Only the explicit LoadLibrary target's entry point has a BOOL result here.
++// TLS callbacks return void and must never be interpreted as failed attaches.
++export function rejectDllAttach(hModule: number, entryPoint: number): boolean {
++    const system = System.getInstance();
++    const registry = system.process?.moduleRegistry;
++    const mod = registry?.getByBase(hModule);
++    if (!registry || !mod?.isRealDll || !mod.entryPoint ||
++        ((hModule + mod.entryPoint) >>> 0) !== entryPoint) return false;
++    mod.initialized = false;
++    registry.unregister(mod.name);
++    dynamicLoadRefs.delete(hModule);
++    pinnedModuleBases.delete(hModule);
++    forgetModuleHandles(hModule);
++    system.scheduler.setLastError(1114); // ERROR_DLL_INIT_FAILED
++    return true;
++}
++
+ function rememberLoadLibraryHandle(name: string, handle: number): void {
+     const normalized = normalizeDllPathToken(name).toLowerCase();
+     if (!normalized) return;
+@@ -909,7 +941,7 @@
+         const notFound = (): ThunkResult => {
+             Logger.startupTrace("dll_missing", dllName);
+             Logger.log(LogCategory.KERNEL32, `LoadLibraryExW("${dllName}"): NOT FOUND`);
+-            system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
++            system.scheduler.setLastError(126); // ERROR_MOD_NOT_FOUND
+             return { value: 0, stackCleanup: 12 };
+         };
+
+@@ -1001,7 +1033,7 @@
+         const notFound = (): ThunkResult => {
+             Logger.startupTrace("dll_missing", dllName);
+             Logger.log(LogCategory.KERNEL32, `LoadLibraryExA("${dllName}"): NOT FOUND`);
+-            system.process!.lastError = 126;
++            system.scheduler.setLastError(126);
+             return { value: 0, stackCleanup: 12 };
+         };
+
+@@ -1086,7 +1118,7 @@
+             if (verbose) {
+                 Logger.verbose(LogCategory.KERNEL32, `LoadLibraryW("${dllName}") -> NOT FOUND`);
+             }
+-            system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
++            system.scheduler.setLastError(126); // ERROR_MOD_NOT_FOUND
+             return { value: 0, stackCleanup: 4 };
+         };
+
+@@ -1191,7 +1223,7 @@
+         };
+         const notFound = (): ThunkResult => {
+             Logger.startupTrace("dll_missing", dllName);
+-            system.process!.lastError = 126; // ERROR_MOD_NOT_FOUND
++            system.scheduler.setLastError(126); // ERROR_MOD_NOT_FOUND
+             Logger.log(
+                 LogCategory.KERNEL32,
+                 `LoadLibraryA("${dllName}") -> NOT FOUND (err=126)${callerInfo}`
+@@ -1268,18 +1300,7 @@
+         // pointer into the old code keeps working instead of faulting.
+         const unload = (): void => {
+             registry!.unregister(mod.name);
+-            for (const [k, v] of loadLibraryHandleCache) {
+-                if (v === hModule) loadLibraryHandleCache.delete(k);
+-            }
+-            handleToPathCache.delete(hModule);
+-            const prefix = `${hModule}:`;
+-            const ordPrefix = `${hModule}#`;
+-            for (const k of getProcAddressCache.keys()) {
+-                if (k.startsWith(prefix) || k.startsWith(ordPrefix)) getProcAddressCache.delete(k);
+-            }
+-            for (const k of getProcAddressPointerCache.keys()) {
+-                if (k.startsWith(prefix) || k.startsWith(ordPrefix)) getProcAddressPointerCache.delete(k);
+-            }
++            forgetModuleHandles(hModule);
+             Logger.log(LogCategory.KERNEL32,
+                 `FreeLibrary(0x${hModule.toString(16)}): unloaded "${mod.name}" (image left mapped; next LoadLibrary maps fresh)`);
+         };
