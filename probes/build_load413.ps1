@@ -1,5 +1,5 @@
 #requires -Version 7.4
-param([string]$BottleShip='../bottleship-v080',[switch]$Cpu)
+param([string]$BottleShip='../bottleship-v080',[switch]$Cpu,[switch]$Startup)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 $include=Join-Path (Split-Path (Get-Command zig.exe).Source) 'lib/libc/include/any-windows-any'
@@ -17,7 +17,11 @@ with Path("build/phase413/rom/stream.bin").open("wb") as stream:
             struct.pack_into("<I",block,i,k*524288+i)
         stream.write(block)
 '@ | python -
-$cases=if ($Cpu) {
+$cases=if ($Startup) {
+    foreach ($mask in 3,5,6,7) {
+        @{mask=$mask;name="start416-$mask";extra=@("-DWAIT414=-1")}
+    }
+} elseif ($Cpu) {
     foreach ($k in 0,300,750,1500) {
         foreach ($wait in 16,1) {
             @{mask=2;name="cpu414-$k-$wait";extra=@("-DCPU414_K=$k","-DWAIT414=$wait")}

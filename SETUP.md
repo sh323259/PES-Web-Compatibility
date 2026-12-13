@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 python tools/inspect_installation.py --help
 ```
 
-PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 37개 통과다.
+PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 42개 통과다.
 
 ## Windows 브라우저 검사
 
@@ -64,3 +64,5 @@ bun.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 --strictPort
 [Phase 4.14](docs/PHASE4_14.md)의 `./scripts/verify.ps1 -Cpu`는 기본·브라우저 검사 뒤 12개 번들로 23회 측정한다. 기본 JIT 서버에서 실행한다. 디스크에 번들과 23개 브라우저 프로필을 저장할 공간이 필요하다.
 
 [Phase 4.15](docs/PHASE4_15.md)의 `./scripts/verify.ps1 -Endurance`는 4.14 번들을 빌드해 총 81분의 복합 부하를 측정한다. 부팅·재시작 시간은 별도다. 기본 JIT 개발 서버를 사용한다.
+
+[Phase 4.16](docs/PHASE4_16.md)의 `./scripts/verify.ps1 -Startup`은 새 누적 패치를 적용한 BottleShip에서 OPFS 동기 읽기 버퍼와 지연을 비교한다. 기존 패치가 적용된 디렉터리는 보존하고 새 상위 폴더에서 설정한다.

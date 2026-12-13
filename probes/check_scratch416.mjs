@@ -1,0 +1,58 @@
+// Exercise the real sync archive and VFS against a short-reading OPFS stand-in.
+import assert from "node:assert/strict";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+const root=path.resolve(process.argv[2]||"../bottleship-v080");
+const load=rel=>import(pathToFileURL(path.join(root,rel)).href);
+const {VirtualFileSystem}=await load("src/worker/runtime/filesystem/vfs.ts");
+const {SyncAccessHandleSource,ZipArchive}=await load("packages/formats/src/zip/index.ts");
+const {installFakeOpfs}=await load("tools/tests/fixtures/fake-opfs.ts");
+installFakeOpfs();
+const chunk=524288,size=8*chunk+17, bytes=new Uint8Array(30+size);
+new DataView(bytes.buffer).setUint32(0,0x04034b50,true);
+for(let i=0;i<size;i++)bytes[30+i]=(i*13+(i>>>17))&255;
+const seen=[];
+let limit=bytes.length;
+const source=new SyncAccessHandleSource({read(out,{at}){
+    const n=Math.max(0,Math.min(limit-at,32768,out.length));
+    seen.push(out.buffer);
+    out.set(bytes.subarray(at,at+n));
+    return n;
+}},bytes.length);
+const archive=new ZipArchive(source);
+const entry={name:"sample.bin",compressedSize:size,uncompressedSize:size,compression:0,localHeaderOffset:0,isDirectory:false};
+const vfs=new VirtualFileSystem();
+vfs.mountRom(archive,"rom",new Map([[entry.name,entry]]));
+await vfs.initOverlay("test:startup416");
+const open=()=>vfs.openSync("C:\\sample.bin",0x80000000,3);
+const h=open(), other=open(), target=new Uint8Array(chunk+2).fill(137);
+const retained=vfs.readSync(other,chunk);
+function check(){
+    const pos=vfs.tell(h);
+    seen.length=0;
+    const n=vfs.readIntoSync(h,target,1,chunk);
+    assert.equal(n,Math.min(chunk,size-pos));
+    assert.equal(vfs.tell(h),pos+n);
+    assert.deepEqual(target.subarray(1,n+1),bytes.subarray(30+pos,30+pos+n));
+    assert.equal(target[0],137);
+    assert.equal(target.at(-1),137);
+    assert.deepEqual(retained,bytes.subarray(30,30+chunk));
+    return seen[0];
+}
+assert.notEqual(check(),check());
+globalThis.__readScratch416=true;
+const scratch=check();
+assert(scratch && scratch!==retained.buffer);
+assert.equal(check(),scratch);
+const tail=vfs.readSync(h,chunk);
+assert.notEqual(tail.buffer,scratch);
+assert.equal(check(),scratch);
+assert.deepEqual(tail,bytes.subarray(30+4*chunk,30+5*chunk));
+limit=30+6*chunk+7000;
+target.fill(137);
+assert.equal(vfs.readIntoSync(h,target,1,chunk),null);
+assert.equal(vfs.tell(h),6*chunk);
+assert(target.every(v=>v===137));
+limit=bytes.length;
+check();check();check();check();
+console.log("416: independent reads, shared scratch, partial reads, EOF, guards OK");

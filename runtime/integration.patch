@@ -91,20 +91,33 @@ index c075885..bf75161 100644
 +        return filterLevels(args[0] >>> 0, args[2] >>> 0, args[3] >>> 0);
      };
 diff --git a/packages/formats/src/zip/index.ts b/packages/formats/src/zip/index.ts
-index b3084d3..21f3da5 100644
+index b3084d3..74762b3 100644
 --- a/packages/formats/src/zip/index.ts
 +++ b/packages/formats/src/zip/index.ts
-@@ -402,2 +402,5 @@ export class ZipArchive {
+@@ -267,2 +267,7 @@ export class SyncAccessHandleSource implements ZipSource {
+     readRangeSync(start: number, end: number): Uint8Array {
++        return this.readRangeInto(start, end);
++    }
++
++    /** Only the synchronous copy path may borrow a caller-owned buffer. */
++    readRangeInto(start: number, end: number, scratch?: Uint8Array): Uint8Array {
+         const clampedStart = Math.max(0, Math.min(start, this.size));
+@@ -270,3 +275,3 @@ export class SyncAccessHandleSource implements ZipSource {
+         const len = clampedEnd - clampedStart;
+-        const out = new Uint8Array(len);
++        const out = scratch && scratch.length >= len ? scratch.subarray(0, len) : new Uint8Array(len);
+         if (len === 0) return out;
+@@ -402,2 +407,5 @@ export class ZipArchive {
          const decoderUtf8 = new TextDecoder("utf-8");
 +        // Adjacent files often share the same two-second DOS timestamp.
 +        let previousStamp = -1;
 +        let modified: number | undefined;
          let offset = 0;
-@@ -410,3 +413,2 @@ export class ZipArchive {
+@@ -410,3 +418,2 @@ export class ZipArchive {
 
 -            const flags = view.getUint16(offset + 8, true);
              const compression = view.getUint16(offset + 10, true);
-@@ -419,3 +421,7 @@ export class ZipArchive {
+@@ -419,3 +426,7 @@ export class ZipArchive {
              let localHeaderOffset = view.getUint32(offset + 42, true);
 -            const modified = dosDateTimeToUnix(view.getUint16(offset + 14, true), view.getUint16(offset + 12, true));
 +            const stamp = view.getUint32(offset + 12, true);
@@ -113,15 +126,26 @@ index b3084d3..21f3da5 100644
 +                previousStamp = stamp;
 +            }
 
-@@ -441,4 +447,4 @@ export class ZipArchive {
+@@ -441,4 +452,4 @@ export class ZipArchive {
 
 -            const nameBytes = cd.slice(offset + 46, offset + 46 + nameLen);
 -            const name = (flags & 0x0800) ? decoderUtf8.decode(nameBytes) : decoderUtf8.decode(nameBytes);
 +            const nameBytes = cd.subarray(offset + 46, offset + 46 + nameLen);
 +            const name = decoderUtf8.decode(nameBytes);
              const isDirectory = name.endsWith("/");
+@@ -543,3 +554,3 @@ export class ZipArchive {
+      *  this is the layer that can turn it into an entry-bounded {@link ReadHint}. */
+-    readEntryRangeSync(entry: ZipEntry, offset: number, length: number, sequential = false): Uint8Array | null {
++    readEntryRangeSync(entry: ZipEntry, offset: number, length: number, sequential = false, scratch?: Uint8Array): Uint8Array | null {
+         if (entry.blocks) {
+@@ -576,2 +587,5 @@ export class ZipArchive {
+         };
++        if (scratch && this.source instanceof SyncAccessHandleSource) {
++            return this.source.readRangeInto(dataStart + clampedOffset, dataStart + clampedEnd, scratch);
++        }
+         return this.source.readRangeSync(dataStart + clampedOffset, dataStart + clampedEnd, hint);
 diff --git a/src/worker/runtime/filesystem/vfs.ts b/src/worker/runtime/filesystem/vfs.ts
-index 717f6a7..b136cc6 100644
+index 717f6a7..720c91b 100644
 --- a/src/worker/runtime/filesystem/vfs.ts
 +++ b/src/worker/runtime/filesystem/vfs.ts
 @@ -64,5 +64,7 @@ export interface VfsFileHandle {
@@ -134,7 +158,11 @@ index 717f6a7..b136cc6 100644
 -    isDir: boolean[];
 +    isDir?: boolean[];
      /** An explicit ZIP directory entry (trailing "/") names this directory. */
-@@ -425,7 +427,6 @@ export class VirtualFileSystem {
+@@ -327,2 +329,3 @@ export class VirtualFileSystem {
+     private romPinnedBytes = 0;
++    private readScratch416?: Uint8Array;
+     private readonly PIN_FILE_MAX = 1 * 1024 * 1024; // 1MB — configs/text are tiny
+@@ -425,7 +428,6 @@ export class VirtualFileSystem {
              // Record every parent directory (and explicit dir entries) for O(1) lookup.
 -            const normKey = lowerKey.replace(/\/+$/, "");
 -            const dirPath = entry.isDirectory
@@ -146,7 +174,7 @@ index 717f6a7..b136cc6 100644
 +            const parent = slash < 0 ? "" : normKey.slice(0, slash);
 +            let dir = entry.isDirectory ? normKey : parent;
              while (dir && !this.romDirs.has(dir)) {
-@@ -435,3 +436,13 @@ export class VirtualFileSystem {
+@@ -435,3 +437,13 @@ export class VirtualFileSystem {
              }
 -            this.indexRomChildren(lowerKey, entry);
 +            // Once a parent is indexed, append siblings without splitting their
@@ -161,7 +189,27 @@ index 717f6a7..b136cc6 100644
 +                this.indexRomChildren(lowerKey, entry);
 +            }
              if (!entry.isDirectory && !isRangeReadableEntry(entry)) {
-@@ -1899,5 +1910,5 @@ export class VirtualFileSystem {
+@@ -1006,3 +1018,3 @@ export class VirtualFileSystem {
+      */
+-    private readRomSync(handle: VfsFileHandle, length: number): Uint8Array | null {
++    private readRomSync(handle: VfsFileHandle, length: number, copyImmediately = false): Uint8Array | null {
+         const rel = this.relRomPath(handle.path).toLowerCase();
+@@ -1042,3 +1054,8 @@ export class VirtualFileSystem {
+         const want = widen ? Math.max(length, syncWidenTarget(entry, handle.position, length)) : length;
+-        const data = this.romArchive.readEntryRangeSync(entry, handle.position, want, sequential);
++        // Never lend storage to readSync callers or to a retained readahead window.
++        const borrow = copyImmediately && want === length && length >= 65536 && length <= 524288
++            && !entry.blocks && entry.compression === 0
++            && (globalThis as { __readScratch416?: boolean }).__readScratch416 === true;
++        const scratch = borrow ? (this.readScratch416 ??= new Uint8Array(524288)) : undefined;
++        const data = this.romArchive.readEntryRangeSync(entry, handle.position, want, sequential, scratch);
+         if (!data) return null;
+@@ -1217,3 +1234,3 @@ export class VirtualFileSystem {
+         if (handle.source === "rom") {
+-            const rom = this.readRomSync(handle, length);
++            const rom = this.readRomSync(handle, length, true);
+             if (rom !== null) {
+@@ -1899,5 +1916,5 @@ export class VirtualFileSystem {
          for (let i = 0; i < node.keys.length; i++) {
 -            const name = node.names[i];
              const key = node.keys[i];
@@ -169,7 +217,7 @@ index 717f6a7..b136cc6 100644
 +            const name = node.names?.[i] ?? key;
 +            if (node.isDir?.[i]) {
                  // A subdirectory exists only as long as something under it is visible.
-@@ -1932,2 +1943,9 @@ export class VirtualFileSystem {
+@@ -1932,2 +1949,9 @@ export class VirtualFileSystem {
 
 +    private addRomChild(node: RomDirNode, key: string, name: string, directory: boolean): void {
 +        const i = node.keys.length;
@@ -179,12 +227,12 @@ index 717f6a7..b136cc6 100644
 +    }
 +
      /** Get-or-create the child list of a ROM directory (mount-time only). */
-@@ -1936,3 +1954,3 @@ export class VirtualFileSystem {
+@@ -1936,3 +1960,3 @@ export class VirtualFileSystem {
          if (!node) {
 -            node = { names: [], keys: [], isDir: [], selfEntry: false };
 +            node = { keys: [], selfEntry: false };
              this.romChildren.set(dir, node);
-@@ -1967,9 +1985,5 @@ export class VirtualFileSystem {
+@@ -1967,9 +1991,5 @@ export class VirtualFileSystem {
                  // Files carry the whole original-case rel path: it is the entry's `path`.
 -                node.names.push(originalFull);
 -                node.keys.push(lowerKey);
@@ -196,12 +244,12 @@ index 717f6a7..b136cc6 100644
 -                node.isDir.push(true);
 +                this.addRomChild(node, child, original[i] ?? seg, true);
                  this.romDirNode(child);
-@@ -1989,3 +2003,3 @@ export class VirtualFileSystem {
+@@ -1989,3 +2009,3 @@ export class VirtualFileSystem {
          for (let i = 0; i < node.keys.length; i++) {
 -            if (node.isDir[i]) {
 +            if (node.isDir?.[i]) {
                  if (this.romDirHasVisibleEntry(node.keys[i])) return true;
-@@ -2003,3 +2017,8 @@ export class VirtualFileSystem {
+@@ -2003,3 +2023,8 @@ export class VirtualFileSystem {
      private romEntryOriginalRel(entry: ZipEntry, lowerRel: string): string {
 +        if (this.romPrefix && entry.name.length === this.romPrefix.length + 1 + lowerRel.length &&
 +            entry.name.startsWith(this.romPrefix) && entry.name[this.romPrefix.length] === "/" &&
