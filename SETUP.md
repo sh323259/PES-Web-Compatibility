@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 python tools/inspect_installation.py --help
 ```
 
-PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 50개 통과다.
+PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 54개 통과다.
 
 ## Windows 브라우저 검사
 
