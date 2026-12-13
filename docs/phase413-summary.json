@@ -1,0 +1,238 @@
+{
+  "edge": "159.0.4402.55",
+  "groups": [
+    {
+      "mask": 0,
+      "name": "대조군",
+      "rates": [
+        51.91888499900918,
+        51.93089095173598
+      ],
+      "mean": 51.924887975372584,
+      "deltaPct": 0.0,
+      "peakMiB": 2632.25
+    },
+    {
+      "mask": 1,
+      "name": "그래픽",
+      "rates": [
+        51.482729013935675,
+        51.37348124669836
+      ],
+      "mean": 51.42810513031702,
+      "deltaPct": -0.9567335904339003,
+      "peakMiB": 2653.61328125
+    },
+    {
+      "mask": 2,
+      "name": "CPU",
+      "rates": [
+        43.731008059188795,
+        43.73678646934461
+      ],
+      "mean": 43.7338972642667,
+      "deltaPct": -15.774691155791764,
+      "peakMiB": 2590.30859375
+    },
+    {
+      "mask": 4,
+      "name": "파일 읽기",
+      "rates": [
+        50.87545424512719,
+        51.00254352062894
+      ],
+      "mean": 50.93899888287807,
+      "deltaPct": -1.8986831381554659,
+      "peakMiB": 3284.1953125
+    },
+    {
+      "mask": 7,
+      "name": "복합",
+      "rates": [
+        41.55664114074465,
+        41.584158415841586
+      ],
+      "mean": 41.57039977829312,
+      "deltaPct": -19.94128172600099,
+      "peakMiB": 3126.99609375
+    }
+  ],
+  "runs": [
+    {
+      "mask": 0,
+      "seconds": 30,
+      "rate": 51.91888499900918,
+      "frames": 1572,
+      "elapsedMs": 30278,
+      "peakMiB": 2619.640625,
+      "medianMiB": 2528.04296875,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1011,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 1,
+      "seconds": 30,
+      "rate": 51.482729013935675,
+      "frames": 1559,
+      "elapsedMs": 30282,
+      "peakMiB": 2651.2734375,
+      "medianMiB": 2549.375,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1015,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 2,
+      "seconds": 30,
+      "rate": 43.731008059188795,
+      "frames": 1324,
+      "elapsedMs": 30276,
+      "peakMiB": 2574.08203125,
+      "medianMiB": 2509.671875,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1013,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 4,
+      "seconds": 30,
+      "rate": 50.87545424512719,
+      "frames": 1540,
+      "elapsedMs": 30270,
+      "peakMiB": 3276.60546875,
+      "medianMiB": 2598.98046875,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1015,
+      "logicalMiB": 3080
+    },
+    {
+      "mask": 7,
+      "seconds": 30,
+      "rate": 41.55664114074465,
+      "frames": 1259,
+      "elapsedMs": 30296,
+      "peakMiB": 3111.66796875,
+      "medianMiB": 2550.8046875,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1017,
+      "logicalMiB": 2518
+    },
+    {
+      "mask": 7,
+      "seconds": 30,
+      "rate": 41.584158415841586,
+      "frames": 1260,
+      "elapsedMs": 30300,
+      "peakMiB": 3126.99609375,
+      "medianMiB": 2561.08203125,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1011,
+      "logicalMiB": 2520
+    },
+    {
+      "mask": 4,
+      "seconds": 30,
+      "rate": 51.00254352062894,
+      "frames": 1544,
+      "elapsedMs": 30273,
+      "peakMiB": 3284.1953125,
+      "medianMiB": 2593.00390625,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1009,
+      "logicalMiB": 3088
+    },
+    {
+      "mask": 2,
+      "seconds": 30,
+      "rate": 43.73678646934461,
+      "frames": 1324,
+      "elapsedMs": 30272,
+      "peakMiB": 2590.30859375,
+      "medianMiB": 2525.18359375,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1021,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 1,
+      "seconds": 30,
+      "rate": 51.37348124669836,
+      "frames": 1556,
+      "elapsedMs": 30288,
+      "peakMiB": 2653.61328125,
+      "medianMiB": 2556.1875,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1016,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 0,
+      "seconds": 30,
+      "rate": 51.93089095173598,
+      "frames": 1572,
+      "elapsedMs": 30271,
+      "peakMiB": 2632.25,
+      "medianMiB": 2543.0625,
+      "memorySamples": 7,
+      "restored": 4,
+      "samples": 37,
+      "maxGapMs": 1021,
+      "logicalMiB": 0
+    },
+    {
+      "mask": 7,
+      "seconds": 120,
+      "rate": 41.541275251475604,
+      "frames": 4997,
+      "elapsedMs": 120290,
+      "peakMiB": 3106.20703125,
+      "medianMiB": 2548.05078125,
+      "memorySamples": 25,
+      "restored": 13,
+      "samples": 145,
+      "maxGapMs": 1014,
+      "logicalMiB": 9994
+    }
+  ],
+  "combinedSegments": [
+    {
+      "endMs": 30468,
+      "rate": 41.584158415841586,
+      "endMiB": 2646.30078125
+    },
+    {
+      "endMs": 60431,
+      "rate": 41.58462103260688,
+      "endMiB": 2636.80078125
+    },
+    {
+      "endMs": 90469,
+      "rate": 41.580664491643915,
+      "endMiB": 2444.41796875
+    },
+    {
+      "endMs": 120458,
+      "rate": 41.415185568041615,
+      "endMiB": 2470.1484375
+    }
+  ]
+}

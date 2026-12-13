@@ -7,6 +7,9 @@ static HANDLE request, complete, worker;
 static DWORD workerId, frame;
 static volatile DWORD command, completed;
 static volatile BOOL saved, prior;
+#ifdef LOAD413
+#include "load413.h"
+#endif
 
 #ifdef SOAK412
 static volatile DWORD generation;
@@ -56,6 +59,9 @@ static DWORD WINAPI serviceWorker(void *unused) {
         }
         if (saved && !readMarker()) return 92;
 #endif
+#if LOAD413 & 4
+        for(unsigned i=0;i<4;i++) file413(completed*4+i);
+#endif
         completed++;
         if (!SetEvent(complete)) return 93;
     }
@@ -79,6 +85,9 @@ static void startIntegration(HWND w, IDirect3DDevice9 *d) {
         FAILED(IDirect3DDevice9_SetPixelShader(d,p)) ||
         FAILED(IDirect3DDevice9_SetRenderState(d,D3DRS_ZENABLE,FALSE)) ||
         FAILED(IDirect3DDevice9_SetRenderState(d,D3DRS_CULLMODE,D3DCULL_NONE))) ExitProcess(12);
+#if LOAD413 & 1
+    setup413(d,decl,v,p);
+#endif
     request=CreateEventW(NULL,FALSE,FALSE,NULL);
     complete=CreateEventW(NULL,FALSE,FALSE,NULL);
     if (!request || !complete) ExitProcess(13);
@@ -88,7 +97,11 @@ static void startIntegration(HWND w, IDirect3DDevice9 *d) {
 
 static void drawIntegration(IDirect3DDevice9 *d) {
     command=(status[0]==ACTIVE && status[1]==ACTIVE);
-    if (!SetEvent(request) || WaitForSingleObject(complete,3000)!=WAIT_OBJECT_0) ExitProcess(20);
+    if (!SetEvent(request)) ExitProcess(20);
+#if LOAD413 & 2
+    cpu413();
+#endif
+    if (WaitForSingleObject(complete,3000)!=WAIT_OBJECT_0) ExitProcess(20);
     if (completed!=++frame || owner!=workerId || trace!=1234) ExitProcess(21);
     status[2]=saved?OK:ABSENT;
     status[3]=prior?OK:ABSENT;
@@ -105,8 +118,11 @@ static void drawIntegration(IDirect3DDevice9 *d) {
         D3DRECT rect={i*40+2,448,i*40+38,476};
         IDirect3DDevice9_Clear(d,1,&rect,D3DCLEAR_TARGET,(frame>>i)&1?OK:ABSENT,1,0);
     }
-    if (FAILED(IDirect3DDevice9_BeginScene(d)) ||
-        FAILED(IDirect3DDevice9_SetPixelShaderConstantF(d,0,
+    if (FAILED(IDirect3DDevice9_BeginScene(d))) ExitProcess(23);
+#if LOAD413 & 1
+    grid413(d);
+#endif
+    if (FAILED(IDirect3DDevice9_SetPixelShaderConstantF(d,0,
             (status[0]==ACTIVE || status[1]==ACTIVE)?orange:blue,1)) ||
         FAILED(IDirect3DDevice9_DrawPrimitiveUP(d,D3DPT_TRIANGLELIST,1,vertices,sizeof vertices[0])) ||
         FAILED(IDirect3DDevice9_EndScene(d)) ||

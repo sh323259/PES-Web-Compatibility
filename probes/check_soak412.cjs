@@ -5,11 +5,14 @@ const {decode}=require("./check_integration411.cjs");
 const {renderer}=require("./renderer.cjs");
 const seconds=Number(process.argv[3]||3600);
 assert(Number.isInteger(seconds)&&seconds>=10&&seconds<=3600);
-const base="build/phase412";
+const mask=process.argv[4]===undefined ? null : Number(process.argv[4]);
+assert(mask===null || [0,1,2,4,7].includes(mask));
+const load=mask!==null;
+const base=load?"build/phase413":"build/phase412";
 fs.mkdirSync(base,{recursive:true});
 const dir=fs.mkdtempSync(base+"/run-");
 console.log(dir);
-const report={seconds,started:new Date(),milestones:[],events:[],samples:[]};
+const report={seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
 const save=()=>fs.writeFileSync(dir+"/report.json",JSON.stringify(report));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const now=()=>Math.round(performance.now());
@@ -31,15 +34,15 @@ async function launch(){
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.worker&&typeof window.loadApp==="function",null,{timeout:30000});
     await page.mouse.click(480,360);
-    await page.evaluate(()=>{
+    await page.evaluate(url=>{
         window.pad.connected=false;
         document.addEventListener("visibilitychange",()=>window.note412({type:document.visibilityState}));
         window.worker.addEventListener("message",({data:d})=>{
             if(["process_exit","error","first_present"].includes(d?.type))
                 window.note412({type:d.type,code:d.exitCode,crashed:!!d.crashed});
         });
-        void window.loadApp("/soak412.wgb");
-    });
+        void window.loadApp(url);
+    },load?"/load413-"+mask+".wgb":"/soak412.wgb");
     canvas=page.locator("canvas").first();
 }
 async function read(pressed,expected,initial=false){
@@ -77,6 +80,21 @@ async function read(pressed,expected,initial=false){
         assert(delta<32768,"unexpected frame reversal");
         frames+=delta;prev=s.frame;
         const row={boot,t:started===undefined?0:now()-started,frames,frame:s.frame,gen,pressed,hz:sound.hz,peak:sound.peak,observeMs:now()-begin};
+        if(load && (mask&1)){
+            // The left margin lies outside the original triangle.
+            const colors=new Map();
+            let hash=0;
+            for(let y=50;y<409;y+=2)for(let x=1;x<58;x+=2){
+                const i=4*(width*Math.floor(box.y+box.height*y/480)+Math.floor(box.x+box.width*x/640));
+                const c=data.readUIntBE(i,3);
+                colors.set(c,(colors.get(c)||0)+1);
+                hash=(Math.imul(hash,31)+c)>>>0;
+            }
+            for(const c of [0x38e4ce,0xffcc50,0x90732d])
+                assert(colors.get(c)>100,"dual texture color missing: "+c.toString(16));
+            row.gridHash=hash;
+            row.palette=[...colors].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c,n])=>[c.toString(16),n]);
+        }
         report.samples.push(row);
         if(initial||pressed)fs.writeFileSync(dir+"/boot"+boot+(initial?"-initial":"-saved")+".png",png);
         return row;
@@ -105,20 +123,21 @@ async function main(){
     await launch();
     await read(false,0,true);
     await input();
+    if(load)await pause(2000);
     started=now();
-    let nextSave=60000,nextMem=0,nextSample=0;
+    let nextSave=load?10000:60000,nextMem=0,nextSample=0;
     for(;;){
         await pause(Math.max(0,started+nextSample-now()));
         if(now()-started>=nextSave){
             await input();
-            nextSave+=60000;
+            nextSave+=load?10000:60000;
         }
         const row=await read(false,generation);
         if(row.t>=nextMem||row.t>=seconds*1000){
             const m=await renderer(cdp);
             row.privateMiB=m.privateBytes/1048576;
             row.renderers=m.ids.length;
-            nextMem+=30000;
+            nextMem+=load?5000:30000;
         }
         for(const mark of new Set([600,1800,3600,seconds])){
             if(row.t>=mark*1000&&!report.milestones.includes(mark)){
@@ -128,17 +147,19 @@ async function main(){
         }
         save();
         if(row.t>=seconds*1000)break;
-        nextSample+=5000;
+        nextSample+=load?1000:5000;
     }
     report.continuous=true;save();
-    const tab=await context.newPage();
-    await tab.bringToFront();
-    await pause(3000);
-    await page.bringToFront();
-    await tab.close();
-    await read(false,generation);
-    await input();
-    report.tabCycle=true;save();
+    if(!load){
+        const tab=await context.newPage();
+        await tab.bringToFront();
+        await pause(3000);
+        await page.bringToFront();
+        await tab.close();
+        await read(false,generation);
+        await input();
+        report.tabCycle=true;save();
+    }
     await finish();
     boot=1;exited=null;prev=undefined;
     await launch();
@@ -146,6 +167,13 @@ async function main(){
     report.restored=generation;
     await input();
     await finish();
+    if(load){
+        const timed=report.samples.filter(r=>!r.boot&&r.t>0&&!r.pressed);
+        const first=timed[0],last=timed.at(-1);
+        report.rate=1000*(last.frames-first.frames)/(last.t-first.t);
+        assert(report.rate>0 && timed.length>=5);
+        if(mask&1)assert(new Set(timed.map(r=>r.gridHash)).size>=3,"grid did not move");
+    }
     report.pass=true;
 }
 main().catch(e=>{report.error=e.message.slice(0,400);console.error(e);process.exitCode=1;})
