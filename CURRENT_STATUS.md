@@ -1,6 +1,6 @@
 # 현재 상태 · 2026-12-13
 
-[Phase 4.23](docs/PHASE4_23.md)에서 TLS 슬롯 고갈과 반복 할당을 수정했다. [Phase 4.22](docs/PHASE4_22.md)에서 동적 DLL의 의존 관계와 실패 처리를 수정했다. [Phase 4.21](docs/PHASE4_21.md)에서 중첩 DLL 검사 9종 중 6종의 차이를 확인했다. [Phase 4.20](docs/PHASE4_20.md)에서 동적 TLS 콜백과 DLL 실패 처리를 수정했다. [Phase 4.19](docs/PHASE4_19.md)에서 문자열 할당과 타이머 취소를 수정하고 합성 예제 5개를 3회씩 검증했다. [Phase 4.18](docs/PHASE4_18.md)에서 설치본의 정적 참조를 대조하고 합성 진단 4개를 재검증했다. [Phase 4.17](docs/PHASE4_17.md)에서 64초 전후의 지연을 비교했다. 버퍼 재사용과 대기·재그리기 옵션은 기본적으로 꺼져 있다. [변경 이력](CHANGELOG.md)에서 각 단계의 재현 절차로 이동할 수 있다.
+[Phase 4.24](docs/PHASE4_24.md)에서 재시작 복원 뒤 TLS 메모리 회수를 수정했다. [Phase 4.23](docs/PHASE4_23.md)에서 TLS 슬롯 고갈과 반복 할당을 수정했다. [Phase 4.22](docs/PHASE4_22.md)에서 동적 DLL의 의존 관계와 실패 처리를 수정했다. [Phase 4.21](docs/PHASE4_21.md)에서 중첩 DLL 검사 9종 중 6종의 차이를 확인했다. [Phase 4.20](docs/PHASE4_20.md)에서 동적 TLS 콜백과 DLL 실패 처리를 수정했다. [Phase 4.19](docs/PHASE4_19.md)에서 문자열 할당과 타이머 취소를 수정하고 합성 예제 5개를 3회씩 검증했다. [Phase 4.18](docs/PHASE4_18.md)에서 설치본의 정적 참조를 대조하고 합성 진단 4개를 재검증했다. [Phase 4.17](docs/PHASE4_17.md)에서 64초 전후의 지연을 비교했다. 버퍼 재사용과 대기·재그리기 옵션은 기본적으로 꺼져 있다. [변경 이력](CHANGELOG.md)에서 각 단계의 재현 절차로 이동할 수 있다.
 
 | 범위 | 새 Windows 환경에서 확인한 결과 |
 |---|---|

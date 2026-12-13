@@ -1976,3 +1976,187 @@ diff --git a/tools/tests/savestate-module-images.test.ts b/tools/tests/savestate
      test("the base allocator continues from the saved layout", () => {
          const a = new ModuleRegistry();
          const mod = (name: string, size: number): LoadedPEModule => ({
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -315,6 +315,14 @@
+     private pendingDllInits: DllInitEntry[] = [];
+     private bootImagesLoaded = false;
+     private readonly imageTls = new WeakMap<LoadedPEModule, ImplicitTlsEntry>();
++
++    getImageTls(image: LoadedPEModule): ImplicitTlsEntry | undefined {
++        return this.imageTls.get(image);
++    }
++
++    restoreImageTls(image: LoadedPEModule, entry: ImplicitTlsEntry): void {
++        this.imageTls.set(image, entry);
++    }
+
+     releaseImageTls(image: LoadedPEModule): void {
+         const entry = this.imageTls.get(image);
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -192,6 +192,18 @@
+     // Only reclaim blocks allocated here. Guest TLS slot values are writable.
+     private readonly implicitBlocks = new WeakMap<ImplicitTlsEntry, number[]>();
+
++    captureImplicitBlocks(entry: ImplicitTlsEntry): number[] {
++        return [...(this.implicitBlocks.get(entry) ?? [])];
++    }
++
++    restoreImplicitBlocks(entry: ImplicitTlsEntry, blocks: number[]): void {
++        const memory = System.getInstance().process?.memory;
++        const bytes = Math.ceil(Math.max(entry.templateSize + entry.zeroFillSize, 16) / 8) * 8;
++        if (blocks.some(ptr => memory?.getSize(ptr) !== bytes))
++            throw new Error("module images: TLS allocation size mismatch");
++        this.implicitBlocks.set(entry, [...blocks]);
++    }
++
+     releaseImplicitEntry(entry: ImplicitTlsEntry): void {
+         const system = System.getInstance();
+         const pos = system.implicitTlsEntries.indexOf(entry);
+diff --git a/src/worker/savestate/core-participants.ts b/src/worker/savestate/core-participants.ts
+--- a/src/worker/savestate/core-participants.ts
++++ b/src/worker/savestate/core-participants.ts
+@@ -211,7 +211,7 @@
+     });
+     const moduleImages = moduleImagesHooks(() => ({ registry: process().moduleRegistry, loader: process().loader }));
+     savestateParticipants.add({
+-        id: 'module-images', version: 2, order: 7, schema: schema(MODULE_IMAGES_SCHEMA),
++        id: 'module-images', version: 3, order: 7, schema: schema(MODULE_IMAGES_SCHEMA),
+         capture: (ctx) => refusing('module images', () => moduleImages.capture(ctx)),
+         verify: moduleImages.verify,
+         restore: moduleImages.restore,
+diff --git a/src/worker/savestate/participants/module-images.ts b/src/worker/savestate/participants/module-images.ts
+--- a/src/worker/savestate/participants/module-images.ts
++++ b/src/worker/savestate/participants/module-images.ts
+@@ -15,11 +15,13 @@
+ export type ModuleImageState = Pick<LoadedPEModule, 'name' | 'path' | 'baseAddress' | 'size' | 'entryPoint' | 'initialized'>
+     & Partial<Pick<LoadedPEModule, 'dynamicImports' | 'fileSize' | 'sections' | 'contentHash'>> & { blob?: string };
+
++type SavedTls = ImplicitTlsEntry & { owner?: { base: number; blocks: number[] } };
++
+ export interface ModuleImagesState {
+     images: ModuleImageState[];
+     nextDllBase: number;
+     freeDllRanges: Array<[number, number]>;
+-    implicitTls: ImplicitTlsEntry[];
++    implicitTls: SavedTls[];
+     hleBound: string[];
+     inlineStubs: InlineStubState;
+ }
+@@ -27,11 +29,11 @@
+ export const MODULE_IMAGES_SCHEMA = {
+     state: stateKeys<ModuleImagesState>({ images: true, nextDllBase: true, freeDllRanges: true, implicitTls: true, hleBound: true, inlineStubs: true }),
+     image: MODULE_IMAGE_FIELDS,
+-    tls: stateKeys<ImplicitTlsEntry>({ tlsIndex: true, templateStart: true, templateSize: true, zeroFillSize: true, moduleName: true }),
++    tls: stateKeys<SavedTls>({ owner: true, tlsIndex: true, templateStart: true, templateSize: true, zeroFillSize: true, moduleName: true }),
+     inlineStubs: stateKeys<InlineStubState>({ heap: true, crt: true, caseFold: true, locale: true, mbwc: true, mbwcDeclined: true, math: true }),
+ };
+
+-export type ImageLoader = Pick<PELoader, 'readImageFile' | 'parseExportTable' | 'captureInlineStubs' | 'restoreInlineStubs'>;
++export type ImageLoader = Pick<PELoader, 'readImageFile' | 'parseExportTable' | 'captureInlineStubs' | 'restoreInlineStubs' | 'getImageTls' | 'restoreImageTls'>;
+ export type BlobReader = (hash: string) => Uint8Array;
+
+ const hex = (n: number) => `0x${(n >>> 0).toString(16)}`;
+@@ -44,13 +46,34 @@
+     });
+     return {
+         images, ...registry.captureLayout(),
+-        implicitTls: System.getInstance().implicitTlsEntries.map(e => ({ ...e })),
++        implicitTls: System.getInstance().implicitTlsEntries.map(entry => {
++            const image = registry.getAllModules().find(m => loader.getImageTls(m) === entry);
++            if (!image) return { ...entry };
++            return { ...entry, owner: { base: image.baseAddress,
++                blocks: System.getInstance().scheduler.captureImplicitBlocks(entry) } };
++        }),
+         hleBound: boundHleModules(),
+         inlineStubs: loader.captureInlineStubs(),
+     };
+ }
+
+ export async function verifyModuleImages(state: ModuleImagesState, registry: ModuleRegistry, loader: ImageLoader, blob: BlobReader): Promise<Map<number, Uint8Array>> {
++    const owners = new Set<number>(), allocations = new Set<number>();
++    for (const entry of state.implicitTls) {
++        if (!entry.owner) continue;
++        const { base, blocks } = entry.owner;
++        const image = state.images.find(m => m.baseAddress === base);
++        if (!image?.dynamicImports || image.name !== entry.moduleName || owners.has(base) ||
++            (entry.templateSize && (entry.templateStart < base ||
++                entry.templateStart + entry.templateSize > base + image.size)))
++            throw new Error("module images: invalid dynamic TLS owner");
++        owners.add(base);
++        for (const ptr of blocks) {
++            if (!Number.isSafeInteger(ptr) || ptr <= 0 || allocations.has(ptr))
++                throw new Error("module images: invalid TLS allocation");
++            allocations.add(ptr);
++        }
++    }
+     const files = new Map<number, Uint8Array>();
+     const here = registry.getAllModules();
+     const saved = new Set(state.images.map(i => i.baseAddress));
+@@ -93,7 +116,16 @@
+     }
+     loader.restoreInlineStubs(state.inlineStubs);
+     registry.restoreLayout(state.nextDllBase, state.freeDllRanges);
+-    System.getInstance().implicitTlsEntries = state.implicitTls.map(e => ({ ...e }));
++    const system = System.getInstance();
++    system.implicitTlsEntries = state.implicitTls.map(({owner, ...entry}) => {
++        if (owner) {
++            const image = registry.getByBase(owner.base);
++            if (!image) throw new Error("module images: missing TLS owner");
++            system.scheduler.restoreImplicitBlocks(entry, owner.blocks);
++            loader.restoreImageTls(image, entry);
++        }
++        return entry;
++    });
+     for (const name of state.hleBound) markHleModuleLoaded(name, false);
+ }
+
+diff --git a/tools/tests/savestate-module-images.test.ts b/tools/tests/savestate-module-images.test.ts
+--- a/tools/tests/savestate-module-images.test.ts
++++ b/tools/tests/savestate-module-images.test.ts
+@@ -337,6 +337,20 @@
+         return err instanceof Error ? err.message : "";
+     };
+
++    test("TLS ownership must resolve to the same dynamic image", async () => {
++        const {state, base} = await saved();
++        state.implicitTls = [{tlsIndex: 1, templateStart: base + DATA_RVA, templateSize: 4,
++            zeroFillSize: 0, moduleName: "plugin", owner: {base: base + 1, blocks: []}}];
++        expect(await refusal(await booted(FILES()), state)).toBe("module images: invalid dynamic TLS owner");
++    });
++
++    test("TLS blocks cannot be reclaimed twice", async () => {
++        const {state, base} = await saved();
++        state.implicitTls = [{tlsIndex: 1, templateStart: base + DATA_RVA, templateSize: 4,
++            zeroFillSize: 0, moduleName: "plugin", owner: {base, blocks: [4096, 4096]}}];
++        expect(await refusal(await booted(FILES()), state)).toBe("module images: invalid TLS allocation");
++    });
++
+     test("the file is gone", async () => {
+         const { state } = await saved();
+         const { ["C:\\APP\\plugin.dll"]: _gone, ...rest } = FILES();
+@@ -693,6 +707,6 @@
+     });
+
+     test("the schema is pinned", () => {
+-        expect(schemaHash(MODULE_IMAGES_SCHEMA as unknown as SaveValue)).toBe("d2bdc875273ee113");
+-    });
+-});
++        expect(schemaHash(MODULE_IMAGES_SCHEMA as unknown as SaveValue)).toBe("49d92436458cfc4a");
++    });
++});
+diff --git a/tools/tests/savestate-participants.test.ts b/tools/tests/savestate-participants.test.ts
+--- a/tools/tests/savestate-participants.test.ts
++++ b/tools/tests/savestate-participants.test.ts
+@@ -342,7 +342,7 @@
+         for (const u of undo) u();
+         expect(schemas).toEqual({
+             "kernel32": { version: 4, schemaHash: "6bbba5ed115386df" },
+-            "module-images": { version: 2, schemaHash: "d2bdc875273ee113" },
++            "module-images": { version: 3, schemaHash: "49d92436458cfc4a" },
+             "time": { version: 1, schemaHash: "728d1b2522148901" },
+             "address-space": { version: 1, schemaHash: "a1c4ce059654c36f" },
+             "memory-manager": { version: 1, schemaHash: "4a5dbc8ebbd40e94" },

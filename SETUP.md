@@ -11,9 +11,9 @@ python tools/inspect_installation.py --help
 
 PowerShell 7.4 이상에서는 `./scripts/verify.ps1`로 두 명령을 실행할 수 있다. 기준은 54개 통과다.
 
-## Phase 4.22 호환성 주의 사항
+## Phase 4.24 호환성 주의 사항
 
-4.22부터 런타임 스냅샷의 module-images 형식은 버전 2다. 기존 스냅샷은 별도로 보존한다. 이전 형식과의 호환성은 보장하지 않는다. 새 환경에서 아래 서버를 준비한 후 프로젝트 루트에서 ./scripts/verify.ps1 -Loader422 로 4.21과 4.20의 합성 예제를 검사한다.
+4.22~4.23의 module-images 형식은 버전 2이고 4.24부터는 버전 3이다. pefile을 준비한 뒤 ./scripts/verify.ps1 -Snapshot424 로 복원 시험을 실행한다. 기존 스냅샷은 별도로 보존한다. 이전 형식과의 호환성은 보장하지 않는다. 새 환경에서 아래 서버를 준비한 후 프로젝트 루트에서 ./scripts/verify.ps1 -Loader422 로 4.21과 4.20의 합성 예제를 검사한다.
 
 ## Windows 브라우저 검사
 
