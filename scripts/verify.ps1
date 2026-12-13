@@ -1,11 +1,15 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay)
+param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay, [switch]$Api419)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
+    if ($Api419) {
+        ./probes/build_api419.ps1
+        node probes/check_api419.cjs ../lab
+    }
     if ($Load -or $Cpu -or $Endurance -or $Startup -or $Delay) { $Browser = $true }
     if ($Integration) { $Threads = $true }
     if ($Threads) { $Tls = $true }
@@ -68,5 +72,5 @@ try {
         python probes/run_delay417.py ../lab
         python probes/report_delay417.py
     }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay)"
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay, Api419=$Api419)"
 } finally { Pop-Location }

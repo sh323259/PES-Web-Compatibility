@@ -1055,3 +1055,92 @@ diff --git a/src/worker/emulator.worker.ts b/src/worker/emulator.worker.ts
 +        if (limit417) lastFrame417 = now417;
          (renderActive as { repaintLastFrame?(): void } | null)?.repaintLastFrame?.();
        }
+diff --git a/src/worker/api/kernel32.api.ts b/src/worker/api/kernel32.api.ts
+index 20aeffd..dee4727 100644
+--- a/src/worker/api/kernel32.api.ts
++++ b/src/worker/api/kernel32.api.ts
+@@ -540,6 +540,7 @@ export const kernel32Module: ModuleDescriptor = {
+         makeFunc("CreateWaitableTimerA", 3),
+         makeFunc("CreateWaitableTimerW", 3),
+         makeFunc("SetWaitableTimer", 6),
++        makeFunc("CancelWaitableTimer", 1),
+         makeFunc("FlushInstructionCache", 3),
+         makeFunc("OpenMutexW", 3),
+         makeFunc("SetConsoleCtrlHandler", 2),
+diff --git a/src/worker/modules/kernel32/file-io.ts b/src/worker/modules/kernel32/file-io.ts
+index 46d3514..65a750f 100644
+--- a/src/worker/modules/kernel32/file-io.ts
++++ b/src/worker/modules/kernel32/file-io.ts
+@@ -27,7 +27,7 @@ import { namedObjects } from './named-objects';
+ import { LARGE_IO_TRACE_ENABLED, traceLargeRead } from '../../core/diagnostics/large-io-trace';
+ import { ioTraceRing } from '../../core/debug/io-trace-ring';
+ import { hypercallDataManager } from '../../core/cpu/hypercall-data';
+-import { postFileIoCompletion, abandonIoCompletionWaiters, dissociateIoCompletionHandle } from './sync';
++import { postFileIoCompletion, abandonIoCompletionWaiters, dissociateIoCompletionHandle, closeWaitableTimer } from './sync';
+ import { cancelWsaIo, hasWsaSocket, getWsaNativeSocketTable } from '../wsa-stub-shared';
+ import { trySocketFileIo, cancelSocketFileIo } from './socket-file-io';
+ import { installReadFileEx, cancelFileReadEx } from './file-io-ex';
+@@ -2111,6 +2111,7 @@ const fileIoModule = (() => {
+                         abandonIoCompletionWaiters(hObject);
+                     }
+                     if (kernelObj?.kind === 'event') {
++                        closeWaitableTimer(hObject);
+                         hypercallDataManager.unregisterEventMirror(hObject);
+                     } else if (kernelObj?.kind === 'mutex') {
+                         hypercallDataManager.unregisterMutexMirror(hObject);
+diff --git a/src/worker/modules/kernel32/sync.ts b/src/worker/modules/kernel32/sync.ts
+index 9c6ebe3..0cf6e24 100644
+--- a/src/worker/modules/kernel32/sync.ts
++++ b/src/worker/modules/kernel32/sync.ts
+@@ -263,9 +263,24 @@ export function deliverPendingApcs(
+         ctx, label, stackCleanup, alertedValue);
+ }
+
++const waitableTimers = new Map<number, { wheelId: number | null; periodMs: number }>();
++
++// Cancellation stops future signals without clearing an already signalled event.
++function disarmWaitableTimer(handle: number): boolean {
++    const timer = waitableTimers.get(handle);
++    if (!timer) return false;
++    if (timer.wheelId !== null) System.getInstance().scheduler.timerWheel.cancel(timer.wheelId);
++    timer.wheelId = null;
++    timer.periodMs = 0;
++    return true;
++}
++
++export function closeWaitableTimer(handle: number): void {
++    if (disarmWaitableTimer(handle)) waitableTimers.delete(handle);
++}
++
+ const syncModule = (() => {
+     const exports: Record<string, ThunkImplementation> = {};
+-    const waitableTimers: Map<number, { wheelId: number | null; periodMs: number }> = new Map();
+     const timerQueueHandles = new Set<number>();
+     const timerQueueTimers = new Map<number, { queue: number; wheelId: number | null; periodMs: number; callback: number; parameter: number }>();
+     const registeredWaits = new Set<number>();
+@@ -1808,6 +1823,12 @@ const syncModule = (() => {
+
+     exports['CreateWaitableTimerW'] = exports['CreateWaitableTimerA'];
+
++    exports['CancelWaitableTimer'] = (ctx, mem, args) => {
++        if (disarmWaitableTimer(args[0] >>> 0)) return 1;
++        System.getInstance().scheduler.setLastError(6); // ERROR_INVALID_HANDLE
++        return 0;
++    };
++
+     exports['SetWaitableTimer'] = (ctx, mem, args) => {
+         const hTimer = args[0] >>> 0;
+         const pDueTime = args[1] >>> 0;
+diff --git a/src/worker/modules/oleaut32.ts b/src/worker/modules/oleaut32.ts
+index 419a60c..72466ed 100644
+--- a/src/worker/modules/oleaut32.ts
++++ b/src/worker/modules/oleaut32.ts
+@@ -109,6 +109,8 @@ export class Oleaut32 implements IModule {
+             return block + 4;
+         };
+
++        this.exports["SysAllocString"] = this.exports["ord_2"];
++
+         this.exports["ord_4"] = (ctx, mem, args) => {
+             const psz = args[0] >>> 0;
+             const len = args[1] >>> 0;
