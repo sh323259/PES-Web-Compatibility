@@ -1012,3 +1012,46 @@ diff --git a/src/worker/modules/kernel32/process/process.ts b/src/worker/modules
          );
 
          if (handle === 0) {
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -5407,7 +5407,12 @@
+
+         // Very short yields (≤1ms) go out as a host task, which has no 4ms
+         // setTimeout floor (see postHostTask).
+-        if (ms <= 1 && !this.yieldPortResolve) {
++        // After polling restores and timeouts, reYield means no runnable guest.
++        // Keep the first fast yield. Park repeated idle polls on the existing
++        // cancellable timer so async completions can still wake the CPU early.
++        const parkIdle = yieldSource === "reYield"
++            && (globalThis as { __parkIdle417?: boolean }).__parkIdle417 === true;
++        if (ms <= 1 && !this.yieldPortResolve && !parkIdle) {
+             this.yieldPortResolve = resume;
+             postHostTask(this.onYieldTask);
+         } else {
+diff --git a/src/worker/emulator.worker.ts b/src/worker/emulator.worker.ts
+--- a/src/worker/emulator.worker.ts
++++ b/src/worker/emulator.worker.ts
+@@ -375,6 +375,7 @@
+ /** Guest present serial seen at the previous animation frame — see the repaint gate in
+  *  gdiPresentOnce. -1 means "no frame observed yet", which forces the first repaint. */
+ let gdiLastGuestPresentSerial = -1;
++let lastFrame417 = -Infinity;
+ let isPaused = false;
+ let _prefetchController: AbortController | null = null;
+ /** Serializes load_bundle so a new game always waits for the previous switch teardown. */
+@@ -574,6 +575,13 @@
+       const guestPresentSerial = system.services.render.getGuestPresentSerial();
+       const guestPresentedSinceLastFrame = guestPresentSerial !== gdiLastGuestPresentSerial;
+       gdiLastGuestPresentSerial = guestPresentSerial;
+-      if (videoWillComposite || rectsWillComposite || !guestPresentedSinceLastFrame) {
++      // An opt-in 60 Hz guest can be observed by a much faster host rAF.
++      // Never suppress an overlay repaint or leave a stopped presenter blank.
++      const limit417 = (globalThis as { __limitRepaint417?: boolean }).__limitRepaint417 === true;
++      const now417 = limit417 ? performance.now() : 0;
++      if (guestPresentedSinceLastFrame && limit417) lastFrame417 = now417;
++      if (videoWillComposite || rectsWillComposite ||
++          (!guestPresentedSinceLastFrame && (!limit417 || now417 - lastFrame417 >= 16))) {
++        if (limit417) lastFrame417 = now417;
+         (renderActive as { repaintLastFrame?(): void } | null)?.repaintLastFrame?.();
+       }

@@ -13,16 +13,24 @@ if(bundle)assert(load && /^(start416-[3567]|cpu414-(0|300|750|1500)-(1|16)|paced
 const mode=process.argv[7];
 const startup=bundle?.startsWith("start416-");
 const reuse=startup && process.argv[8]==="reuse";
+const delay417=process.argv[9]===undefined?undefined:Number(process.argv[9]);
+const phase417=delay417!==undefined;
+const detailed=phase417 && process.argv[10]==="stages";
+const policy417=phase417?(process.argv[11]||"base"):undefined;
+const local417=policy417==="local";
+const stages=require("./stages417.cjs");
+if(phase417)assert(startup && [0,37,60].includes(delay417) &&
+    ["base","local","park","limit","both"].includes(policy417));
 const probe=require("./startup416.cjs");
 if(startup)assert(bundle==="start416-"+mask && ["detail","quiet","plain"].includes(mode));
 const soak=startup||mode==="trace"||mode==="control";
 if(soak&&!startup)assert(mask===7 && ["load413-7","paced414-7"].includes(bundle));
 const timing=require("./timing415.cjs");
-const base=startup?"build/phase416":soak?"build/phase415":bundle?"build/phase414":load?"build/phase413":"build/phase412";
+const base=phase417?"build/phase417":startup?"build/phase416":soak?"build/phase415":bundle?"build/phase414":load?"build/phase413":"build/phase412";
 fs.mkdirSync(base,{recursive:true});
 const dir=fs.mkdtempSync(base+"/run-");
 console.log(dir);
-const report={reuse,mode,bundle,flags,seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
+const report={policy417,local417,detailed,delay417,reuse,mode,bundle,flags,seconds,mask,started:new Date(),milestones:[],events:[],samples:[]};
 const save=()=>fs.writeFileSync(dir+"/report.json",JSON.stringify(report));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const now=()=>Math.round(performance.now());
@@ -36,7 +44,8 @@ async function launch(){
     page=context.pages()[0]||await context.newPage();
     page.setDefaultTimeout(7000);
     await page.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
-    if(!boot && (mode==="trace" || startup))await timing.instrument(page);
+    if(!boot && detailed)await stages.hook(page);
+    else if(!boot && (mode==="trace" || startup))await timing.instrument(page);
     if(!boot && startup && mode!=="plain")await probe.observe(page);
     await page.addInitScript(instruments);
     await page.exposeFunction("note412",e=>{
@@ -64,7 +73,12 @@ async function launch(){
         if(startup){
             const worker=page.workers().find(w=>w.url().includes("emulator.worker"));
             assert(worker);
-            await worker.evaluate(on=>{self.__readScratch416=on;},reuse);
+            await worker.evaluate(({reuse,local417,policy417})=>{
+                self.__readScratch416=reuse;
+                if(local417)self.__d3d9SplitWorker=false;
+                if(["park","both"].includes(policy417))self.__parkIdle417=true;
+                if(["limit","both"].includes(policy417))self.__limitRepaint417=true;
+            },{reuse,local417,policy417});
         }
     }
     await page.mouse.click(480,360);
@@ -167,9 +181,10 @@ async function main(){
     await input();
     if(load)await pause(2000);
     const trace=(mode==="trace" || startup)?await timing.start(page):null;
+    const endStages=detailed?await stages.start(page):null;
     const endEvents=startup && mode!=="plain"?await probe.begin(cdp,trace):null;
     started=now();
-    const saveEvery=load&&!soak?10000:60000;
+    const saveEvery=phase417?(delay417*1000||Infinity):load&&!soak?10000:60000;
     let nextSave=saveEvery,nextMem=0,nextSample=0;
     for(;;){
         await pause(Math.max(0,started+nextSample-now()));
@@ -204,6 +219,7 @@ async function main(){
         if(row.t>=seconds*1000)break;
         nextSample+=startup?1000:soak?5000:load?1000:5000;
     }
+    if(endStages)await endStages(dir,trace);
     if(endEvents)await endEvents(dir);
     if(trace){
         const times=await timing.stop(page,trace);

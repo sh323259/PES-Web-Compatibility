@@ -1,12 +1,12 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup)
+param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
-    if ($Load -or $Cpu -or $Endurance -or $Startup) { $Browser = $true }
+    if ($Load -or $Cpu -or $Endurance -or $Startup -or $Delay) { $Browser = $true }
     if ($Integration) { $Threads = $true }
     if ($Threads) { $Tls = $true }
     if ($Tls) { $Browser = $true }
@@ -58,5 +58,15 @@ try {
         python probes/run_startup416.py ../lab
         python probes/report_startup416.py
     }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup)"
+    if ($Delay) {
+        $workerRoot = '../bottleship-v080/src/worker'
+        if (!(Select-String -Path "$workerRoot/emulator.worker.ts" -SimpleMatch '__limitRepaint417' -Quiet) -or
+            !(Select-String -Path "$workerRoot/core/scheduler/scheduler.ts" -SimpleMatch '__parkIdle417' -Quiet)) {
+            throw 'Phase 4.17 runtime patch required. See SETUP.md.'
+        }
+        if (!$Startup) { ./probes/build_load413.ps1 -Startup }
+        python probes/run_delay417.py ../lab
+        python probes/report_delay417.py
+    }
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay)"
 } finally { Pop-Location }
