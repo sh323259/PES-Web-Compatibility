@@ -1,0 +1,157 @@
+"""Local boot probe. No installation data is served by an HTTP server."""
+import argparse
+import io
+import json
+from pathlib import Path
+import re
+import tempfile
+import secrets
+import time
+import zipfile
+from PIL import Image
+from playwright.sync_api import sync_playwright
+from folder50 import FolderView
+
+ORIGIN = "http://127.0.0.1:5174"
+URL = "/__wgb/?path=memory50.wgb"
+
+
+def run(view, fixture):
+    results = dict(files=view.count, size=view.size, runs=[])
+    tag = chr(34)+secrets.token_hex(16)+chr(34)
+    def route(r):
+        req = r.request
+        # Session-only diagnostics in the trusted Vite development modules.
+        for path, marker, fields in [
+            ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
+             "{module:dllNameLower,base:baseAddress,size:sizeOfImage}"),
+            ("modules/kernel32/resource.ts", 'Logger.log(LogCategory.KERNEL32, `FindResourceW: Resource ',
+             "{missingResource:nameDesc,type:typeDesc,base:hModule,"
+             "numericMatch:typeof resourceName==='string' && /^#[0-9]{1,5}$/.test(resourceName)"
+             " ? !!findResourceInPE(mem,hModule,resourceType,Number(resourceName.slice(1))) : null}"),
+        ]:
+            if req.url.split("?")[0] == ORIGIN+"/src/worker/"+path:
+                response=r.fetch()
+                line='console.debug("phase50 "+JSON.stringify('+fields+'));'
+                return r.fulfill(response=response,body=response.text().replace(marker,line+marker,1))
+        if req.url != ORIGIN+URL:
+            if req.url.startswith(ORIGIN+"/") and "/__wgb" not in req.url:
+                return r.continue_()
+            return r.abort()
+        headers = {"ETag":tag, "Accept-Ranges":"bytes", "Content-Length":str(view.size),
+                   "Content-Type":"application/octet-stream", "Cache-Control":"no-store"}
+        if req.method == "HEAD":
+            return r.fulfill(status=200, headers=headers)
+        m = re.fullmatch(r"bytes=(\d+)-(\d*)", req.headers.get("range", ""))
+        if req.method != "GET" or not m:
+            return r.abort()
+        a, b = int(m[1]), min(view.size, int(m[2])+1 if m[2] else view.size)
+        body = view.span(a,b)
+        headers.update({"Content-Range":f"bytes {a}-{b-1}/{view.size}", "Content-Length":str(b-a)})
+        r.fulfill(status=206, headers=headers, body=body)
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="msedge", headless=True)
+        ctx = browser.new_context(service_workers="block", viewport={"width":960,"height":720})
+        ctx.route("**/*",route)
+        ctx.route_web_socket("**/*",lambda ws: ws.close())
+        results["edge"] = browser.version
+        for trial in range(2 if fixture else 1):
+            page = ctx.new_page()
+            events, errors = [], []
+            record = dict(events=events, errors=errors)
+            results["runs"].append(record)
+            page.on("pageerror",lambda e: errors.append(str(e)[:240]))
+            def log(msg):
+                if msg.text.startswith("phase50 "):
+                    record.setdefault("details",[]).append(json.loads(msg.text[8:]))
+                if msg.type == "error" and len(errors)<12:
+                    errors.append(msg.text[:300])
+            page.on("console",log)
+            page.goto(ORIGIN+"/?game=dev",wait_until="domcontentloaded")
+            page.wait_for_function("!!window.worker && typeof window.loadApp==='function'")
+            page.mouse.click(480,360)
+            worker = next((w for w in page.workers if "emulator.worker" in w.url),None) or page.wait_for_event("worker",predicate=lambda w:"emulator.worker" in w.url)
+            worker.evaluate("self.__startup49=true")
+            start = time.monotonic()
+            page.expose_function("trace50",lambda e: events.append(dict(e,ms=round((time.monotonic()-start)*1000))))
+            page.evaluate("""url=>{
+              window.worker.addEventListener('message',({data:d})=>{
+                if(d.type==='startup49') window.trace50({stage:d.stage,dll:d.dll,api:d.api});
+                if(d.type==='loading_progress') window.phase50=d.phase;
+                if(['first_present','process_exit','error'].includes(d.type))
+                    window.trace50({stage:d.type,code:d.exitCode,crash:d.crashed,
+                        reason:String(d.fault?.reason||d.message||'').slice(0,240),eip:d.fault?.eip,
+                        address:d.fault?.faultAddr,thread:d.fault?.threadId,errorCode:d.fault?.errorCode,
+                        last:d.fault?.lastThunk, recent:d.fault?.recentCalls?.slice(-8),
+                        faults:d.fault?.faults?.slice?.(-4)?.map(({eip,faultAddr,lastThunk})=>({eip,faultAddr,lastThunk})),misses:d.fault?.getProcMisses?.slice?.(-6)});
+              });
+              void window.loadApp(url);
+            }""",URL)
+            record["outcome"]="timeout"
+            while time.monotonic()-start < 75:
+                page.wait_for_timeout(300)
+                stages = [e["stage"] for e in events]
+                if "process_exit" in stages or "error" in stages:
+                    record["outcome"]="exit" if "process_exit" in stages else "error"
+                    if any(e.get("crash") for e in events):
+                        record["outcome"]="crash"
+                    break
+                if "first_present" in stages:
+                    box = page.locator("canvas").first.bounding_box(timeout=2000)
+                    if not box or box["width"]<100:
+                        continue
+                    img = Image.open(io.BytesIO(page.screenshot(clip=box))).convert("RGB")
+                    record["nonuniform"] = any(lo!=hi for lo,hi in img.getextrema())
+                    if fixture:
+                        colors=[img.getpixel((int(img.width*(i+.5)/10),img.height//2)) for i in range(10)]
+                        expected=[(32,188,128)]*10
+                        if trial:
+                            expected[7]=(255,160,40)
+                        if colors != expected:
+                            continue
+                        record["checks"]=10
+                    elif not record["nonuniform"] and time.monotonic()-start<30:
+                        continue
+                    record["outcome"]="present"
+                    break
+            record["phase"]=page.evaluate("window.phase50")
+            print(record["outcome"],len(events),view.requests,errors[:2],flush=True)
+            page.wait_for_timeout(500)
+            page.close()
+        browser.close()
+    results.update(requests=view.requests,bytesRead=view.read_bytes)
+    return results
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--root",type=Path)
+    parser.add_argument("--exe",default="pes2013.exe")
+    args=parser.parse_args()
+    out=Path("build/phase50")
+    out.mkdir(parents=True,exist_ok=True)
+    if args.root:
+        if out.resolve().is_relative_to(args.root.resolve()):
+            raise ValueError("Keep logs outside installation")
+        result=run(FolderView(args.root,args.exe),False)
+        dest=out/"local.json"
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            with zipfile.ZipFile("build/io43/small.wgb") as z:
+                for name in ["storage.exe","state.dat","bank00.bin","bank19.bin","bank40.bin",
+                             "tiles/000/00000.dat","tiles/099/99573.dat"]:
+                    z.extract("rom/"+name,tmp)
+            root=Path(tmp)/"rom"
+            state=root/"state.dat"
+            before=state.read_bytes()
+            result=run(FolderView(root,"storage.exe",128),True)
+            result["unchanged"]=before==state.read_bytes()
+            dest=out/"fixture.json"
+    dest.write_text(json.dumps(result,indent=2),encoding="utf8")
+    if not args.root and (not result["unchanged"] or any(r.get("checks")!=10 for r in result["runs"])):
+        raise SystemExit("Storage check failed")
+
+
+if __name__=="__main__":
+    main()
