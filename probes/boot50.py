@@ -30,6 +30,8 @@ def run(view, fixture, seconds=75):
              "for(let i=0;i<sizeOfImage;i+=4096){const addr=baseAddress+i;"
              "if(!pt.isRangeAccessible(addr,1,true))pages.push([i,pt.isRangeAccessible(addr,1)]);}"
              "return pages;})()}"),
+            ("modules/userenv.ts", "return wide ? 1 : required;",
+             "{profile:wide?'W':'A',capacity,required,ok:true}"),
             ("core/module-registry.ts", "this.modules.delete(nameLower);",
              "{unloaded:nameLower,base:mod.baseAddress,size:mod.size}"),
             ("modules/kernel32/resource.ts", 'Logger.log(LogCategory.KERNEL32, `FindResourceW: Resource ',
@@ -40,7 +42,19 @@ def run(view, fixture, seconds=75):
             if req.url.split("?")[0] == ORIGIN+"/src/worker/"+path:
                 response=r.fetch()
                 line='console.debug("phase50 "+JSON.stringify('+fields+'));'
+                if path.endswith("/pe-loader.ts") and not fixture:
+                    line += """if(!globalThis.__phase53Timer){
+                      globalThis.__phase53Timer=setInterval(()=>{
+                        const s=system.scheduler,d=system.process?.dispatcher;
+                        console.debug("phase50 "+JSON.stringify({sample:true,
+                          threads:s.getThreadSummary(),insns:s.getThreadRetiredInsns(),
+                          last:d?.lastThunkName,calls:d?.thunkCount,
+                          waits:[...s.threads.values()].slice(0,16).map(t=>[t.id,t.state,t.waitInfo?.reason,t.waitInfo?.handles?.length])}));
+                      },2000);}"""
                 body=response.text().replace(marker,line+marker,1)
+                if path.endswith("/userenv.ts"):
+                    body=body.replace("const fail = (error) => {",
+                        'const fail = (error) => {console.debug("phase50 "+JSON.stringify({profileError:error}));',1)
                 if path.endswith("/resource.ts"):
                     found='Logger.log(LogCategory.KERNEL32, `FindResourceW: Found '
                     trace='console.debug("phase50 "+JSON.stringify({found:nameDesc,type:typeDesc,base:hModule}));'
@@ -89,6 +103,8 @@ def run(view, fixture, seconds=75):
             page.expose_function("trace50",lambda e: events.append(dict(e,ms=round((time.monotonic()-start)*1000))))
             page.evaluate("""url=>{
               window.worker.addEventListener('message',({data:d})=>{
+                if(d.type==='show_message_box') window.trace50({stage:'dialog',kind:d.uType,
+                    caption:String(d.caption||'').slice(0,100),text:String(d.text||'').slice(0,320)});
                 if(d.type==='startup49') window.trace50({stage:d.stage,dll:d.dll,api:d.api});
                 if(d.type==='loading_progress') window.phase50=d.phase;
                 if(['first_present','process_exit','error'].includes(d.type))
@@ -142,6 +158,7 @@ def main():
     parser.add_argument("--exe",default="pes2013.exe")
     parser.add_argument("--seconds",type=int,default=75)
     parser.add_argument("--port",type=int,default=5174)
+    parser.add_argument("--record",type=lambda s: s if re.fullmatch(r"[a-zA-Z0-9_-]+",s) else parser.error("Invalid record name"))
     args=parser.parse_args()
     if not 1 <= args.port <= 65535 or args.seconds <= 0:
         parser.error("Invalid port or duration")
@@ -153,7 +170,7 @@ def main():
         if out.resolve().is_relative_to(args.root.resolve()):
             raise ValueError("Keep logs outside installation")
         result=run(FolderView(args.root,args.exe),False,args.seconds)
-        dest=out/"local.json"
+        dest=out/"local.json" if not args.record else out/(args.record+".json")
     else:
         with tempfile.TemporaryDirectory() as tmp:
             with zipfile.ZipFile("build/io43/small.wgb") as z:

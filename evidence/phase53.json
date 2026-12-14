@@ -1,0 +1,158 @@
+[
+  {
+    "run": "before",
+    "edge": "159.0.4402.55",
+    "seconds": 40,
+    "outcome": "timeout",
+    "samples": 19,
+    "lastSample": {
+      "sample": true,
+      "threads": {
+        "total": 1,
+        "running": 0,
+        "ready": 0,
+        "waiting": 1,
+        "suspended": 0,
+        "terminated": 0,
+        "created": 0
+      },
+      "insns": {
+        "1": 0
+      },
+      "last": "user32:MessageBoxW",
+      "calls": 2652,
+      "waits": [
+        [
+          1,
+          3,
+          null,
+          null
+        ]
+      ]
+    },
+    "profile": [],
+    "events": [
+      {
+        "stage": "unimplemented",
+        "dll": "userenv",
+        "api": "GetUserProfileDirectoryA",
+        "ms": 2547
+      },
+      {
+        "stage": "unimplemented",
+        "dll": "userenv",
+        "api": "GetUserProfileDirectoryA",
+        "ms": 2547
+      }
+    ]
+  },
+  {
+    "run": "dialog",
+    "edge": "159.0.4402.55",
+    "seconds": 12,
+    "outcome": "timeout",
+    "samples": 5,
+    "lastSample": {
+      "sample": true,
+      "threads": {
+        "total": 1,
+        "running": 0,
+        "ready": 0,
+        "waiting": 1,
+        "suspended": 0,
+        "terminated": 0,
+        "created": 0
+      },
+      "insns": {
+        "1": 0
+      },
+      "last": "user32:MessageBoxW",
+      "calls": 2652,
+      "waits": [
+        [
+          1,
+          3,
+          6,
+          0
+        ]
+      ]
+    },
+    "profile": [],
+    "events": [
+      {
+        "stage": "unimplemented",
+        "dll": "userenv",
+        "api": "GetUserProfileDirectoryA",
+        "ms": 2562
+      },
+      {
+        "stage": "unimplemented",
+        "dll": "userenv",
+        "api": "GetUserProfileDirectoryA",
+        "ms": 2562
+      },
+      {
+        "stage": "dialog",
+        "kind": 16,
+        "caption": "Pro Evolution Soccer 2013",
+        "text": "Pro Evolution Soccer 2013 has not been installed.",
+        "ms": 3265
+      }
+    ]
+  },
+  {
+    "run": "after",
+    "edge": "159.0.4402.55",
+    "seconds": 40,
+    "outcome": "timeout",
+    "samples": 19,
+    "lastSample": {
+      "sample": true,
+      "threads": {
+        "total": 1,
+        "running": 0,
+        "ready": 0,
+        "waiting": 1,
+        "suspended": 0,
+        "terminated": 0,
+        "created": 0
+      },
+      "insns": {
+        "1": 0
+      },
+      "last": "user32:MessageBoxW",
+      "calls": 2655,
+      "waits": [
+        [
+          1,
+          3,
+          6,
+          0
+        ]
+      ]
+    },
+    "profile": [
+      {
+        "profile": "A",
+        "capacity": 12,
+        "required": 11,
+        "ok": true
+      },
+      {
+        "profile": "A",
+        "capacity": 11,
+        "required": 11,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "stage": "dialog",
+        "kind": 16,
+        "caption": "Pro Evolution Soccer 2013",
+        "text": "Pro Evolution Soccer 2013 has not been installed.",
+        "ms": 3328
+      }
+    ]
+  }
+]

@@ -2380,3 +2380,111 @@ diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
 +                    pt.setProtection(baseAddress, sizeOfImage, 0x40 /* PAGE_EXECUTE_READWRITE */);
 +                }
              }
+diff --git a/src/worker/core/hle-system-catalog.ts b/src/worker/core/hle-system-catalog.ts
+--- a/src/worker/core/hle-system-catalog.ts
++++ b/src/worker/core/hle-system-catalog.ts
+@@ -71,4 +71,5 @@
+     dpnlobby: 38,
+     winhttp: 39,
++    userenv: 40,
+ };
+
+diff --git a/src/worker/emulator.worker.ts b/src/worker/emulator.worker.ts
+--- a/src/worker/emulator.worker.ts
++++ b/src/worker/emulator.worker.ts
+@@ -130,4 +130,5 @@
+ import { Wininet } from "./modules/wininet";
+ import { WinHttp } from "./modules/winhttp";
++import { UserEnv } from "./modules/userenv";
+ import { IFC20 } from "./modules/ifc20";
+ import { GdiPlus } from "./modules/gdiplus";
+@@ -2793,4 +2794,5 @@
+       const wininet = new Wininet();
+       const winhttp = new WinHttp();
++      const userenv = new UserEnv();
+
+       kernel32.initialize(process);
+@@ -2869,4 +2871,5 @@
+       wininet.initialize(process);
+       winhttp.initialize(process);
++      userenv.initialize(process);
+       tapi32.initialize(process);
+       setupapi.initialize(process);
+@@ -2962,4 +2965,5 @@
+       process.registerModule(wininet.name, wininet);
+       process.registerModule(winhttp.name, winhttp);
++      process.registerModule(userenv.name, userenv);
+
+       // Register exports with dispatcher
+@@ -3045,4 +3049,5 @@
+       process.dispatcher.registerModule(wininet.name, wininet.exports);
+       process.dispatcher.registerModule(winhttp.name, winhttp.exports);
++      process.dispatcher.registerModule(userenv.name, userenv.exports);
+
+       bootMark("modules-registered");
+diff --git a/src/worker/api/userenv.api.ts b/src/worker/api/userenv.api.ts
+new file mode 100644
+--- /dev/null
++++ b/src/worker/api/userenv.api.ts
+@@ -0,0 +1,11 @@
++import type { ModuleDescriptor } from "./types";
++
++export const userenvModule: ModuleDescriptor = {
++    name: "userenv",
++    functions: ["GetUserProfileDirectoryA", "GetUserProfileDirectoryW"].map(name => ({
++        name,
++        params: ["token", "buffer", "size"].map(name => ({ name, type: "u32" as const })),
++        returnType: "u32" as const,
++        callingConvention: "stdcall" as const,
++    })),
++};
+diff --git a/src/worker/modules/userenv.ts b/src/worker/modules/userenv.ts
+new file mode 100644
+--- /dev/null
++++ b/src/worker/modules/userenv.ts
+@@ -0,0 +1,45 @@
++// SPDX-License-Identifier: MIT
++import type { IModule } from "../core/module";
++import type { Process } from "../core/process";
++import { System } from "../core/system";
++import type { ThunkImplementation } from "../core/thunking/thunk-dispatcher";
++
++// Single guest profile, consistent with Shell32's Application Data folder.
++// Never expose the host account or its filesystem path.
++const profile = "C:\\Windows";
++
++export class UserEnv implements IModule {
++    name = "userenv";
++    exports: Record<string, ThunkImplementation> = {};
++
++    initialize(process: Process): void {
++        const fail = (error: number) => {
++            System.getInstance().scheduler.setLastError(error);
++            return 0;
++        };
++        const directory = (wide: boolean): ThunkImplementation => (_, mem, args) => {
++            const token = args[0] >>> 0, buf = args[1] >>> 0, size = args[2] >>> 0;
++            if (!size || (!wide && !buf)) return fail(87);
++            if (token !== 0x1acc) return fail(6); // Advapi32.OpenProcessToken
++            const writable = (p: number, n: number) => p + n <= mem.length &&
++                process.addressSpace.validateRange(p, n, "w") &&
++                (process.pageTableManager?.isRangeAccessible(p, n, true) ?? true);
++            if (!writable(size, 4)) return fail(998);
++            const v = new DataView(mem.buffer, mem.byteOffset, mem.byteLength);
++            const capacity = v.getUint32(size, true);
++            const required = profile.length + 1;
++            v.setUint32(size, required, true);
++            if (!buf || capacity < required) return fail(122);
++            const width = wide ? 2 : 1;
++            if (!writable(buf, required * width)) return fail(998);
++            for (let i = 0; i < required; i++) {
++                const c = i === profile.length ? 0 : profile.charCodeAt(i);
++                if (wide) v.setUint16(buf + i * 2, c, true);
++                else v.setUint8(buf + i, c);
++            }
++            return wide ? 1 : required;
++        };
++        this.exports.GetUserProfileDirectoryA = directory(false);
++        this.exports.GetUserProfileDirectoryW = directory(true);
++    }
++}
