@@ -1,5 +1,11 @@
 // Injected into the development dispatcher only during --lookup-trace.
 // Classify names in memory. No raw paths, registry values or handles leave the worker.
+if (query56) {
+    query56.outputBytes = size56();
+    globalThis.__phase56Until = this.thunkCount + 3;
+} else if (this.thunkCount <= globalThis.__phase56Until) {
+    console.debug("phase50 "+JSON.stringify({following:thunkName,seq:this.thunkCount}));
+}
 if (/^user32:MessageBox[AW]$/.test(thunkName)) {
     console.debug("phase50 "+JSON.stringify({dialogCall:thunkName,seq:this.thunkCount}));
 } else if (/^(advapi32:Reg(OpenKey(Ex)?|QueryValueEx|GetValue)|kernel32:(CreateFile|FindFirstFile|GetFileAttributes(Ex)?|GetCurrentDirectory|GetModuleFileName|GetFullPathName|SetCurrentDirectory))[AW]$/.test(thunkName)) {
@@ -30,7 +36,7 @@ if (/^user32:MessageBox[AW]$/.test(thunkName)) {
         const code = (r?.value ?? r) >>> 0;
         const failed = reg ? code !== 0 : /^(CreateFile|FindFirstFile|GetFileAttributes[AW])/.test(api)
             ? code === 0xffffffff : !code;
-        console.debug("phase50 "+JSON.stringify({lookup:api,seq,hive,target,explicitWow,viewFlags,guestRoot,failed,
+        console.debug("phase50 "+JSON.stringify({lookup:api,seq,query56,hive,target,explicitWow,viewFlags,guestRoot,failed,
             status:reg ? code : failed ? (asyncCall ? null : this.cachedScheduler?.getLastError()) : 0}));
     };
     if (result?.then) result.then(r => report54(r, true),()=>{});

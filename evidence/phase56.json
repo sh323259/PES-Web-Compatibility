@@ -1,0 +1,125 @@
+{
+  "comparison": {
+    "native": 5636096,
+    "guest": 5636096,
+    "edge": "159.0.4402.55",
+    "queries": [
+      {
+        "buffer": false,
+        "inputBytes": 0,
+        "outputBytes": 8,
+        "status": 0
+      },
+      {
+        "buffer": true,
+        "inputBytes": 6,
+        "outputBytes": 8,
+        "status": 234
+      },
+      {
+        "buffer": true,
+        "inputBytes": 8,
+        "outputBytes": 8,
+        "status": 0
+      },
+      {
+        "buffer": true,
+        "inputBytes": 2048,
+        "outputBytes": 2048,
+        "status": 2
+      },
+      {
+        "buffer": false,
+        "inputBytes": 0,
+        "outputBytes": 0,
+        "status": 2
+      }
+    ]
+  },
+  "boots": [
+    {
+      "calls": [
+        {
+          "seq": 2612,
+          "buffer": true,
+          "inputBytes": 1040,
+          "outputBytes": 8,
+          "status": 0
+        },
+        {
+          "following": "advapi32:RegCloseKey",
+          "seq": 2613
+        },
+        {
+          "following": "kernel32:WideCharToMultiByte",
+          "seq": 2614
+        },
+        {
+          "following": "kernel32:WideCharToMultiByte",
+          "seq": 2615
+        },
+        {
+          "seq": 2659,
+          "buffer": true,
+          "inputBytes": 512,
+          "outputBytes": 512,
+          "status": 2
+        },
+        {
+          "following": "advapi32:RegCloseKey",
+          "seq": 2660
+        },
+        {
+          "following": "user32:MessageBoxW",
+          "seq": 2661
+        }
+      ],
+      "dialogMs": [
+        3375
+      ],
+      "present": false
+    },
+    {
+      "calls": [
+        {
+          "seq": 2612,
+          "buffer": true,
+          "inputBytes": 1040,
+          "outputBytes": 8,
+          "status": 0
+        },
+        {
+          "following": "advapi32:RegCloseKey",
+          "seq": 2613
+        },
+        {
+          "following": "kernel32:WideCharToMultiByte",
+          "seq": 2614
+        },
+        {
+          "following": "kernel32:WideCharToMultiByte",
+          "seq": 2615
+        },
+        {
+          "seq": 2659,
+          "buffer": true,
+          "inputBytes": 512,
+          "outputBytes": 512,
+          "status": 2
+        },
+        {
+          "following": "advapi32:RegCloseKey",
+          "seq": 2660
+        },
+        {
+          "following": "user32:MessageBoxW",
+          "seq": 2661
+        }
+      ],
+      "dialogMs": [
+        3344
+      ],
+      "present": false
+    }
+  ]
+}

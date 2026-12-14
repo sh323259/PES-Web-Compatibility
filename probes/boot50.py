@@ -29,7 +29,16 @@ def run(view, fixture, seconds=75, lookup_trace=False):
             if body.count(marker) != 1:
                 raise RuntimeError("Unexpected Vite dispatcher. Cannot attach lookup trace.")
             hook = Path(__file__).with_name("lookup54.js").read_text(encoding="utf8")
-            return r.fulfill(response=response, body=body.replace(marker, marker+"\n"+hook, 1))
+            before = """
+            const size56 = () => {
+                const p = this.reusableArgs[5] >>> 0, m = this.cachedMem8;
+                return p && p+4 <= m.byteLength
+                    ? new DataView(m.buffer,m.byteOffset,m.byteLength).getUint32(p,true) : null;
+            };
+            const query56 = thunkName === "advapi32:RegQueryValueExW"
+                ? {buffer:!!this.reusableArgs[4], inputBytes:size56()} : undefined;
+            """
+            return r.fulfill(response=response, body=body.replace(marker, before+marker+"\n"+hook, 1))
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
              "{module:dllNameLower,base:baseAddress,size:sizeOfImage,"
