@@ -1,0 +1,697 @@
+{
+  "date": "2026-12-15",
+  "edge": "159.0.4402.55",
+  "headless": true,
+  "baseline": {
+    "teams": "RUS-BIH",
+    "controls": [
+      {
+        "samples": [
+          128,
+          144
+        ],
+        "flags": 0,
+        "intervals": 153,
+        "ms": 17419.41,
+        "fps": 8.783,
+        "p95": 141.745,
+        "maxMs": 159.94,
+        "over100": 125,
+        "instructions": 3473364939,
+        "ticks": 27534,
+        "switches": 18313,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 199.396,
+        "perTick": 126148.2,
+        "perFrame": 22701732,
+        "switchesPerFrame": 119.69
+      },
+      {
+        "samples": [
+          160,
+          176
+        ],
+        "flags": 1,
+        "intervals": 147,
+        "ms": 17066.71,
+        "fps": 8.613,
+        "p95": 143.725,
+        "maxMs": 179.035,
+        "over100": 123,
+        "instructions": 3325258694,
+        "ticks": 26417,
+        "switches": 17663,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 194.839,
+        "perTick": 125875.7,
+        "perFrame": 22620807,
+        "switchesPerFrame": 120.16
+      },
+      {
+        "samples": [
+          192,
+          208
+        ],
+        "flags": 1,
+        "intervals": 146,
+        "ms": 17116.545,
+        "fps": 8.53,
+        "p95": 143.675,
+        "maxMs": 150.76,
+        "over100": 129,
+        "instructions": 3313810762,
+        "ticks": 26386,
+        "switches": 17729,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 193.603,
+        "perTick": 125589.7,
+        "perFrame": 22697334,
+        "switchesPerFrame": 121.43
+      },
+      {
+        "samples": [
+          224,
+          240
+        ],
+        "flags": 0,
+        "intervals": 154,
+        "ms": 17118.86,
+        "fps": 8.996,
+        "p95": 140.34,
+        "maxMs": 169.67,
+        "over100": 121,
+        "instructions": 3449577117,
+        "ticks": 26813,
+        "switches": 17952,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 201.507,
+        "perTick": 128653.2,
+        "perFrame": 22399851,
+        "switchesPerFrame": 116.57
+      }
+    ],
+    "pooledFps": [
+      8.889,
+      8.571
+    ],
+    "play": [
+      {
+        "samples": [
+          248,
+          272
+        ],
+        "flags": 0,
+        "intervals": 194,
+        "ms": 26244.17,
+        "fps": 7.392,
+        "p95": 185.895,
+        "maxMs": 690.315,
+        "over100": 177,
+        "instructions": 4587396619,
+        "ticks": 36542,
+        "switches": 25429,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 174.797,
+        "perTick": 125537.6,
+        "perFrame": 23646374,
+        "switchesPerFrame": 131.08
+      },
+      {
+        "samples": [
+          288,
+          304
+        ],
+        "flags": 1,
+        "intervals": 139,
+        "ms": 17800.98,
+        "fps": 7.809,
+        "p95": 166.71,
+        "maxMs": 385.195,
+        "over100": 124,
+        "instructions": 2887185171,
+        "ticks": 24619,
+        "switches": 17544,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 162.192,
+        "perTick": 117274.7,
+        "perFrame": 20771116,
+        "switchesPerFrame": 126.22
+      },
+      {
+        "samples": [
+          328,
+          344
+        ],
+        "flags": 0,
+        "intervals": 141,
+        "ms": 17483.87,
+        "fps": 8.065,
+        "p95": 152.275,
+        "maxMs": 857.96,
+        "over100": 121,
+        "instructions": 2821964658,
+        "ticks": 23782,
+        "switches": 16903,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 161.404,
+        "perTick": 118659.7,
+        "perFrame": 20013934,
+        "switchesPerFrame": 119.88
+      }
+    ],
+    "cpu": {
+      "sessions": [
+        {
+          "ms": 13324.907,
+          "hits": {
+            "v86Script": 37,
+            "coreWasm": 1708,
+            "jit": 5339,
+            "workerScript": 546,
+            "other": 147,
+            "program": 179,
+            "idle": 469,
+            "garbage collector": 17
+          },
+          "core": [
+            [
+              "14cycle_internal",
+              615
+            ],
+            [
+              "jit_find_cache_entry_for_dynamic_chaining",
+              270
+            ],
+            [
+              "_RNvNtNtCsOKsRDitVfq_3v863gen11interpreter3run",
+              103
+            ],
+            [
+              "main_loop",
+              63
+            ],
+            [
+              "_RINvYNtNtNtCsdl5sGgnNXvY_3std4hash6random11RandomStateNtNtCsdkdt1aaAg",
+              49
+            ],
+            [
+              "13modrm_resolve",
+              42
+            ],
+            [
+              "_RNvXs2_NtNtCsdl5sGgnNXvY_3std4hash6randomNtB5_13DefaultHasherNtNtCsdk",
+              29
+            ],
+            [
+              "10read_imm16",
+              28
+            ],
+            [
+              "12safe_read32s",
+              27
+            ],
+            [
+              "9read_imm8",
+              26
+            ]
+          ],
+          "start": 255,
+          "end": 267
+        },
+        {
+          "ms": 13265.808,
+          "hits": {
+            "v86Script": 29,
+            "coreWasm": 1828,
+            "jit": 5563,
+            "workerScript": 491,
+            "other": 159,
+            "idle": 172,
+            "program": 180,
+            "garbage collector": 5
+          },
+          "core": [
+            [
+              "14cycle_internal",
+              641
+            ],
+            [
+              "jit_find_cache_entry_for_dynamic_chaining",
+              276
+            ],
+            [
+              "_RNvNtNtCsOKsRDitVfq_3v863gen11interpreter3run",
+              109
+            ],
+            [
+              "main_loop",
+              69
+            ],
+            [
+              "_RINvYNtNtNtCsdl5sGgnNXvY_3std4hash6random11RandomStateNtNtCsdkdt1aaAg",
+              61
+            ],
+            [
+              "13modrm_resolve",
+              47
+            ],
+            [
+              "12safe_read32s",
+              47
+            ],
+            [
+              "9read_imm8",
+              44
+            ],
+            [
+              "_RNvXs2_NtNtCsdl5sGgnNXvY_3std4hash6randomNtB5_13DefaultHasherNtNtCsdk",
+              28
+            ],
+            [
+              "10read_imm16",
+              20
+            ]
+          ],
+          "start": 289,
+          "end": 301
+        },
+        {
+          "ms": 11069.515,
+          "hits": {
+            "workerScript": 458,
+            "v86Script": 22,
+            "other": 99,
+            "idle": 403,
+            "coreWasm": 1451,
+            "jit": 4440,
+            "program": 146,
+            "garbage collector": 4
+          },
+          "core": [
+            [
+              "14cycle_internal",
+              511
+            ],
+            [
+              "jit_find_cache_entry_for_dynamic_chaining",
+              242
+            ],
+            [
+              "_RNvNtNtCsOKsRDitVfq_3v863gen11interpreter3run",
+              75
+            ],
+            [
+              "main_loop",
+              48
+            ],
+            [
+              "_RINvYNtNtNtCsdl5sGgnNXvY_3std4hash6random11RandomStateNtNtCsdkdt1aaAg",
+              48
+            ],
+            [
+              "9read_imm8",
+              36
+            ],
+            [
+              "12safe_read32s",
+              35
+            ],
+            [
+              "13modrm_resolve",
+              30
+            ],
+            [
+              "10read_imm16",
+              30
+            ],
+            [
+              "_RNvXs2_NtNtCsdl5sGgnNXvY_3std4hash6randomNtB5_13DefaultHasherNtNtCsdk",
+              21
+            ]
+          ],
+          "start": 334,
+          "end": 344
+        }
+      ],
+      "counts": {
+        "v86Script": 88,
+        "coreWasm": 4987,
+        "jit": 15342,
+        "workerScript": 1495,
+        "other": 405,
+        "program": 505,
+        "idle": 1044,
+        "garbage collector": 26
+      },
+      "total": 23892
+    },
+    "audio": [
+      {
+        "samples": [
+          250,
+          270
+        ],
+        "checks": 110,
+        "active": 105
+      },
+      {
+        "samples": [
+          290,
+          305
+        ],
+        "checks": 83,
+        "active": 78
+      },
+      {
+        "samples": [
+          330,
+          345
+        ],
+        "checks": 83,
+        "active": 83
+      }
+    ]
+  },
+  "verification": {
+    "teams": "JPN-CHN",
+    "windows": [
+      {
+        "samples": [
+          128,
+          132
+        ],
+        "flags": 0,
+        "intervals": 33,
+        "ms": 4997.39,
+        "fps": 6.603,
+        "p95": 214.79,
+        "maxMs": 262.42,
+        "over100": 32,
+        "instructions": 767947618,
+        "ticks": 6607,
+        "switches": 4974,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 153.67,
+        "perTick": 116232.4,
+        "perFrame": 23271140,
+        "switchesPerFrame": 150.73,
+        "action": "kept",
+        "boundaryMs": 142.265
+      },
+      {
+        "samples": [
+          144,
+          148
+        ],
+        "flags": 0,
+        "intervals": 18,
+        "ms": 3836.29,
+        "fps": 4.692,
+        "p95": 539.17,
+        "maxMs": 539.17,
+        "over100": 18,
+        "instructions": 474737862,
+        "ticks": 3962,
+        "switches": 3159,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 123.749,
+        "perTick": 119822.8,
+        "perFrame": 26374326,
+        "switchesPerFrame": 175.5,
+        "action": "reset",
+        "boundaryMs": 490.92
+      },
+      {
+        "samples": [
+          160,
+          164
+        ],
+        "flags": 0,
+        "intervals": 17,
+        "ms": 4138.12,
+        "fps": 4.108,
+        "p95": 671.565,
+        "maxMs": 671.565,
+        "over100": 17,
+        "instructions": 450014509,
+        "ticks": 4000,
+        "switches": 3417,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 108.749,
+        "perTick": 112503.6,
+        "perFrame": 26471442,
+        "switchesPerFrame": 201.0,
+        "action": "reset",
+        "boundaryMs": 231.485
+      },
+      {
+        "samples": [
+          176,
+          180
+        ],
+        "flags": 0,
+        "intervals": 37,
+        "ms": 4190.74,
+        "fps": 8.829,
+        "p95": 142.72,
+        "maxMs": 144.29,
+        "over100": 33,
+        "instructions": 870301882,
+        "ticks": 6688,
+        "switches": 4500,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 207.673,
+        "perTick": 130128.9,
+        "perFrame": 23521672,
+        "switchesPerFrame": 121.62,
+        "action": "kept",
+        "boundaryMs": 125.51
+      },
+      {
+        "samples": [
+          192,
+          196
+        ],
+        "flags": 1,
+        "intervals": 10,
+        "ms": 4140.735,
+        "fps": 2.415,
+        "p95": 706.79,
+        "maxMs": 706.79,
+        "over100": 10,
+        "instructions": 302622905,
+        "ticks": 2939,
+        "switches": 2860,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 73.084,
+        "perTick": 102968.0,
+        "perFrame": 30262290,
+        "switchesPerFrame": 286.0,
+        "action": "reset",
+        "boundaryMs": 167.305
+      },
+      {
+        "samples": [
+          208,
+          212
+        ],
+        "flags": 1,
+        "intervals": 38,
+        "ms": 4262.7,
+        "fps": 8.915,
+        "p95": 139.67,
+        "maxMs": 147.185,
+        "over100": 29,
+        "instructions": 875061184,
+        "ticks": 6752,
+        "switches": 4481,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 205.283,
+        "perTick": 129600.3,
+        "perFrame": 23027926,
+        "switchesPerFrame": 117.92,
+        "action": "kept",
+        "boundaryMs": 108.755
+      },
+      {
+        "samples": [
+          224,
+          228
+        ],
+        "flags": 1,
+        "intervals": 12,
+        "ms": 4195.61,
+        "fps": 2.86,
+        "p95": 669.11,
+        "maxMs": 669.11,
+        "over100": 12,
+        "instructions": 322875379,
+        "ticks": 3149,
+        "switches": 2888,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 76.956,
+        "perTick": 102532.7,
+        "perFrame": 26906282,
+        "switchesPerFrame": 240.67,
+        "action": "reset",
+        "boundaryMs": 116.01
+      },
+      {
+        "samples": [
+          240,
+          244
+        ],
+        "flags": 0,
+        "intervals": 16,
+        "ms": 3976.83,
+        "fps": 4.023,
+        "p95": 541.05,
+        "maxMs": 541.05,
+        "over100": 16,
+        "instructions": 402372326,
+        "ticks": 3633,
+        "switches": 3137,
+        "selfReschedule": 0,
+        "urgentTicks": 0,
+        "noRunnable": 0,
+        "mips": 101.179,
+        "perTick": 110754.8,
+        "perFrame": 25148270,
+        "switchesPerFrame": 196.06,
+        "action": "reset",
+        "boundaryMs": 384.285
+      }
+    ],
+    "play": {
+      "samples": [
+        256,
+        280
+      ],
+      "flags": 0,
+      "intervals": 215,
+      "ms": 26731.48,
+      "fps": 8.043,
+      "p95": 175.94,
+      "maxMs": 675.215,
+      "over100": 168,
+      "instructions": 4892977053,
+      "ticks": 37747,
+      "switches": 26359,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 183.042,
+      "perTick": 129625.6,
+      "perFrame": 22758033,
+      "switchesPerFrame": 122.6
+    },
+    "cpu": {
+      "sessions": [
+        {
+          "ms": 13682.536,
+          "hits": {
+            "workerScript": 527,
+            "v86Script": 43,
+            "coreWasm": 1751,
+            "other": 178,
+            "jit": 5636,
+            "garbage collector": 6,
+            "program": 176,
+            "idle": 137
+          },
+          "core": [
+            [
+              "14cycle_internal",
+              573
+            ],
+            [
+              "jit_find_cache_entry_for_dynamic_chaining",
+              296
+            ],
+            [
+              "_RNvNtNtCsOKsRDitVfq_3v863gen11interpreter3run",
+              114
+            ],
+            [
+              "main_loop",
+              66
+            ],
+            [
+              "_RINvYNtNtNtCsdl5sGgnNXvY_3std4hash6random11RandomStateNtNtCsdkdt1aaAg",
+              46
+            ],
+            [
+              "13modrm_resolve",
+              37
+            ],
+            [
+              "12safe_read32s",
+              35
+            ],
+            [
+              "test_np",
+              25
+            ],
+            [
+              "9read_imm8",
+              22
+            ],
+            [
+              "sse_convert_with_truncation_f64_to_i32",
+              21
+            ]
+          ],
+          "start": 265,
+          "end": 277
+        }
+      ],
+      "counts": {
+        "workerScript": 527,
+        "v86Script": 43,
+        "coreWasm": 1751,
+        "other": 178,
+        "jit": 5636,
+        "garbage collector": 6,
+        "program": 176,
+        "idle": 137
+      },
+      "total": 8454
+    },
+    "audio": {
+      "samples": [
+        260,
+        280
+      ],
+      "checks": 112,
+      "active": 103
+    }
+  }
+}

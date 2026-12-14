@@ -2509,3 +2509,37 @@ new file mode 100644
 +        this.exports.GetUserProfileDirectoryW = directory(true);
 +    }
 +}
+diff --git a/src/worker/core/cpu/preemption-manager.ts b/src/worker/core/cpu/preemption-manager.ts
+index 8b92303..495b552 100644
+--- a/src/worker/core/cpu/preemption-manager.ts
++++ b/src/worker/core/cpu/preemption-manager.ts
+@@ -188,8 +188,12 @@ export class PreemptionManager {
+     /** Flag-tuple in wasm locals (idx 21). Authoritative (survives
+      *  game reload); clears the JIT cache so flag-bearing blocks recompile. */
+-    setFlagLocals(on: boolean): void {
+-        this.flagLocalsEnabled = on;
++    setFlagLocals(on: boolean, forceRecompile = false): void {
+         const ex = this.wasmExports;
+-        this.applyJitConfig(ex, 21, on ? 1 : 0);
++        const value = on ? 1 : 0;
++        // Check the actual module too: a new v86 instance may have reset its slots.
++        if (!forceRecompile && this.flagLocalsEnabled === on &&
++            typeof ex?.get_jit_config === "function" && ex.get_jit_config(21) === value) return;
++        this.applyJitConfig(ex, 21, value);
++        this.flagLocalsEnabled = on;
+         if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
+     }
+diff --git a/src/worker/core/debug/dbg-commands.ts b/src/worker/core/debug/dbg-commands.ts
+index d284303..9b2e06f 100644
+--- a/src/worker/core/debug/dbg-commands.ts
++++ b/src/worker/core/debug/dbg-commands.ts
+@@ -976,3 +976,3 @@ export const dbg = {
+     /** Lazy-flag tuple in wasm locals (idx 21). Default OFF. Kills per-ALU-op flag stores +
+-     *  their TurboFan aliasing barriers. Clears the JIT cache — toggle PARKED only. */
++     *  their TurboFan aliasing barriers. Changes clear the JIT cache — toggle PARKED only. */
+     flagLocals(on = true): void {
+@@ -983,3 +983,3 @@ export const dbg = {
+         const g = w.get_jit_config ? (w.get_jit_config(21) >>> 0) : -1;
+-        console.log(`[dbg][flaglocals] enabled=${g} (authoritative - survives reload) + cache cleared`);
++        console.log(`[dbg][flaglocals] enabled=${g} (authoritative - survives reload)`);
+     },

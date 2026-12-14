@@ -24,6 +24,10 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
         req = r.request
+        transform = getattr(session_setup, "worker63", None)
+        if transform and req.url.split("?")[0] == ORIGIN+"/src/worker/emulator.worker.ts":
+            response = r.fetch()
+            return r.fulfill(response=response, body=transform(response.text()))
         # Session-only diagnostics in the trusted Vite development modules.
         if lookup_trace and req.url.split("?")[0] == ORIGIN+"/src/worker/core/thunking/thunk-dispatcher.ts":
             response = r.fetch()

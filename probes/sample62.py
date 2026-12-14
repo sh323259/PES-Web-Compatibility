@@ -1,6 +1,7 @@
 """Sample the emulator worker only. Discard raw CDP profiles in memory."""
 from collections import Counter
 import json
+from urllib.parse import urlsplit
 
 
 def classify(profile):
@@ -12,7 +13,7 @@ def classify(profile):
         name = f["functionName"]
         url = f["url"]
         hits = leaf[node["id"]]
-        if url.startswith("wasm:") or name.startswith("wasm-function"):
+        if url.startswith("wasm:") or urlsplit(url).path.endswith(".wasm") or name.startswith("wasm-function"):
             key = "wasm"
         elif name in ("(idle)", "(program)", "(garbage collector)"):
             key = name[1:-1]
@@ -62,6 +63,8 @@ class Sampler:
                 return self.responses.pop(self.seq)["result"]
         raise TimeoutError("Profiler did not respond")
 
+    classify = staticmethod(classify)
+
     def mark(self, page, sample):
         flag = self.folder / "profile"
         if self.start is None and flag.exists():
@@ -70,7 +73,7 @@ class Sampler:
             self.command(page, "start")
             self.start = sample
         elif self.start is not None and sample >= self.end:
-            result = classify(self.command(page, "stop")["profile"])
+            result = self.classify(self.command(page, "stop")["profile"])
             result.update(start=self.start, end=sample)
             with (self.folder / "cpu.jsonl").open("a", encoding="utf8") as out:
                 print(json.dumps(result), file=out)
