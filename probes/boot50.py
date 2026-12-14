@@ -16,7 +16,7 @@ ORIGIN = "http://127.0.0.1:5174"
 URL = "/__wgb/?path=memory50.wgb"
 
 
-def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0, session_setup=None):
+def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0, session_setup=None, on_sample=None):
     results = dict(files=view.count, size=view.size, runs=[])
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
@@ -171,6 +171,9 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                         record["changes"] += int(last_pixels is not None and last_pixels != pixels)
                         last_pixels = pixels
                         record["spanMs"] = round((now-sample_start)*1000)
+                        if on_sample and on_sample(page, img, record["samples"], record["spanMs"]):
+                            record["outcome"] = "observer_stop"
+                            break
                         if now-sample_start < sample_seconds:
                             page.wait_for_timeout(650)
                             continue

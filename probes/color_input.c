@@ -112,6 +112,16 @@ void start(void) {
             DispatchMessageA(&msg);
         }
         if (GetAsyncKeyState(VK_ESCAPE) & 0x8000) break;
+#ifdef CHECK_CHORD511
+        static unsigned step;
+        BOOL right = GetAsyncKeyState(VK_RIGHT) & 0x8000;
+        BOOL x = GetAsyncKeyState('X') & 0x8000;
+        BOOL a = GetAsyncKeyState('A') & 0x8000;
+        if (!step && right && x && !a) step = 1;
+        if (step == 1 && !right && !x && !a) step = 2;
+        if (step == 2 && right && !x && a) step = 3;
+        if (step == 3 && !right && !x && !a) ExitProcess(0x511000);
+#endif
         BOOL pressed = GetAsyncKeyState(VK_SPACE) & 0x8000;
 #ifdef DRAW_SM3
         D3DCOLOR color = 0xff101820;

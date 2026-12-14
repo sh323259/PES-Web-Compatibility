@@ -1,0 +1,25 @@
+{
+  "edge": "159.0.4402.55",
+  "code": 5312512,
+  "inputs": [
+    {
+      "sample": 1,
+      "ms": 15,
+      "keys": [
+        "ArrowRight",
+        "x"
+      ],
+      "holdMs": 400
+    },
+    {
+      "sample": 1,
+      "ms": 765,
+      "keys": [
+        "ArrowRight",
+        "a"
+      ],
+      "holdMs": 400
+    }
+  ],
+  "passed": true
+}

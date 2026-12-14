@@ -9,12 +9,12 @@ from install55 import GUEST, seed
 from install58 import KEY, installation
 
 
-def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_seconds=12):
+def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_seconds=12, on_sample=None):
     reg = seed(KEY, GUEST)
     reg["values"].append(dict(name="version", type="REG_SZ", data=installation(root)))
     view = FolderView(root, "pes2013.exe", registry=reg, vram_mib=vram_mib)
     result = boot50.run(view, False, 28+sample_seconds, True, continue_gpu=continue_gpu,
-                        sample_seconds=sample_seconds, session_setup=setup)
+                        sample_seconds=sample_seconds, session_setup=setup, on_sample=on_sample)
     run = result["runs"][0]
     events = run["events"]
     report = {k: run.get(k) for k in ("outcome", "continuedGpu", "samples", "changes", "colored", "spanMs")}
