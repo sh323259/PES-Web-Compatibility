@@ -9,13 +9,15 @@ from install55 import GUEST, seed
 from install58 import KEY, installation
 
 
-def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_seconds=12, on_sample=None, trace_interval=0):
+def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_seconds=12, on_sample=None, trace_interval=0,
+            save_path=None, audio_meter=False, visible=False):
     reg = seed(KEY, GUEST)
     reg["values"].append(dict(name="version", type="REG_SZ", data=installation(root)))
     view = FolderView(root, "pes2013.exe", registry=reg, vram_mib=vram_mib)
     result = boot50.run(view, False, 28+sample_seconds, True, continue_gpu=continue_gpu,
                         sample_seconds=sample_seconds, session_setup=setup, on_sample=on_sample,
-                        trace_interval=trace_interval)
+                        trace_interval=trace_interval, save_path=save_path, audio_meter=audio_meter,
+                        visible=visible)
     run = result["runs"][0]
     events = run["events"]
     report = {k: run.get(k) for k in ("outcome", "continuedGpu", "samples", "changes", "colored", "spanMs")}
@@ -34,6 +36,8 @@ def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_second
         firstPresentMs=next((e["ms"] for e in events if e["stage"]=="first_present"),None),
         dialogs=sum(e["stage"]=="dialog" for e in events),
         crash=any(e.get("crash") for e in events))
+    if save_path is not None:
+        report.update(restoredBytes=run.get("restoredBytes"), savedBytes=run.get("savedBytes"))
     if trace_interval:
         report["timeline"] = run.get("timeline", [])
     return report

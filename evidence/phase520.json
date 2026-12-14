@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-14",
+  "profile": "Windows Edge, 256 MiB",
+  "continuous": {
+    "end": "last checkpoint before session interruption, no terminal report",
+    "lastMs": 1898078,
+    "checks": 327,
+    "presentPlateaus": 0,
+    "maxCheckpointGapMs": 39250,
+    "milestones": {
+      "152": "5 min setting",
+      "204": "POL 0-0 CZE 00:45",
+      "332": "1-0 08:21",
+      "584": "half stats 1-0",
+      "592": "half menu",
+      "608": "sides reversed",
+      "620": "1-0 46:06",
+      "816": "2-0 63:04",
+      "856": "3-0 66:03",
+      "972": "4-0 79:24",
+      "1040": "90+3",
+      "1084": "final stats 4-0",
+      "1096": "ratings",
+      "1104": "result menu",
+      "1116": "main menu",
+      "1140": "new lineups",
+      "1216": "0-0 01:06",
+      "1336": "0-0 06:57"
+    },
+    "counters": [
+      [
+        5,
+        4125,
+        197,
+        76,
+        0
+      ],
+      [
+        180,
+        275484,
+        10240,
+        1433,
+        1056
+      ],
+      [
+        200,
+        299344,
+        10496,
+        1552,
+        1175
+      ],
+      [
+        330,
+        449375,
+        11939,
+        2302,
+        1925
+      ],
+      [
+        580,
+        719328,
+        14728,
+        3652,
+        3275
+      ],
+      [
+        610,
+        752312,
+        15039,
+        3817,
+        3397
+      ],
+      [
+        815,
+        980156,
+        17410,
+        4956,
+        4536
+      ],
+      [
+        970,
+        1161531,
+        19261,
+        5863,
+        5443
+      ],
+      [
+        1040,
+        1236890,
+        20082,
+        6240,
+        5820
+      ],
+      [
+        1080,
+        1280219,
+        20526,
+        6456,
+        6036
+      ],
+      [
+        1115,
+        1319453,
+        20948,
+        6653,
+        6101
+      ],
+      [
+        1200,
+        1430031,
+        24090,
+        7205,
+        6633
+      ],
+      [
+        1335,
+        1576375,
+        25782,
+        7937,
+        7335
+      ],
+      [
+        1635,
+        1898078,
+        28791,
+        9546,
+        8890
+      ]
+    ],
+    "columns": [
+      "sample",
+      "ms",
+      "presentCalls",
+      "audioChecks",
+      "audioActive"
+    ]
+  },
+  "localSessions": [
+    {
+      "run": "phase518",
+      "edge": "159.0.4402.55",
+      "samples": 239,
+      "spanMs": 281500,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 402008,
+      "savedBytes": 5645696
+    },
+    {
+      "run": "phase518r",
+      "edge": "159.0.4402.55",
+      "samples": 110,
+      "spanMs": 125781,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 5645696,
+      "savedBytes": 5645696
+    },
+    {
+      "run": "phase518m",
+      "edge": "159.0.4402.55",
+      "samples": 222,
+      "spanMs": 295234,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 5645696,
+      "savedBytes": 14631440
+    },
+    {
+      "run": "match-5202",
+      "edge": "159.0.4402.55",
+      "samples": 67,
+      "spanMs": 96531,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 14631440,
+      "savedBytes": 14631440,
+      "introSkips": []
+    },
+    {
+      "run": "match-5201",
+      "edge": "159.0.4402.55",
+      "samples": 171,
+      "spanMs": 240672,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 14631440,
+      "savedBytes": 14631440,
+      "introSkips": [
+        107,
+        146
+      ]
+    },
+    {
+      "run": "match-5203",
+      "edge": "159.0.4402.55",
+      "samples": 139,
+      "spanMs": 203641,
+      "outcome": "observer_stop",
+      "crash": false,
+      "restoredBytes": 14631440,
+      "savedBytes": 14631440,
+      "introSkips": [
+        105,
+        113
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ URL = "/__wgb/?path=memory50.wgb"
 
 
 def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0,
-        session_setup=None, on_sample=None, trace_interval=0):
+        session_setup=None, on_sample=None, trace_interval=0, save_path=None, audio_meter=False, visible=False):
     if trace_interval and (not lookup_trace or trace_interval < 0):
         raise ValueError("Timeline needs lookup tracing and a positive interval")
     results = dict(files=view.count, size=view.size, runs=[])
@@ -109,7 +109,7 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
         r.fulfill(status=206, headers=headers, body=body)
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="msedge", headless=True)
+        browser = pw.chromium.launch(channel="msedge", headless=not visible)
         ctx = browser.new_context(service_workers="block", viewport={"width":960,"height":720})
         ctx.route("**/*",route)
         ctx.route_web_socket("**/*",lambda ws: ws.close())
@@ -126,11 +126,16 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                 if msg.type == "error" and len(errors)<12:
                     errors.append(msg.text[:300])
             page.on("console",log)
+            if audio_meter:
+                page.add_init_script(path=Path(__file__).with_name("audio513.js"))
             page.goto(ORIGIN+"/?game=dev",wait_until="domcontentloaded")
             page.wait_for_function("!!window.worker && typeof window.loadApp==='function'")
             page.mouse.click(480,360)
             worker = next((w for w in page.workers if "emulator.worker" in w.url),None) or page.wait_for_event("worker",predicate=lambda w:"emulator.worker" in w.url)
             worker.evaluate("self.__startup49=true")
+            if save_path is not None:
+                import saves517
+                record["restoredBytes"] = saves517.restore(page, save_path)
             if session_setup is not None:
                 session_setup(worker)
             start = time.monotonic()
@@ -199,6 +204,8 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                                 insns=latest.get("insns"), waits=latest.get("waits"),
                                 presents=gpu.get("presents"),
                                 rgb=img.getextrema()))
+                            if audio_meter:
+                                record["timeline"][-1]["audio"] = page.evaluate("window.audio513")
                         if on_sample and on_sample(page, img, record["samples"], record["spanMs"]):
                             record["outcome"] = "observer_stop"
                             break
@@ -222,6 +229,9 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                 if (samples and samples[-1].get("last") in ("user32:MessageBoxW", "user32:MessageBoxA")
                         and samples[-1]["threads"]["waiting"] == samples[-1]["threads"]["total"] > 0):
                     record["outcome"] = "dialog_wait"
+            if save_path is not None and record["outcome"] in ("observer_stop", "present"):
+                page.wait_for_timeout(1500)
+                record["savedBytes"] = saves517.snapshot(page, save_path)
             record["phase"]=page.evaluate("window.phase50")
             if session_setup is None:
                 print(record["outcome"],len(events),view.requests,errors[:2],flush=True)
