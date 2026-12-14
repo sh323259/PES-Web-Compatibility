@@ -54,7 +54,12 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                     globalThis.__frame61?.('present');
                 }
                 """
-            return r.fulfill(response=response, body=body.replace(marker, before+marker+"\n"+hook, 1))
+            dispatch = marker
+            if getattr(session_setup, "profile62", False):
+                dispatch = ("const meter62 = globalThis.__api62; "
+                            "const start62 = meter62 ? performance.now() : 0; try { " + marker +
+                            " } finally { if (meter62) meter62(thunkName, start62); }")
+            return r.fulfill(response=response, body=body.replace(marker, before+dispatch+"\n"+hook, 1))
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
              "{module:dllNameLower,base:baseAddress,size:sizeOfImage,"

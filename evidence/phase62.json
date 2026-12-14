@@ -1,0 +1,594 @@
+{
+  "date": "2026-12-14",
+  "edge": "159.0.4402.55",
+  "headless": true,
+  "matchA": "RUS-CMR",
+  "control": {
+    "baseQuiet": {
+      "mode": "base",
+      "samples": [
+        124,
+        128
+      ],
+      "model": "NVIDIA GeForce RTX 5070 Ti",
+      "hostSamples": 16,
+      "host": {
+        "gpu3D": 4.0746,
+        "gpuHost": 0.2428,
+        "renderer": 1.2417,
+        "otherEdge": 1.4187
+      },
+      "maxGpu3D": 4.1960726,
+      "all": {
+        "ms": 116.0144,
+        "tick": 108.7346,
+        "gdi": 1.0893,
+        "message": 0.0,
+        "residual": 6.1905,
+        "ticks": 182.3072,
+        "sleepRequest": 15.0627,
+        "intervals": 153,
+        "spanMs": 17750.205,
+        "fps": 8.62,
+        "msDist": {
+          "n": 153,
+          "p50": 115.11,
+          "p95": 144.525,
+          "p99": 159.865,
+          "p100": 206.655
+        }
+      }
+    },
+    "detailQuiet": {
+      "mode": "detail",
+      "samples": [
+        120,
+        132
+      ],
+      "model": "NVIDIA GeForce RTX 5070 Ti",
+      "hostSamples": 15,
+      "host": {
+        "gpu3D": 3.9678,
+        "gpuHost": 0.2176,
+        "renderer": 1.2373,
+        "otherEdge": 1.6734
+      },
+      "maxGpu3D": 4.1755495,
+      "all": {
+        "ms": 120.9651,
+        "tick": 111.9789,
+        "tickRest": 110.0044,
+        "gdi": 1.1565,
+        "message": 0.0,
+        "residual": 7.8297,
+        "ticks": 183.4762,
+        "sleepRequest": 15.1762,
+        "swap": 0.0579,
+        "d3dOther": 0.3736,
+        "otherApi": 1.5429,
+        "calls": 947.5918,
+        "submit": 0.2684,
+        "submits": 22.4694,
+        "intervals": 147,
+        "spanMs": 17781.875,
+        "fps": 8.267,
+        "msDist": {
+          "n": 147,
+          "p50": 117.58,
+          "p95": 164.29,
+          "p99": 181.42,
+          "p100": 357.66
+        },
+        "fenceDist": {
+          "n": 147,
+          "p50": 0.98,
+          "p95": 2.325,
+          "p99": 2.675,
+          "p100": 2.895
+        }
+      }
+    },
+    "baseObserved": {
+      "mode": "base",
+      "samples": [
+        124,
+        128,
+        132,
+        136
+      ],
+      "model": "NVIDIA GeForce RTX 5070 Ti",
+      "hostSamples": 13,
+      "host": {
+        "gpu3D": 4.0965,
+        "gpuHost": 0.2425,
+        "renderer": 1.1783,
+        "otherEdge": 1.6258
+      },
+      "maxGpu3D": 4.217206,
+      "all": {
+        "ms": 117.6721,
+        "tick": 110.3117,
+        "gdi": 1.1239,
+        "message": 0.0,
+        "residual": 6.2365,
+        "ticks": 180.5986,
+        "sleepRequest": 14.9361,
+        "intervals": 147,
+        "spanMs": 17297.805,
+        "fps": 8.498,
+        "msDist": {
+          "n": 147,
+          "p50": 114.49,
+          "p95": 160.905,
+          "p99": 185.61,
+          "p100": 190.105
+        }
+      }
+    },
+    "detailObserved": {
+      "mode": "detail",
+      "samples": [
+        112,
+        116,
+        120,
+        140
+      ],
+      "model": "NVIDIA GeForce RTX 5070 Ti",
+      "hostSamples": 13,
+      "host": {
+        "gpu3D": 4.0957,
+        "gpuHost": 0.2409,
+        "renderer": 1.3462,
+        "otherEdge": 1.4603
+      },
+      "maxGpu3D": 4.3676314,
+      "all": {
+        "ms": 121.243,
+        "tick": 113.5721,
+        "tickRest": 111.5811,
+        "gdi": 1.1574,
+        "message": 0.0,
+        "residual": 6.5135,
+        "ticks": 186.2464,
+        "sleepRequest": 15.429,
+        "swap": 0.0604,
+        "d3dOther": 0.3727,
+        "otherApi": 1.558,
+        "calls": 959.3478,
+        "submit": 0.2713,
+        "submits": 22.7754,
+        "intervals": 138,
+        "spanMs": 16731.54,
+        "fps": 8.248,
+        "msDist": {
+          "n": 138,
+          "p50": 121.79,
+          "p95": 145.755,
+          "p99": 157.785,
+          "p100": 167.425
+        },
+        "fenceDist": {
+          "n": 138,
+          "p50": 0.925,
+          "p95": 3.035,
+          "p99": 4.26,
+          "p100": 6.365
+        }
+      }
+    }
+  },
+  "gameA": {
+    "mode": "detail",
+    "samples": [
+      148,
+      152,
+      156,
+      160,
+      164,
+      168,
+      172,
+      176,
+      180,
+      204,
+      208,
+      212,
+      216,
+      220,
+      224
+    ],
+    "model": "NVIDIA GeForce RTX 5070 Ti",
+    "hostSamples": 49,
+    "host": {
+      "gpu3D": 3.9301,
+      "gpuHost": 0.2274,
+      "renderer": 1.5831,
+      "otherEdge": 1.433
+    },
+    "maxGpu3D": 5.067218,
+    "all": {
+      "ms": 121.7318,
+      "tick": 113.8355,
+      "tickRest": 111.9538,
+      "gdi": 1.1592,
+      "message": 0.0,
+      "residual": 6.7371,
+      "ticks": 176.9056,
+      "sleepRequest": 14.7222,
+      "swap": 0.0546,
+      "d3dOther": 0.3029,
+      "otherApi": 1.5242,
+      "calls": 890.894,
+      "submit": 0.281,
+      "submits": 22.4547,
+      "intervals": 519,
+      "spanMs": 63178.825,
+      "fps": 8.215,
+      "msDist": {
+        "n": 519,
+        "p50": 118.385,
+        "p95": 173.09,
+        "p99": 199.98,
+        "p100": 247.865
+      },
+      "fenceDist": {
+        "n": 519,
+        "p50": 1.13,
+        "p95": 3.03,
+        "p99": 11.06,
+        "p100": 122.43
+      }
+    },
+    "slow": {
+      "ms": 129.4993,
+      "tick": 121.0277,
+      "tickRest": 119.0205,
+      "gdi": 1.2536,
+      "message": 0.0,
+      "residual": 7.218,
+      "ticks": 185.6539,
+      "sleepRequest": 15.4609,
+      "swap": 0.0553,
+      "d3dOther": 0.3121,
+      "otherApi": 1.6398,
+      "calls": 930.9451,
+      "submit": 0.3042,
+      "submits": 23.7566,
+      "intervals": 419,
+      "spanMs": 54260.22,
+      "fps": 7.722,
+      "msDist": {
+        "n": 419,
+        "p50": 123.67,
+        "p95": 175.89,
+        "p99": 200.635,
+        "p100": 247.865
+      },
+      "fenceDist": {
+        "n": 419,
+        "p50": 1.13,
+        "p95": 3.195,
+        "p99": 14.5,
+        "p100": 122.43
+      }
+    },
+    "fast": {
+      "ms": 89.1861,
+      "tick": 83.7004,
+      "tickRest": 82.3443,
+      "gdi": 0.7639,
+      "message": 0.0,
+      "residual": 4.7217,
+      "ticks": 140.25,
+      "sleepRequest": 11.627,
+      "swap": 0.0516,
+      "d3dOther": 0.2647,
+      "otherApi": 1.0398,
+      "calls": 723.08,
+      "submit": 0.1839,
+      "submits": 17.0,
+      "intervals": 100,
+      "spanMs": 8918.605,
+      "fps": 11.213,
+      "msDist": {
+        "n": 100,
+        "p50": 92.765,
+        "p95": 99.3,
+        "p99": 99.835,
+        "p100": 99.84
+      },
+      "fenceDist": {
+        "n": 100,
+        "p50": 1.115,
+        "p95": 2.2,
+        "p99": 2.68,
+        "p100": 3.03
+      }
+    }
+  },
+  "matchB": "QAT-SRB",
+  "gameB": {
+    "mode": "base",
+    "samples": [
+      124,
+      128,
+      132,
+      136,
+      140,
+      144,
+      148,
+      152,
+      156,
+      160
+    ],
+    "model": "NVIDIA GeForce RTX 5070 Ti",
+    "hostSamples": 34,
+    "host": {
+      "gpu3D": 3.5859,
+      "gpuHost": 0.2273,
+      "renderer": 1.718,
+      "otherEdge": 1.7694
+    },
+    "maxGpu3D": 3.880551,
+    "all": {
+      "ms": 133.4784,
+      "tick": 124.5282,
+      "gdi": 1.2675,
+      "message": 0.0,
+      "residual": 7.6827,
+      "ticks": 185.6154,
+      "sleepRequest": 15.3551,
+      "intervals": 325,
+      "spanMs": 43380.47,
+      "fps": 7.492,
+      "msDist": {
+        "n": 325,
+        "p50": 126.96,
+        "p95": 185.655,
+        "p99": 263.445,
+        "p100": 467.38
+      }
+    },
+    "slow": {
+      "ms": 138.3862,
+      "tick": 129.0093,
+      "gdi": 1.3237,
+      "message": 0.0,
+      "residual": 8.0532,
+      "ticks": 190.8976,
+      "sleepRequest": 15.8027,
+      "intervals": 293,
+      "spanMs": 40547.155,
+      "fps": 7.226,
+      "msDist": {
+        "n": 293,
+        "p50": 130.5,
+        "p95": 187.55,
+        "p99": 380.38,
+        "p100": 467.38
+      }
+    },
+    "fast": {
+      "ms": 88.5411,
+      "tick": 83.4977,
+      "gdi": 0.7534,
+      "message": 0.0,
+      "residual": 4.29,
+      "ticks": 137.25,
+      "sleepRequest": 11.2562,
+      "intervals": 32,
+      "spanMs": 2833.315,
+      "fps": 11.294,
+      "msDist": {
+        "n": 32,
+        "p50": 91.275,
+        "p95": 98.39,
+        "p99": 98.66,
+        "p100": 98.66
+      }
+    }
+  },
+  "profiles": [
+    {
+      "ms": 14430.961,
+      "hits": {
+        "other": 159,
+        "workerJS": 569,
+        "v86JS": 1745,
+        "wasm": 6310,
+        "idle": 167,
+        "program": 177,
+        "garbage collector": 5
+      },
+      "topModules": [
+        [
+          "core/thunking/thunk-dispatcher.ts",
+          119
+        ],
+        [
+          "core/scheduler/scheduler.ts",
+          72
+        ],
+        [
+          "backends/webgpu/d3d9/d3d9-device.ts",
+          36
+        ],
+        [
+          "emulator.worker.ts",
+          30
+        ],
+        [
+          "core/host-task.ts",
+          26
+        ],
+        [
+          "core/fpu-helper.ts",
+          24
+        ],
+        [
+          "modules/kernel32/sync.ts",
+          23
+        ],
+        [
+          "core/memory/address-space.ts",
+          20
+        ],
+        [
+          "modules/dsound/dsound.ts",
+          19
+        ],
+        [
+          "modules/d3d9/com-refs.ts",
+          19
+        ],
+        [
+          "modules/d3d9/split.ts",
+          16
+        ],
+        [
+          "core/frame-profiler.ts",
+          16
+        ]
+      ],
+      "start": 129,
+      "end": 142
+    },
+    {
+      "ms": 13531.451,
+      "hits": {
+        "other": 144,
+        "workerJS": 581,
+        "v86JS": 1727,
+        "wasm": 5799,
+        "garbage collector": 12,
+        "idle": 166,
+        "program": 154
+      },
+      "topModules": [
+        [
+          "core/thunking/thunk-dispatcher.ts",
+          133
+        ],
+        [
+          "core/scheduler/scheduler.ts",
+          64
+        ],
+        [
+          "core/host-task.ts",
+          36
+        ],
+        [
+          "backends/webgpu/d3d9/d3d9-device.ts",
+          29
+        ],
+        [
+          "runtime/filesystem/cached-source.ts",
+          29
+        ],
+        [
+          "modules/dsound/dsound.ts",
+          22
+        ],
+        [
+          "core/fpu-helper.ts",
+          21
+        ],
+        [
+          "core/memory/address-space.ts",
+          19
+        ],
+        [
+          "modules/kernel32/sync.ts",
+          19
+        ],
+        [
+          "core/cpu/cpu-views.ts",
+          18
+        ],
+        [
+          "modules/winmm.ts",
+          15
+        ],
+        [
+          "emulator.worker.ts",
+          14
+        ]
+      ],
+      "start": 147,
+      "end": 159
+    }
+  ],
+  "menu": {
+    "ms": 5820.827,
+    "hits": {
+      "other": 109,
+      "workerJS": 416,
+      "v86JS": 1113,
+      "wasm": 1578,
+      "program": 57,
+      "idle": 89,
+      "garbage collector": 6
+    },
+    "topModules": [
+      [
+        "core/thunking/thunk-dispatcher.ts",
+        86
+      ],
+      [
+        "core/scheduler/scheduler.ts",
+        46
+      ],
+      [
+        "backends/webgpu/d3d9/d3d9-device.ts",
+        23
+      ],
+      [
+        "backends/webgpu/d3d9/d3d9-resources.ts",
+        21
+      ],
+      [
+        "render/d3d9-render-client.ts",
+        17
+      ],
+      [
+        "core/fpu-helper.ts",
+        15
+      ],
+      [
+        "core/memory/mem-accessor.ts",
+        15
+      ],
+      [
+        "core/cpu/cpu-views.ts",
+        14
+      ],
+      [
+        "modules/dsound/dsound.ts",
+        14
+      ],
+      [
+        "modules/d3d9/split.ts",
+        14
+      ],
+      [
+        "backends/webgpu/d3d9/split-codec.ts",
+        14
+      ],
+      [
+        "emulator.worker.ts",
+        13
+      ]
+    ],
+    "start": 35,
+    "end": 40
+  },
+  "workerHits": {
+    "other": 303,
+    "workerJS": 1150,
+    "v86JS": 3472,
+    "wasm": 12109,
+    "idle": 333,
+    "program": 331,
+    "garbage collector": 17
+  },
+  "totalHits": 17715
+}

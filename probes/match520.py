@@ -10,13 +10,16 @@ else:
 
 class MatchSession(MatchObserver):
     """Explicitly arm a pre-match skip with one retry while white persists."""
-    def __init__(self, folder, preview=None):
+    def __init__(self, folder, preview=None, on_page=None):
+        self.on_page = on_page
         super().__init__(folder, preview)
         self.white_since = None
         self.skips = []
         self.retry_since = None
 
     def __call__(self, page, image, sample, elapsed_ms):
+        if self.on_page:
+            self.on_page(page, sample)
         arm = self.folder / "skip-intro"
         armed = arm.exists()
         if armed:
@@ -40,7 +43,7 @@ class MatchSession(MatchObserver):
         return super().__call__(page, image, sample, elapsed_ms)
 
 
-def run(root, setup, *, port=5174, seconds=3600, visible=True, preview=None):
+def run(root, setup, *, port=5174, seconds=3600, visible=True, preview=None, on_page=None):
     import startup59
     if not 0 < port < 65536 or seconds < 1:
         raise ValueError("Invalid port or duration")
@@ -51,7 +54,7 @@ def run(root, setup, *, port=5174, seconds=3600, visible=True, preview=None):
     if (folder / "keys").exists() and (folder / "keys").read_text().strip():
         raise ValueError("Clear stale key input before launch")
     startup59.boot50.ORIGIN = f"http://127.0.0.1:{port}"
-    observer = MatchSession(folder, preview)
+    observer = MatchSession(folder, preview, on_page)
     report = startup59.observe(Path(root), setup, sample_seconds=seconds,
                                on_sample=observer, trace_interval=5, audio_meter=True,
                                visible=visible, save_path=folder / "saves.json")
