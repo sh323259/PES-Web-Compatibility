@@ -1,0 +1,211 @@
+[
+  {
+    "name": "absent",
+    "edge": "159.0.4402.55",
+    "outcome": "exit",
+    "calls": [
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 1,
+        "hive": "HKLM",
+        "target": "other",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": true,
+        "status": 2
+      }
+    ],
+    "exit": [
+      "0x550102"
+    ],
+    "dialogMs": [],
+    "present": false
+  },
+  {
+    "name": "valid",
+    "edge": "159.0.4402.55",
+    "outcome": "exit",
+    "calls": [
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 1,
+        "hive": "HKLM",
+        "target": "other",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2,
+        "target": "installdir",
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "CreateFileW",
+        "seq": 4,
+        "target": "absolute",
+        "failed": false,
+        "status": 0
+      }
+    ],
+    "exit": [
+      "0x550000"
+    ],
+    "dialogMs": [],
+    "present": false
+  },
+  {
+    "name": "missing",
+    "edge": "159.0.4402.55",
+    "outcome": "exit",
+    "calls": [
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 1,
+        "hive": "HKLM",
+        "target": "other",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2,
+        "target": "installdir",
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "CreateFileW",
+        "seq": 4,
+        "target": "absolute",
+        "failed": true,
+        "status": 3
+      }
+    ],
+    "exit": [
+      "0x550303"
+    ],
+    "dialogMs": [],
+    "present": false
+  },
+  {
+    "name": "local",
+    "edge": "159.0.4402.55",
+    "outcome": "timeout",
+    "calls": [
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 2611,
+        "hive": "HKLM",
+        "target": "install-subkey",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2612,
+        "target": "installdir",
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "SetCurrentDirectoryW",
+        "seq": 2616,
+        "target": "absolute",
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 2658,
+        "hive": "HKLM",
+        "target": "install-subkey",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2659,
+        "target": "other",
+        "failed": true,
+        "status": 2
+      },
+      {
+        "dialogCall": "user32:MessageBoxW",
+        "seq": 2661
+      }
+    ],
+    "exit": [],
+    "dialogMs": [
+      3344
+    ],
+    "present": false
+  },
+  {
+    "name": "repeat",
+    "edge": "159.0.4402.55",
+    "outcome": "timeout",
+    "calls": [
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 2611,
+        "hive": "HKLM",
+        "target": "install-subkey",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2612,
+        "target": "installdir",
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "SetCurrentDirectoryW",
+        "seq": 2616,
+        "target": "absolute",
+        "guestRoot": true,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegOpenKeyExW",
+        "seq": 2658,
+        "hive": "HKLM",
+        "target": "install-subkey",
+        "explicitWow": false,
+        "viewFlags": 0,
+        "failed": false,
+        "status": 0
+      },
+      {
+        "lookup": "RegQueryValueExW",
+        "seq": 2659,
+        "target": "other",
+        "failed": true,
+        "status": 2
+      },
+      {
+        "dialogCall": "user32:MessageBoxW",
+        "seq": 2661
+      }
+    ],
+    "exit": [],
+    "dialogMs": [
+      3375
+    ],
+    "present": false
+  }
+]

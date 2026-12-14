@@ -25,7 +25,7 @@ def entries(root):
 
 class FolderView(io.BytesIO):
     """Only the central directory is written to BytesIO. File data stays on disk."""
-    def __init__(self, root, exe, ram=512):
+    def __init__(self, root, exe, ram=512, *, registry=None):
         super().__init__()
         self.root = Path(root).resolve(strict=True)
         self.offsets, self.parts = [], []
@@ -52,7 +52,7 @@ class FolderView(io.BytesIO):
                 archive.NameToInfo[name] = item
                 archive.start_dir = self.base
 
-            for key, value in [('manifest', manifest), ('registry', dict(root="HKLM", path="Software", values=[]))]:
+            for key, value in [('manifest', manifest), ('registry', registry if registry is not None else dict(root="HKLM", path="Software", values=[]))]:
                 data = json.dumps(value).encode()
                 add(key+'.json', data, len(data))
             for path, info in entries(self.root):

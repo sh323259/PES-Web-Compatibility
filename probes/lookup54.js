@@ -24,12 +24,13 @@ if (/^user32:MessageBox[AW]$/.test(thunkName)) {
     const hive = open ? ({2147483650:"HKLM",2147483649:"HKCU"})[args54[0]>>>0] || "other" : undefined;
     const explicitWow = open ? key.includes("\\wow6432node\\") : undefined;
     const viewFlags = api.startsWith("RegOpenKeyEx") ? args54[3] & 0x300 : undefined;
+    const guestRoot = api.startsWith("SetCurrentDirectory") ? key === "c:\\" : undefined;
     const seq = this.thunkCount;
     const report54 = (r, asyncCall = false) => {
         const code = (r?.value ?? r) >>> 0;
         const failed = reg ? code !== 0 : /^(CreateFile|FindFirstFile|GetFileAttributes[AW])/.test(api)
             ? code === 0xffffffff : !code;
-        console.debug("phase50 "+JSON.stringify({lookup:api,seq,hive,target,explicitWow,viewFlags,failed,
+        console.debug("phase50 "+JSON.stringify({lookup:api,seq,hive,target,explicitWow,viewFlags,guestRoot,failed,
             status:reg ? code : failed ? (asyncCall ? null : this.cachedScheduler?.getLastError()) : 0}));
     };
     if (result?.then) result.then(r => report54(r, true),()=>{});
