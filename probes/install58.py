@@ -42,6 +42,7 @@ def observe(root, version, seconds):
         queries.append(dict(openSeq=seq, hasVersion=item["guest57"]["version"] == "REG_SZ",
                             hasDirectory=item["guest57"]["installdir"] == "REG_SZ",
                             category=q["category57"] if q else None,
+                            matchesCodeField=q["query56"].get("matchesCodeField") if q else None,
                             status=q["status"] if q else None))
     events = run["events"]
     return dict(mode="directory+version" if version else "directory",

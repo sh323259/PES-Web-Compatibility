@@ -1,0 +1,73 @@
+{
+  "baseline": {
+    "mode": "directory+version",
+    "edge": "159.0.4402.55",
+    "seconds": 10,
+    "lookups": [
+      {
+        "openSeq": 2611,
+        "hasVersion": true,
+        "hasDirectory": true,
+        "category": "installation",
+        "matchesCodeField": false,
+        "status": 0
+      },
+      {
+        "openSeq": 2658,
+        "hasVersion": true,
+        "hasDirectory": true,
+        "category": "restricted",
+        "matchesCodeField": true,
+        "status": 2
+      }
+    ],
+    "versionQueries": 0,
+    "installDialogMs": [
+      3312
+    ],
+    "present": false,
+    "outcome": "dialog_wait"
+  },
+  "session": {
+    "outcome": "dialog_wait",
+    "seconds": 25,
+    "queries": [
+      [
+        2659,
+        0
+      ],
+      [
+        2662,
+        0
+      ]
+    ],
+    "dialogs": [
+      [
+        3328,
+        false
+      ]
+    ],
+    "present": false,
+    "maps": 14,
+    "exit": [],
+    "nonuniform": null
+  },
+  "samples": {
+    "outcome": "present",
+    "continuedGpu": true,
+    "samples": 13,
+    "changes": 12,
+    "colored": 13,
+    "spanMs": 12375,
+    "edge": "159.0.4402.55",
+    "queryStatus": [
+      0,
+      0
+    ],
+    "installError": false,
+    "gpuWarning": true,
+    "firstPresentMs": 5547,
+    "dialogs": 1,
+    "crash": false
+  }
+}

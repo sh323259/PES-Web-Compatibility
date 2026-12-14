@@ -16,7 +16,7 @@ ORIGIN = "http://127.0.0.1:5174"
 URL = "/__wgb/?path=memory50.wgb"
 
 
-def run(view, fixture, seconds=75, lookup_trace=False):
+def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0, session_setup=None):
     results = dict(files=view.count, size=view.size, runs=[])
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
@@ -116,6 +116,8 @@ def run(view, fixture, seconds=75, lookup_trace=False):
             page.mouse.click(480,360)
             worker = next((w for w in page.workers if "emulator.worker" in w.url),None) or page.wait_for_event("worker",predicate=lambda w:"emulator.worker" in w.url)
             worker.evaluate("self.__startup49=true")
+            if session_setup is not None:
+                session_setup(worker)
             start = time.monotonic()
             page.expose_function("trace50",lambda e: events.append(dict(e,ms=round((time.monotonic()-start)*1000))))
             page.evaluate("""url=>{
@@ -134,9 +136,19 @@ def run(view, fixture, seconds=75, lookup_trace=False):
               void window.loadApp(url);
             }""",URL)
             record["outcome"]="timeout"
+            stages = []
+            last_pixels = None
+            sample_start = None
             while time.monotonic()-start < seconds:
                 page.wait_for_timeout(300)
                 stages = [e["stage"] for e in events]
+                if continue_gpu and not record.get("continuedGpu") and any(
+                    e["stage"] == "dialog" and e["kind"] == 50 and
+                    all(token in e["text"].lower() for token in ("video card", "gpu", "vram"))
+                    for e in events[-1:]
+                ):
+                    page.get_by_role("button", name="Ignore", exact=True).click(timeout=3500)
+                    record["continuedGpu"] = True
                 if "process_exit" in stages or "error" in stages:
                     record["outcome"]="exit" if "process_exit" in stages else "error"
                     if any(e.get("crash") for e in events):
@@ -148,6 +160,20 @@ def run(view, fixture, seconds=75, lookup_trace=False):
                         continue
                     img = Image.open(io.BytesIO(page.screenshot(clip=box))).convert("RGB")
                     record["nonuniform"] = any(lo!=hi for lo,hi in img.getextrema())
+                    if sample_seconds and not fixture:
+                        now = time.monotonic()
+                        if sample_start is None:
+                            sample_start = now
+                            record["samples"] = record["changes"] = record["colored"] = 0
+                        pixels = img.resize((48, 27)).tobytes()
+                        record["samples"] += 1
+                        record["colored"] += int(record["nonuniform"])
+                        record["changes"] += int(last_pixels is not None and last_pixels != pixels)
+                        last_pixels = pixels
+                        record["spanMs"] = round((now-sample_start)*1000)
+                        if now-sample_start < sample_seconds:
+                            page.wait_for_timeout(650)
+                            continue
                     if fixture:
                         colors=[img.getpixel((int(img.width*(i+.5)/10),img.height//2)) for i in range(10)]
                         expected=[(32,188,128)]*10
@@ -160,8 +186,14 @@ def run(view, fixture, seconds=75, lookup_trace=False):
                         continue
                     record["outcome"]="present"
                     break
+            if record["outcome"] == "timeout" and "dialog" in stages:
+                samples = [d for d in record.get("details", []) if d.get("sample")]
+                if (samples and samples[-1].get("last") in ("user32:MessageBoxW", "user32:MessageBoxA")
+                        and samples[-1]["threads"]["waiting"] == samples[-1]["threads"]["total"] > 0):
+                    record["outcome"] = "dialog_wait"
             record["phase"]=page.evaluate("window.phase50")
-            print(record["outcome"],len(events),view.requests,errors[:2],flush=True)
+            if session_setup is None:
+                print(record["outcome"],len(events),view.requests,errors[:2],flush=True)
             page.wait_for_timeout(500)
             page.close()
         browser.close()

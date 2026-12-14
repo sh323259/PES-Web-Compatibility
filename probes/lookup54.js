@@ -37,6 +37,7 @@ if (/^user32:MessageBox[AW]$/.test(thunkName)) {
         /^(language|lang|locale|region|country|codepage)$/.test(key) ? "locale" :
         /^(datadir|datapath|installlocation|savepath|gamepath|exepath)$/.test(key) ? "directory" :
         /serial|license|activation|registration|auth|productid|key|code|pid/.test(key) ? "restricted" : "unknown";
+    if (query56) query56.matchesCodeField = key === "code";
     let guest57;
     if (open && hive === "HKLM" && target === "install-subkey") {
         const registry = System.getInstance().registry;
