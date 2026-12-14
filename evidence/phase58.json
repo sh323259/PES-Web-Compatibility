@@ -1,0 +1,56 @@
+[
+  {
+    "mode": "directory",
+    "edge": "159.0.4402.55",
+    "seconds": 20,
+    "lookups": [
+      {
+        "openSeq": 2611,
+        "hasVersion": false,
+        "hasDirectory": true,
+        "category": "installation",
+        "status": 0
+      },
+      {
+        "openSeq": 2658,
+        "hasVersion": false,
+        "hasDirectory": true,
+        "category": "restricted",
+        "status": 2
+      }
+    ],
+    "versionQueries": 0,
+    "installDialogMs": [
+      3375
+    ],
+    "present": false,
+    "outcome": "timeout"
+  },
+  {
+    "mode": "directory+version",
+    "edge": "159.0.4402.55",
+    "seconds": 20,
+    "lookups": [
+      {
+        "openSeq": 2611,
+        "hasVersion": true,
+        "hasDirectory": true,
+        "category": "installation",
+        "status": 0
+      },
+      {
+        "openSeq": 2658,
+        "hasVersion": true,
+        "hasDirectory": true,
+        "category": "restricted",
+        "status": 2
+      }
+    ],
+    "versionQueries": 0,
+    "installDialogMs": [
+      3312
+    ],
+    "present": false,
+    "outcome": "timeout"
+  }
+]
