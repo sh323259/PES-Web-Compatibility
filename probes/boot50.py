@@ -16,7 +16,10 @@ ORIGIN = "http://127.0.0.1:5174"
 URL = "/__wgb/?path=memory50.wgb"
 
 
-def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0, session_setup=None, on_sample=None):
+def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sample_seconds=0,
+        session_setup=None, on_sample=None, trace_interval=0):
+    if trace_interval and (not lookup_trace or trace_interval < 0):
+        raise ValueError("Timeline needs lookup tracing and a positive interval")
     results = dict(files=view.count, size=view.size, runs=[])
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
@@ -38,6 +41,18 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
             const query56 = thunkName === "advapi32:RegQueryValueExW"
                 ? {buffer:!!this.reusableArgs[4], inputBytes:size56()} : undefined;
             """
+            if trace_interval:
+                before += """
+                if (thunkName === 'd3d9:IDirect3DDevice9_Present') {
+                    if (!globalThis.__present511) {
+                        globalThis.__present511 = 0;
+                        setInterval(() => console.debug("phase50 "+JSON.stringify({
+                            presents:globalThis.__present511, calls:this.thunkCount
+                        })), 1000);
+                    }
+                    globalThis.__present511++;
+                }
+                """
             return r.fulfill(response=response, body=body.replace(marker, before+marker+"\n"+hook, 1))
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
@@ -66,7 +81,7 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                         console.debug("phase50 "+JSON.stringify({sample:true,
                           threads:s.getThreadSummary(),insns:s.getThreadRetiredInsns(),
                           last:d?.lastThunkName,calls:d?.thunkCount,
-                          waits:[...s.threads.values()].slice(0,16).map(t=>[t.id,t.state,t.waitInfo?.reason,t.waitInfo?.handles?.length])}));
+                          waits:[...s.threads.values()].map(t=>[t.id,t.state,t.waitInfo?.reason,t.waitInfo?.handles?.length])}));
                       },2000);}"""
                 body=response.text().replace(marker,line+marker,1)
                 if path.endswith("/userenv.ts"):
@@ -171,6 +186,19 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                         record["changes"] += int(last_pixels is not None and last_pixels != pixels)
                         last_pixels = pixels
                         record["spanMs"] = round((now-sample_start)*1000)
+                        if trace_interval and record["samples"] % trace_interval == 0:
+                            latest = next((d for d in reversed(record.get("details", []))
+                                           if d.get("sample")), {})
+                            gpu = next((d for d in reversed(record.get("details", []))
+                                        if "presents" in d), {})
+                            record.setdefault("timeline", []).append(dict(
+                                n=record["samples"], ms=record["spanMs"], reads=view.requests,
+                                mb=view.read_bytes >> 20, errors=len(errors),
+                                calls=max(latest.get("calls", 0), gpu.get("calls", 0)) or None,
+                                api=latest.get("last"), threads=latest.get("threads"),
+                                insns=latest.get("insns"), waits=latest.get("waits"),
+                                presents=gpu.get("presents"),
+                                rgb=img.getextrema()))
                         if on_sample and on_sample(page, img, record["samples"], record["spanMs"]):
                             record["outcome"] = "observer_stop"
                             break
