@@ -1,0 +1,135 @@
+{
+  "host32": {
+    "type": 1,
+    "matchesRoot": true
+  },
+  "host64": {
+    "error": 2
+  },
+  "runs": [
+    {
+      "edge": "159.0.4402.55",
+      "outcome": "timeout",
+      "counts": {
+        "GetModuleFileNameA": {
+          "total": 13,
+          "failed": 0
+        },
+        "GetModuleFileNameW": {
+          "total": 5,
+          "failed": 0
+        },
+        "CreateFileW": {
+          "total": 7,
+          "failed": 2
+        },
+        "GetCurrentDirectoryW": {
+          "total": 1,
+          "failed": 0
+        },
+        "SetCurrentDirectoryW": {
+          "total": 3,
+          "failed": 0
+        },
+        "GetFileAttributesA": {
+          "total": 1,
+          "failed": 1
+        },
+        "CreateFileA": {
+          "total": 2,
+          "failed": 0
+        },
+        "RegOpenKeyExW": {
+          "total": 2,
+          "failed": 2
+        },
+        "GetFileAttributesW": {
+          "total": 40,
+          "failed": 26
+        }
+      },
+      "installOpens": [
+        {
+          "seq": 2611,
+          "hive": "HKLM",
+          "status": 2
+        },
+        {
+          "seq": 2654,
+          "hive": "HKLM",
+          "status": 2
+        }
+      ],
+      "dialogs": [],
+      "dialogMs": [
+        3343
+      ],
+      "firstPresent": false
+    },
+    {
+      "edge": "159.0.4402.55",
+      "outcome": "timeout",
+      "counts": {
+        "GetModuleFileNameA": {
+          "total": 13,
+          "failed": 0
+        },
+        "GetModuleFileNameW": {
+          "total": 5,
+          "failed": 0
+        },
+        "CreateFileW": {
+          "total": 7,
+          "failed": 2
+        },
+        "GetCurrentDirectoryW": {
+          "total": 1,
+          "failed": 0
+        },
+        "SetCurrentDirectoryW": {
+          "total": 3,
+          "failed": 0
+        },
+        "GetFileAttributesA": {
+          "total": 1,
+          "failed": 1
+        },
+        "CreateFileA": {
+          "total": 2,
+          "failed": 0
+        },
+        "RegOpenKeyExW": {
+          "total": 2,
+          "failed": 2
+        },
+        "GetFileAttributesW": {
+          "total": 40,
+          "failed": 26
+        }
+      },
+      "installOpens": [
+        {
+          "seq": 2611,
+          "hive": "HKLM",
+          "explicitWow": false,
+          "viewFlags": 0,
+          "status": 2
+        },
+        {
+          "seq": 2654,
+          "hive": "HKLM",
+          "explicitWow": false,
+          "viewFlags": 0,
+          "status": 2
+        }
+      ],
+      "dialogs": [
+        2655
+      ],
+      "dialogMs": [
+        3343
+      ],
+      "firstPresent": false
+    }
+  ]
+}

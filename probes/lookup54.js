@@ -1,0 +1,37 @@
+// Injected into the development dispatcher only during --lookup-trace.
+// Classify names in memory. No raw paths, registry values or handles leave the worker.
+if (/^user32:MessageBox[AW]$/.test(thunkName)) {
+    console.debug("phase50 "+JSON.stringify({dialogCall:thunkName,seq:this.thunkCount}));
+} else if (/^(advapi32:Reg(OpenKey(Ex)?|QueryValueEx|GetValue)|kernel32:(CreateFile|FindFirstFile|GetFileAttributes(Ex)?|GetCurrentDirectory|GetModuleFileName|GetFullPathName|SetCurrentDirectory))[AW]$/.test(thunkName)) {
+    const api = thunkName.split(":")[1];
+    const reg = api.startsWith("Reg");
+    const open = api.startsWith("RegOpen");
+    const args54 = this.reusableArgs;
+    const wide = api.endsWith("W");
+    let p = /^(GetCurrentDirectory|GetModuleFileName)/.test(api) ? 0 : args54[reg ? 1 : 0] >>> 0;
+    const m = this.cachedMem8;
+    let key = "";
+    for (let i = 0; p && i < 260 && p + Number(wide) < m.length; i++, p += wide ? 2 : 1) {
+        const c = m[p] | (wide ? m[p+1] << 8 : 0);
+        if (!c) break;
+        key += String.fromCharCode(c);
+    }
+    key = key.toLowerCase().replaceAll("/", "\\");
+    const target = reg
+        ? (/^software\\(wow6432node\\)?konami\\pes2013\\?$/.test(key) ? "install-subkey"
+            : ["installdir","version","installpath","path"].includes(key) ? key : "other")
+        : !key ? "none" : /^[a-z]:\\/.test(key) ? "absolute" : key.startsWith("\\") ? "rooted" : "relative";
+    const hive = open ? ({2147483650:"HKLM",2147483649:"HKCU"})[args54[0]>>>0] || "other" : undefined;
+    const explicitWow = open ? key.includes("\\wow6432node\\") : undefined;
+    const viewFlags = api.startsWith("RegOpenKeyEx") ? args54[3] & 0x300 : undefined;
+    const seq = this.thunkCount;
+    const report54 = (r, asyncCall = false) => {
+        const code = (r?.value ?? r) >>> 0;
+        const failed = reg ? code !== 0 : /^(CreateFile|FindFirstFile|GetFileAttributes[AW])/.test(api)
+            ? code === 0xffffffff : !code;
+        console.debug("phase50 "+JSON.stringify({lookup:api,seq,hive,target,explicitWow,viewFlags,failed,
+            status:reg ? code : failed ? (asyncCall ? null : this.cachedScheduler?.getLastError()) : 0}));
+    };
+    if (result?.then) result.then(r => report54(r, true),()=>{});
+    else report54(result);
+}

@@ -16,12 +16,20 @@ ORIGIN = "http://127.0.0.1:5174"
 URL = "/__wgb/?path=memory50.wgb"
 
 
-def run(view, fixture, seconds=75):
+def run(view, fixture, seconds=75, lookup_trace=False):
     results = dict(files=view.count, size=view.size, runs=[])
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
         req = r.request
         # Session-only diagnostics in the trusted Vite development modules.
+        if lookup_trace and req.url.split("?")[0] == ORIGIN+"/src/worker/core/thunking/thunk-dispatcher.ts":
+            response = r.fetch()
+            body = response.text()
+            marker = "result = impl(ctx, this.cachedMem8, this.reusableArgs);"
+            if body.count(marker) != 1:
+                raise RuntimeError("Unexpected Vite dispatcher. Cannot attach lookup trace.")
+            hook = Path(__file__).with_name("lookup54.js").read_text(encoding="utf8")
+            return r.fulfill(response=response, body=body.replace(marker, marker+"\n"+hook, 1))
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
              "{module:dllNameLower,base:baseAddress,size:sizeOfImage,"
@@ -159,6 +167,7 @@ def main():
     parser.add_argument("--seconds",type=int,default=75)
     parser.add_argument("--port",type=int,default=5174)
     parser.add_argument("--record",type=lambda s: s if re.fullmatch(r"[a-zA-Z0-9_-]+",s) else parser.error("Invalid record name"))
+    parser.add_argument("--lookup-trace", action="store_true")
     args=parser.parse_args()
     if not 1 <= args.port <= 65535 or args.seconds <= 0:
         parser.error("Invalid port or duration")
@@ -169,7 +178,7 @@ def main():
     if args.root:
         if out.resolve().is_relative_to(args.root.resolve()):
             raise ValueError("Keep logs outside installation")
-        result=run(FolderView(args.root,args.exe),False,args.seconds)
+        result=run(FolderView(args.root,args.exe),False,args.seconds,args.lookup_trace)
         dest=out/"local.json" if not args.record else out/(args.record+".json")
     else:
         with tempfile.TemporaryDirectory() as tmp:
