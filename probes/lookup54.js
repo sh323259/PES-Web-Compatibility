@@ -1,5 +1,12 @@
 // Injected into the development dispatcher only during --lookup-trace.
 // Classify names in memory. No raw paths, registry values or handles leave the worker.
+if (/GetAvailableVidMem|GetAvailableTextureMem|GetAdapterIdentifier|GetDeviceCaps|DirectDrawCreate|Direct3DCreate9|DirectDraw.*GetCaps|GetAdapterDisplayMode|EnumDisplayDevices|CreateDXGIFactory/i.test(thunkName)) {
+    const readMiB = p => p && p+4 <= this.cachedMem8.length
+        ? new DataView(this.cachedMem8.buffer, this.cachedMem8.byteOffset).getUint32(p,true) / 1048576 : null;
+    const memory = thunkName === "ddraw:IDirectDraw7_GetAvailableVidMem" && (result?.value ?? result) === 0
+        ? {totalMiB:readMiB(this.reusableArgs[2]>>>0),freeMiB:readMiB(this.reusableArgs[3]>>>0)} : undefined;
+    console.debug("phase50 "+JSON.stringify({graphics:thunkName,seq:this.thunkCount,memory}));
+}
 if (query56) {
     query56.outputBytes = size56();
     globalThis.__phase56Until = this.thunkCount + 3;

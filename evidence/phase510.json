@@ -1,0 +1,227 @@
+{
+  "comparison": [
+    {
+      "configuredMiB": null,
+      "edge": "159.0.4402.55",
+      "code": 1360003136,
+      "graphics": [
+        "d3d9:Direct3DCreate9",
+        "d3d9:IDirect3D9_GetAdapterIdentifier",
+        "d3d9:IDirect3D9_GetDeviceCaps",
+        "d3d9:IDirect3DDevice9_GetAvailableTextureMem",
+        "ddraw:DirectDrawCreate",
+        "ddraw:IDirectDraw_GetCaps",
+        "ddraw:IDirectDraw7_GetAvailableVidMem"
+      ],
+      "passed": true,
+      "ddrawMiB": 64,
+      "textureMiB": 256
+    },
+    {
+      "configuredMiB": 256,
+      "edge": "159.0.4402.55",
+      "code": 1360003328,
+      "graphics": [
+        "d3d9:Direct3DCreate9",
+        "d3d9:IDirect3D9_GetAdapterIdentifier",
+        "d3d9:IDirect3D9_GetDeviceCaps",
+        "d3d9:IDirect3DDevice9_GetAvailableTextureMem",
+        "ddraw:DirectDrawCreate",
+        "ddraw:IDirectDraw_GetCaps",
+        "ddraw:IDirectDraw7_GetAvailableVidMem"
+      ],
+      "passed": true,
+      "ddrawMiB": 256,
+      "textureMiB": 256
+    }
+  ],
+  "local": [
+    {
+      "budget": null,
+      "observed": [
+        {
+          "graphics": "ddraw:IDirectDraw7_GetAvailableVidMem",
+          "seq": 2596,
+          "memory": {
+            "totalMiB": 64,
+            "freeMiB": 64
+          }
+        }
+      ],
+      "installError": true
+    },
+    {
+      "budget": 256,
+      "observed": [
+        {
+          "graphics": "ddraw:IDirectDraw7_GetAvailableVidMem",
+          "seq": 2596,
+          "memory": {
+            "totalMiB": 256,
+            "freeMiB": 256
+          }
+        }
+      ],
+      "installError": true
+    }
+  ],
+  "direct": {
+    "outcome": "present",
+    "continuedGpu": null,
+    "samples": 11,
+    "changes": 10,
+    "colored": 11,
+    "spanMs": 10172,
+    "edge": "159.0.4402.55",
+    "vramMiB": 256,
+    "videoMemory": [
+      {
+        "totalMiB": 256,
+        "freeMiB": 256
+      }
+    ],
+    "graphicsBeforeDialog": [
+      "d3d9:Direct3DCreate9",
+      "d3d9:IDirect3D9_GetAdapterIdentifier",
+      "d3d9:IDirect3D9_GetDeviceCaps",
+      "ddraw:DirectDrawCreate",
+      "ddraw:IDirectDraw7_GetAvailableVidMem",
+      "gdi32:GetDeviceCaps",
+      "d3d9:IDirect3D9_GetAdapterDisplayMode",
+      "d3d9:IDirect3DDevice9_GetDeviceCaps"
+    ],
+    "lastSampledApi": "kernel32:Sleep",
+    "queryStatus": [
+      0,
+      0
+    ],
+    "installError": false,
+    "gpuWarning": false,
+    "firstPresentMs": 7812,
+    "dialogs": 0,
+    "crash": false
+  },
+  "interactive": {
+    "outcome": "present",
+    "continuedGpu": null,
+    "samples": 83,
+    "changes": 77,
+    "colored": 81,
+    "spanMs": 85812,
+    "edge": "159.0.4402.55",
+    "vramMiB": 256,
+    "videoMemory": [
+      {
+        "totalMiB": 256,
+        "freeMiB": 256
+      }
+    ],
+    "graphicsBeforeDialog": [
+      "d3d9:Direct3DCreate9",
+      "d3d9:IDirect3D9_GetAdapterIdentifier",
+      "d3d9:IDirect3D9_GetDeviceCaps",
+      "ddraw:DirectDrawCreate",
+      "ddraw:IDirectDraw7_GetAvailableVidMem",
+      "gdi32:GetDeviceCaps",
+      "d3d9:IDirect3D9_GetAdapterDisplayMode",
+      "d3d9:IDirect3DDevice9_GetDeviceCaps"
+    ],
+    "lastSampledApi": "dsound:idirectsoundbuffer8_lock",
+    "queryStatus": [
+      0,
+      0,
+      0
+    ],
+    "installError": false,
+    "gpuWarning": false,
+    "firstPresentMs": 5375,
+    "dialogs": 0,
+    "crash": false
+  },
+  "tutorial": {
+    "outcome": "present",
+    "continuedGpu": null,
+    "samples": 113,
+    "changes": 102,
+    "colored": 108,
+    "spanMs": 136141,
+    "edge": "159.0.4402.55",
+    "vramMiB": 256,
+    "videoMemory": [
+      {
+        "totalMiB": 256,
+        "freeMiB": 256
+      }
+    ],
+    "graphicsBeforeDialog": [
+      "d3d9:Direct3DCreate9",
+      "d3d9:IDirect3D9_GetAdapterIdentifier",
+      "d3d9:IDirect3D9_GetDeviceCaps",
+      "ddraw:DirectDrawCreate",
+      "ddraw:IDirectDraw7_GetAvailableVidMem",
+      "gdi32:GetDeviceCaps",
+      "d3d9:IDirect3D9_GetAdapterDisplayMode",
+      "d3d9:IDirect3DDevice9_GetDeviceCaps"
+    ],
+    "lastSampledApi": "kernel32:ResetEvent",
+    "queryStatus": [
+      0,
+      0,
+      0
+    ],
+    "installError": false,
+    "gpuWarning": false,
+    "firstPresentMs": 5500,
+    "dialogs": 0,
+    "crash": false
+  },
+  "mainMenu": {
+    "outcome": "present",
+    "continuedGpu": null,
+    "samples": 125,
+    "changes": 119,
+    "colored": 122,
+    "spanMs": 132657,
+    "edge": "159.0.4402.55",
+    "vramMiB": 256,
+    "videoMemory": [
+      {
+        "totalMiB": 256,
+        "freeMiB": 256
+      }
+    ],
+    "graphicsBeforeDialog": [
+      "d3d9:Direct3DCreate9",
+      "d3d9:IDirect3D9_GetAdapterIdentifier",
+      "d3d9:IDirect3D9_GetDeviceCaps",
+      "ddraw:DirectDrawCreate",
+      "ddraw:IDirectDraw7_GetAvailableVidMem",
+      "gdi32:GetDeviceCaps",
+      "d3d9:IDirect3D9_GetAdapterDisplayMode",
+      "d3d9:IDirect3DDevice9_GetDeviceCaps"
+    ],
+    "lastSampledApi": "kernel32:Sleep",
+    "queryStatus": [
+      0,
+      0,
+      0
+    ],
+    "installError": false,
+    "gpuWarning": false,
+    "firstPresentMs": 5453,
+    "dialogs": 0,
+    "crash": false
+  },
+  "observations": {
+    "tutorial": {
+      "85": "pitch, player, ball, Korean instructions",
+      "97": "training radar"
+    },
+    "mainMenu": {
+      "84": "training prompt",
+      "92": "No selected after ArrowRight",
+      "104": "MATCH after Enter",
+      "116": "UEFA CHAMPIONS LEAGUE after ArrowRight"
+    }
+  }
+}

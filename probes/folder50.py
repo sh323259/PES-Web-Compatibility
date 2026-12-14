@@ -25,7 +25,7 @@ def entries(root):
 
 class FolderView(io.BytesIO):
     """Only the central directory is written to BytesIO. File data stays on disk."""
-    def __init__(self, root, exe, ram=512, *, registry=None):
+    def __init__(self, root, exe, ram=512, *, registry=None, vram_mib=None):
         super().__init__()
         self.root = Path(root).resolve(strict=True)
         self.offsets, self.parts = [], []
@@ -37,6 +37,12 @@ class FolderView(io.BytesIO):
                         emulator=dict(osVersion=dict(major=5, minor=1, build=2600, platformId=2),
                                       screenResolution=dict(width=640, height=480, bpp=32),
                                       memory=dict(ram=ram*1024**2)))
+        if vram_mib is not None:
+            if type(vram_mib) is not int or not 16 <= vram_mib <= 512:
+                raise ValueError("Expected 16 to 512 MiB of virtual video memory")
+            budget = vram_mib * 1024**2
+            manifest["emulator"]["memory"]["vram"] = budget
+            manifest["emulator"]["ddrawCaps"] = {"dwVidMemTotal": budget, "dwVidMemFree": budget}
         with zipfile.ZipFile(self, "w", allowZip64=True) as archive:
             def add(name, data, size, info=None):
                 item = zipfile.ZipInfo(name)

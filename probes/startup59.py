@@ -9,16 +9,23 @@ from install55 import GUEST, seed
 from install58 import KEY, installation
 
 
-def observe(root, setup=None, continue_gpu=False):
+def observe(root, setup=None, continue_gpu=False, *, vram_mib=256, sample_seconds=12):
     reg = seed(KEY, GUEST)
     reg["values"].append(dict(name="version", type="REG_SZ", data=installation(root)))
-    view = FolderView(root, "pes2013.exe", registry=reg)
-    result = boot50.run(view, False, 40, True, continue_gpu=continue_gpu,
-                        sample_seconds=12, session_setup=setup)
+    view = FolderView(root, "pes2013.exe", registry=reg, vram_mib=vram_mib)
+    result = boot50.run(view, False, 28+sample_seconds, True, continue_gpu=continue_gpu,
+                        sample_seconds=sample_seconds, session_setup=setup)
     run = result["runs"][0]
     events = run["events"]
     report = {k: run.get(k) for k in ("outcome", "continuedGpu", "samples", "changes", "colored", "spanMs")}
-    report.update(edge=result["edge"],
+    details = run.get("details", [])
+    first_dialog = next((d["seq"] for d in details if "dialogCall" in d), None)
+    report.update(edge=result["edge"], vramMiB=vram_mib,
+        videoMemory=[d["memory"] for d in details if "memory" in d and "graphics" in d][:8],
+        graphicsBeforeDialog=list(dict.fromkeys(
+            d["graphics"] for d in details if "graphics" in d and
+            (first_dialog is None or d["seq"] < first_dialog))),
+        lastSampledApi=next((d.get("last") for d in reversed(details) if d.get("sample")), None),
         queryStatus=[d["status"] for d in run.get("details", [])
                      if d.get("query56", {}).get("matchesCodeField")],
         installError=any("has not been installed" in e.get("text","") for e in events),
@@ -34,8 +41,13 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--port", type=int, default=5174)
     parser.add_argument("--continue-gpu", action="store_true")
+    parser.add_argument("--vram-mib", type=int, default=256, help="DirectDraw VRAM in MiB (default 256, use 64 for the previous profile)")
+    parser.add_argument("--sample-seconds", type=int, default=12)
     args = parser.parse_args()
+    if args.sample_seconds < 1:
+        parser.error("Expected a positive sampling duration")
     if not 0 < args.port < 65536:
         parser.error("Invalid port")
     boot50.ORIGIN = f"http://127.0.0.1:{args.port}"
-    print(json.dumps(observe(args.root, continue_gpu=args.continue_gpu), indent=2))
+    print(json.dumps(observe(args.root, continue_gpu=args.continue_gpu,
+                             vram_mib=args.vram_mib, sample_seconds=args.sample_seconds), indent=2))
