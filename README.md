@@ -1,8 +1,10 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-**[Phase 6.3](docs/PHASE6_3.md) · 2026-12-15**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+**[Phase 6.4](docs/PHASE6_4.md) · 2026-12-15**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
 
-실제 플레이의 워커 CPU 표본 중 동적 JIT 블록이 64.21%, v86 코어 Wasm이 20.87%였다. 같은 flagLocals 설정을 다시 요청할 때 JIT 캐시를 유지하도록 수정했다. 기본 설정은 꺼짐을 유지한다.
+SHUFPS 직접 생성을 합성 검증했다. 실제 경기 로딩에서는 관측됐지만 플레이 표본 약 36.9억 명령 중 실행은 0회였다. FPS 개선 근거가 없어 기본 실행 경로를 유지한다.
+
+[6.3](docs/PHASE6_3.md) · 실제 플레이의 워커 CPU 표본 중 동적 JIT 블록이 64.21%, v86 코어 Wasm이 20.87%였다. 같은 flagLocals 설정을 다시 요청할 때 JIT 캐시를 유지하도록 수정했다. 기본 설정은 꺼짐을 유지한다.
 
 [6.2](docs/PHASE6_2.md) · 실제 두 경기에서 프레임 시간의 93.3–93.5%가 v86 실행 구간에 있었다. 당시 JavaScript 분류에 코어 Wasm이 섞였다. 세부 비율은 6.3 재측정을 참고한다.
 

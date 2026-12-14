@@ -1,0 +1,53 @@
+--- a/src/rust/jit_instructions.rs
++++ b/src/rust/jit_instructions.rs
+@@ -269,2 +269,3 @@
+ enum SseLaneOp {
++    ShufflePs(u8),
+     /// PADDSW: signed-saturating word add.
+@@ -284,2 +285,12 @@
+     match op {
++        SseLaneOp::ShufflePs(imm) => {
++            let mut lanes = [0u8; 16];
++            for i in 0..4 {
++                let base = ((*imm >> (2 * i)) & 3) * 4 + if i < 2 { 0 } else { 16 };
++                for j in 0..4 {
++                    lanes[4 * i + j] = base + j as u8;
++                }
++            }
++            ctx.builder.shuffle_i8x16(&lanes);
++        },
+         SseLaneOp::AddSatS16 => ctx.builder.add_sat_s_i16x8(),
+@@ -5793,3 +5804,27 @@
+
++// Development experiment. Switch only while parked, then invalidate generated blocks.
++static mut SHUFFLE64: bool = false;
++static mut SHUFFLE64_EMITS: u32 = 0;
++
++#[no_mangle]
++pub extern "C" fn shuffle64_set(on: u32) {
++    unsafe { SHUFFLE64 = on != 0; }
++}
++
++#[no_mangle]
++pub extern "C" fn shuffle64_status() -> u32 {
++    unsafe { (SHUFFLE64_EMITS << 1) | SHUFFLE64 as u32 }
++}
++
++fn inline_shuffle64() -> bool {
++    unsafe {
++        if SHUFFLE64 { SHUFFLE64_EMITS = SHUFFLE64_EMITS.wrapping_add(1); }
++        SHUFFLE64
++    }
++}
++
+ pub fn instr_0FC6_reg_jit(ctx: &mut JitContext, r1: u32, r2: u32, imm8: u32) {
++    if inline_shuffle64() {
++        return sse_lane_xmm_xmm(ctx, r1, r2, SseLaneOp::ShufflePs(imm8 as u8));
++    }
+     sse_read128_xmm_xmm_imm(ctx, "instr_0FC6", r1, r2, imm8)
+@@ -5797,2 +5832,5 @@
+ pub fn instr_0FC6_mem_jit(ctx: &mut JitContext, modrm_byte: ModrmByte, r: u32, imm8: u32) {
++    if inline_shuffle64() {
++        return sse_lane_xmm_mem(ctx, modrm_byte, r, SseLaneOp::ShufflePs(imm8 as u8));
++    }
+     sse_read128_xmm_mem_imm(ctx, "instr_0FC6", modrm_byte, r, imm8)

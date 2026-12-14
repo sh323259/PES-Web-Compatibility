@@ -24,6 +24,9 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
         req = r.request
+        engine = getattr(session_setup, "engine64", None)
+        if engine and req.url.split("?")[0] == ORIGIN+"/v86.wasm":
+            return r.fulfill(path=engine, content_type="application/wasm")
         transform = getattr(session_setup, "worker63", None)
         if transform and req.url.split("?")[0] == ORIGIN+"/src/worker/emulator.worker.ts":
             response = r.fetch()

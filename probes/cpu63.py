@@ -11,28 +11,43 @@ else:
     from sample62 import Sampler
 
 
-def transform(source):
+def transform(source, *, shuffle=False, census=False):
     marker = 'v86Inner["tick_hooks_before"] = () => {'
     if source.count(marker) != 1:
         raise ValueError("Unexpected v86 worker")
-    return source.replace(marker, """
-        globalThis.__flags63 = async ({enabled, force}) => {
-            const engine = system.process.v86;
-            if (typeof enabled !== "boolean" || isPaused || hostJitMode !== "on" ||
-                cpu.wm.exports.get_jit_config(0) !== 0 || !engine.is_running())
-                throw Error("JIT mode is unavailable");
+    if census and not shuffle:
+        raise ValueError("Census requires the experimental engine")
+    keep = """
             if (!force && preemptionManager.isFlagLocalsEnabled() === enabled &&
                 cpu.wm.exports.get_jit_config(21) === +enabled) {
                 preemptionManager.setFlagLocals(enabled);
                 return "kept";
             }
+    """
+    status = "w.get_jit_config(21)"
+    update = "cpu.wm.exports.get_jit_config(21)"
+    apply = "preemptionManager.setFlagLocals(enabled, force);"
+    if shuffle:
+        keep = ""
+        status = "w.shuffle64_status() & 1, w.shuffle64_status() >>> 1"
+        update = "(cpu.wm.exports.shuffle64_status() & 1)"
+        apply = ("cpu.wm.exports.shuffle64_set(+enabled); cpu.wm.exports.jit_clear_cache_js();")
+        if census:
+            apply = "cpu.wm.exports.set_opstats(1);cpu.wm.exports.opstats_reset();" + apply
+    hook = """
+        globalThis.__flags63 = async ({enabled, force}) => {
+            const engine = system.process.v86;
+            if (typeof enabled !== "boolean" || isPaused || hostJitMode !== "on" ||
+                cpu.wm.exports.get_jit_config(0) !== 0 || !engine.is_running())
+                throw Error("JIT mode is unavailable");
+            __KEEP__
             pauseEmulator();
             try {
                 if (pendingStop) await pendingStop;
                 if (engine.is_running() || !isPaused || engine !== system.process.v86)
                     throw Error("Worker failed to park");
-                preemptionManager.setFlagLocals(enabled, force);
-                if (cpu.wm.exports.get_jit_config(21) !== +enabled) throw Error("JIT readback");
+                __APPLY__
+                if (__UPDATE__ !== +enabled) throw Error("JIT readback");
             } finally {
                 resumeEmulator();
             }
@@ -42,9 +57,12 @@ def transform(source):
             const s = system.scheduler.roundTripStats;
             const w = cpu.wm.exports;
             return [cpu.instruction_counter[0] >>> 0, s.ticks, s.realSwitch, s.selfReschedule,
-                    s.urgentTicks, s.noRunnable, w.get_jit_config(0), w.get_jit_config(21)];
+                    s.urgentTicks, s.noRunnable, w.get_jit_config(0), __STATUS__];
         };
-    """ + marker)
+    """
+    hook = (hook.replace("__KEEP__", keep).replace("__APPLY__", apply)
+            .replace("__UPDATE__", update).replace("__STATUS__", status))
+    return source.replace(marker, hook + marker)
 
 
 class Capture:
@@ -126,13 +144,13 @@ class Sampler63(Sampler):
     classify = staticmethod(classify63)
 
 
-def run(root, setup, *, port=5174, seconds=1500, preview=None):
+def run(root, setup, *, port=5174, seconds=1500, preview=None, capture_type=Capture):
     """Use probes on PYTHONPATH and pass the existing local setup adapter."""
     import match520
     folder = Path("build") / f"match-{port}"
     if any((folder / name).exists() for name in ("flags", "profile", "changes.jsonl", "cpu.jsonl")):
         raise ValueError("Use a fresh profiling folder")
-    capture = Capture(folder)
+    capture = capture_type(folder)
     sampler = None
 
     def on_page(page, sample):

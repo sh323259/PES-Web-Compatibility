@@ -1,6 +1,6 @@
-# Phase 5 잔여 문제와 6.4 JIT 블록 전환 비용 분석
+# Phase 5 잔여 문제와 6.5 JIT 블록 전환 비용 분석
 
-[6.3 결과](docs/PHASE6_3.md), [6.2 병목](docs/PHASE6_2.md), [6.1 측정](docs/PHASE6_1.md), [5.20 결과](docs/PHASE5_20.md)와 [기록](evidence/phase520.json)을 먼저 확인한다.
+[Phase 6.4](docs/PHASE6_4.md), [6.3 결과](docs/PHASE6_3.md), [6.2 병목](docs/PHASE6_2.md), [6.1 측정](docs/PHASE6_1.md), [5.20 결과](docs/PHASE5_20.md)와 [기록](evidence/phase520.json)을 먼저 확인한다.
 
 1. 경기 전 연출에서 흰색 배경만 나오는 구간의 렌더 타깃과 셰이더 상태를 3D 경기장과 비교한다. Esc 보조 기능은 비교 실험 중 끈다.
 2. 해설과 관중 음량을 게임 내에서 하나씩 변경하며 무음 구간과 출력 품질을 별도로 검증한다. 마스터리그 다음 경기와 시즌 진행도 확인한다.

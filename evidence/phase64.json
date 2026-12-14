@@ -1,0 +1,114 @@
+{
+  "engineSha256": "ed3c4009d19e2cc41d80eef599443c2c345371960fa807669dd5411b4b0b1f7d",
+  "synthetic": {
+    "immediates": 256,
+    "forms": 3,
+    "passes": 600,
+    "exitCodes": [
+      6553600,
+      6553600
+    ],
+    "emits": [
+      0,
+      1534
+    ]
+  },
+  "controls": [
+    {
+      "samples": [
+        140,
+        156
+      ],
+      "shuffle": 0,
+      "intervals": 187,
+      "ms": 16991.44,
+      "fps": 11.006,
+      "p95": 117.435,
+      "cumulativeEmits": 0
+    },
+    {
+      "samples": [
+        172,
+        188
+      ],
+      "shuffle": 1,
+      "intervals": 203,
+      "ms": 17226.11,
+      "fps": 11.784,
+      "p95": 119.345,
+      "cumulativeEmits": 0
+    },
+    {
+      "samples": [
+        204,
+        220
+      ],
+      "shuffle": 1,
+      "intervals": 195,
+      "ms": 17365.94,
+      "fps": 11.229,
+      "p95": 118.585,
+      "cumulativeEmits": 0
+    },
+    {
+      "samples": [
+        236,
+        252
+      ],
+      "shuffle": 0,
+      "intervals": 181,
+      "ms": 16951.84,
+      "fps": 10.677,
+      "p95": 118.83,
+      "cumulativeEmits": 0
+    }
+  ],
+  "profile": {
+    "samples": [
+      265,
+      277
+    ],
+    "hits": {
+      "v86Script": 38,
+      "workerScript": 530,
+      "coreWasm": 1768,
+      "other": 140,
+      "jit": 5721,
+      "program": 161,
+      "idle": 146,
+      "garbage collector": 10
+    },
+    "coreTop": [
+      [
+        "14cycle_internal",
+        632
+      ],
+      [
+        "jit_find_cache_entry_for_dynamic_chaining",
+        281
+      ]
+    ]
+  },
+  "loading": {
+    "samples": [
+      112,
+      132
+    ],
+    "counted": 5460475006,
+    "retired": 5497430262,
+    "simd": 218274646,
+    "x87": 1093203809,
+    "shufps": 3008694
+  },
+  "play": {
+    "samples": [
+      164,
+      192
+    ],
+    "counted": 3686854931,
+    "retired": 3725689939,
+    "simd": 134698481,
+    "x87": 1402484286,
+    "shufps": 0
+  }
+}
