@@ -51,6 +51,7 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
                         })), 1000);
                     }
                     globalThis.__present511++;
+                    globalThis.__frame61?.('present');
                 }
                 """
             return r.fulfill(response=response, body=body.replace(marker, before+marker+"\n"+hook, 1))
