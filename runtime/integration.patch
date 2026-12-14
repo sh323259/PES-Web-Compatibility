@@ -2325,3 +2325,43 @@ diff --git a/tools/tests/savestate-load.test.ts b/tools/tests/savestate-load.tes
 +    t.overlayState = () => "d".repeat(64) + ":v1:" + "b".repeat(64);
 +    expect(checkSavestate(t, old.bytes).overlayChanged).toBe(true);
 +});
+diff --git a/src/worker/modules/kernel32/resource.ts b/src/worker/modules/kernel32/resource.ts
+--- a/src/worker/modules/kernel32/resource.ts
++++ b/src/worker/modules/kernel32/resource.ts
+@@ -320,6 +320,18 @@
+     return null;
+ }
+
++// Windows accepts a decimal prefix after "#", including leading spaces,
++// an optional sign and trailing text. Accumulate as ULONG before the ID check.
++function resourceIdentifier(name: string): string | number {
++    if (!name.startsWith("#")) return name;
++    const match = /^#[\x01-\x20]*([+-]?)([0-9]+)/.exec(name);
++    if (!match) return name;
++    let value = 0;
++    for (const digit of match[2]) value = (value * 10 + digit.charCodeAt(0) - 48) >>> 0;
++    if (match[1] === "-") value = (-value) >>> 0;
++    return value <= 0xffff ? value : name;
++}
++
+ /**
+  * Helper to interpret lpName/lpType which can be MAKEINTRESOURCE(id) or string pointer
+  */
+@@ -333,7 +345,7 @@
+     if (value === 0) {
+         return 0; // NULL
+     }
+-    return Marshaler.readString(mem, value);
++    return resourceIdentifier(Marshaler.readString(mem, value));
+ }
+
+ function interpretResourceIdW(mem: Uint8Array, value: number): number | string {
+@@ -343,7 +355,7 @@
+     if (value === 0) {
+         return 0;
+     }
+-    return Marshaler.readWideString(mem, value);
++    return resourceIdentifier(Marshaler.readWideString(mem, value));
+ }
+
+ /**

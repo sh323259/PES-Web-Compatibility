@@ -1,11 +1,15 @@
 #requires -Version 7.4
-param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay, [switch]$Api419, [switch]$Loader420, [switch]$Loader422, [switch]$Lifetime423, [switch]$Snapshot424, [switch]$Overlay425, [switch]$Integrity426, [switch]$Preflight427, [string]$BottleShip='../bottleship-v080')
+param([switch]$Browser, [switch]$Tls, [switch]$Threads, [switch]$Integration, [switch]$Load, [switch]$Cpu, [switch]$Endurance, [switch]$Startup, [switch]$Delay, [switch]$Api419, [switch]$Loader420, [switch]$Loader422, [switch]$Lifetime423, [switch]$Snapshot424, [switch]$Overlay425, [switch]$Integrity426, [switch]$Preflight427, [switch]$Resource51, [string]$BottleShip='../bottleship-v080')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     python -m unittest discover -s tests -v
     python tools/inspect_installation.py --help | Out-Null
+    if ($Resource51) {
+        ./probes/build_resource51.ps1 -BottleShip $BottleShip
+        node probes/check_resource51.cjs ../lab
+    }
     if ($Preflight427) {
         $since427 = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
         $Integrity426 = $Overlay425 = $Snapshot424 = $Lifetime423 = $Loader422 = $Api419 = $Integration = $true
@@ -109,5 +113,5 @@ try {
         python probes/report_delay417.py
     }
     if ($Preflight427) { python probes/report_preflight427.py $since427 }
-    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay, Api419=$Api419, Loader420=$Loader420, Loader422=$Loader422, Lifetime423=$Lifetime423, Snapshot424=$Snapshot424, Overlay425=$Overlay425, Integrity426=$Integrity426, Preflight427=$Preflight427)"
+    Write-Host "Verification passed (Browser=$Browser, TLS=$Tls, Threads=$Threads, Integration=$Integration, Load=$Load, Cpu=$Cpu, Endurance=$Endurance, Startup=$Startup, Delay=$Delay, Api419=$Api419, Loader420=$Loader420, Loader422=$Loader422, Lifetime423=$Lifetime423, Snapshot424=$Snapshot424, Overlay425=$Overlay425, Integrity426=$Integrity426, Preflight427=$Preflight427, Resource51=$Resource51)"
 } finally { Pop-Location }

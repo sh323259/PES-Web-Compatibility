@@ -1,0 +1,70 @@
+{
+  "edge": "159.0.4402.55",
+  "fileCount": 99620,
+  "runs": [
+    {
+      "peMs": 4172,
+      "mapped": 12,
+      "tlsTables": 2,
+      "present": false,
+      "exitMs": 5125,
+      "code": "0xc0000005",
+      "exitEip": "0x8680",
+      "crash": true,
+      "requests": 62,
+      "responseBytes": 64965936
+    },
+    {
+      "peMs": 1625,
+      "mapped": 12,
+      "tlsTables": 2,
+      "present": false,
+      "exitMs": 2563,
+      "code": "0xc0000005",
+      "exitEip": "0x8680",
+      "crash": true,
+      "requests": 62,
+      "responseBytes": 64965936
+    },
+    {
+      "peMs": 1609,
+      "mapped": 12,
+      "tlsTables": 2,
+      "present": false,
+      "exitMs": 2578,
+      "code": "0xc0000005",
+      "exitEip": "0x8680",
+      "crash": true,
+      "requests": 62,
+      "responseBytes": 64965936
+    },
+    {
+      "peMs": 1625,
+      "mapped": 12,
+      "tlsTables": 2,
+      "present": false,
+      "exitMs": 2563,
+      "code": "0xc0000005",
+      "exitEip": "0x8680",
+      "crash": true,
+      "requests": 62,
+      "responseBytes": 64965936
+    }
+  ],
+  "fixture": [
+    10,
+    10
+  ],
+  "originalUnchanged": true,
+  "lastResource": {
+    "missingResource": "\"#1001\"",
+    "type": "\"BINARY\"",
+    "base": 268435456,
+    "numericMatch": true
+  },
+  "fault": {
+    "eip": "0x1000965d",
+    "faultAddr": "0x0",
+    "lastThunk": "kernel32:LoadResource"
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "baseline": "b1bfe2d7299488e7970e3f356c5354b88332923f",
+  "native": 5308416,
+  "before": {
+    "native": 5308416,
+    "edge": "159.0.4402.55",
+    "run": {
+      "name": "resource51",
+      "events": [
+        {
+          "stage": "pe_loaded",
+          "dll": "",
+          "api": "",
+          "ms": 2199
+        },
+        {
+          "stage": "bundle_ready",
+          "ms": 2243
+        },
+        {
+          "stage": "process_exit",
+          "code": 5356158,
+          "crashed": false,
+          "fault": null,
+          "ms": 2265
+        }
+      ],
+      "last": "pe_loaded",
+      "replies": 2,
+      "outcome": "nonzero_exit",
+      "elapsed": 2265
+    },
+    "pass": false
+  },
+  "after": {
+    "native": 5308416,
+    "edge": "159.0.4402.55",
+    "run": {
+      "name": "resource51",
+      "events": [
+        {
+          "stage": "pe_loaded",
+          "dll": "",
+          "api": "",
+          "ms": 2520
+        },
+        {
+          "stage": "bundle_ready",
+          "ms": 2565
+        },
+        {
+          "stage": "process_exit",
+          "code": 5308416,
+          "crashed": false,
+          "fault": null,
+          "ms": 2590
+        }
+      ],
+      "last": "pe_loaded",
+      "replies": 2,
+      "outcome": "nonzero_exit",
+      "elapsed": 2590
+    },
+    "pass": true
+  },
+  "boots": [
+    {
+      "trial": 1,
+      "edge": "159.0.4402.55",
+      "files": 99620,
+      "requests": 62,
+      "responseBytes": 64965936,
+      "peMs": 1718,
+      "exitMs": 2781,
+      "present": false,
+      "exit": "0xc0000005",
+      "exitEip": "0x8680",
+      "fault": {
+        "eip": "0x248a5254",
+        "faultAddr": "0x248b1000",
+        "lastThunk": "kernel32:GetCurrentProcessId"
+      },
+      "thread": 1,
+      "extraTrace": false,
+      "sequence": [
+        [
+          "map",
+          "kload",
+          "0x10000000",
+          258048
+        ],
+        [
+          "map",
+          "libpng15",
+          "0x24000000",
+          282624
+        ],
+        [
+          "map",
+          "zlib1",
+          "0x24050000",
+          139264
+        ],
+        [
+          "map",
+          "afsio",
+          "0x24080000",
+          126976
+        ],
+        [
+          "map",
+          "fserv",
+          "0x240a0000",
+          360448
+        ],
+        [
+          "map",
+          "afs2fs",
+          "0x24100000",
+          163840
+        ],
+        [
+          "map",
+          "pesjp",
+          "0x24130000",
+          7380992
+        ],
+        [
+          "map",
+          "lodmixer",
+          "0x24840000",
+          86016
+        ],
+        [
+          "map",
+          "speeder",
+          "0x24860000",
+          86016
+        ],
+        [
+          "map",
+          "sides",
+          "0x24880000",
+          69632
+        ],
+        [
+          "map",
+          "bxsdk32",
+          "0x24920000",
+          1654784
+        ],
+        [
+          "map",
+          "graphic",
+          "0x248a0000",
+          471040
+        ],
+        [
+          "map",
+          "gameplayload",
+          "0x248a0000",
+          118784
+        ]
+      ]
+    },
+    {
+      "trial": 2,
+      "edge": "159.0.4402.55",
+      "files": 99620,
+      "requests": 62,
+      "responseBytes": 64965936,
+      "peMs": 1718,
+      "exitMs": 2687,
+      "present": false,
+      "exit": "0xc0000005",
+      "exitEip": "0x8680",
+      "fault": {
+        "eip": "0x248a5254",
+        "faultAddr": "0x248b1000",
+        "lastThunk": "kernel32:GetCurrentProcessId"
+      },
+      "thread": 1,
+      "extraTrace": true,
+      "sequence": [
+        [
+          "map",
+          "kload",
+          "0x10000000",
+          258048
+        ],
+        [
+          "map",
+          "libpng15",
+          "0x24000000",
+          282624
+        ],
+        [
+          "map",
+          "zlib1",
+          "0x24050000",
+          139264
+        ],
+        [
+          "map",
+          "afsio",
+          "0x24080000",
+          126976
+        ],
+        [
+          "map",
+          "fserv",
+          "0x240a0000",
+          360448
+        ],
+        [
+          "map",
+          "afs2fs",
+          "0x24100000",
+          163840
+        ],
+        [
+          "map",
+          "pesjp",
+          "0x24130000",
+          7380992
+        ],
+        [
+          "map",
+          "lodmixer",
+          "0x24840000",
+          86016
+        ],
+        [
+          "map",
+          "speeder",
+          "0x24860000",
+          86016
+        ],
+        [
+          "map",
+          "sides",
+          "0x24880000",
+          69632
+        ],
+        [
+          "map",
+          "bxsdk32",
+          "0x24920000",
+          1654784
+        ],
+        [
+          "map",
+          "graphic",
+          "0x248a0000",
+          471040
+        ],
+        [
+          "unload",
+          "graphic.dll",
+          "0x248a0000"
+        ],
+        [
+          "unload",
+          "bxsdk32.dll",
+          "0x24920000"
+        ],
+        [
+          "found",
+          "BINARY",
+          1001
+        ],
+        [
+          "map",
+          "gameplayload",
+          "0x248a0000",
+          118784
+        ]
+      ]
+    },
+    {
+      "trial": 3,
+      "edge": "159.0.4402.55",
+      "files": 99620,
+      "requests": 62,
+      "responseBytes": 64965936,
+      "peMs": 1843,
+      "exitMs": 2922,
+      "present": false,
+      "exit": "0xc0000005",
+      "exitEip": "0x8680",
+      "fault": {
+        "eip": "0x248a5254",
+        "faultAddr": "0x248b1000",
+        "lastThunk": "kernel32:GetCurrentProcessId"
+      },
+      "thread": 1,
+      "extraTrace": true,
+      "sequence": [
+        [
+          "map",
+          "kload",
+          "0x10000000",
+          258048
+        ],
+        [
+          "map",
+          "libpng15",
+          "0x24000000",
+          282624
+        ],
+        [
+          "map",
+          "zlib1",
+          "0x24050000",
+          139264
+        ],
+        [
+          "map",
+          "afsio",
+          "0x24080000",
+          126976
+        ],
+        [
+          "map",
+          "fserv",
+          "0x240a0000",
+          360448
+        ],
+        [
+          "map",
+          "afs2fs",
+          "0x24100000",
+          163840
+        ],
+        [
+          "map",
+          "pesjp",
+          "0x24130000",
+          7380992
+        ],
+        [
+          "map",
+          "lodmixer",
+          "0x24840000",
+          86016
+        ],
+        [
+          "map",
+          "speeder",
+          "0x24860000",
+          86016
+        ],
+        [
+          "map",
+          "sides",
+          "0x24880000",
+          69632
+        ],
+        [
+          "map",
+          "bxsdk32",
+          "0x24920000",
+          1654784
+        ],
+        [
+          "map",
+          "graphic",
+          "0x248a0000",
+          471040
+        ],
+        [
+          "unload",
+          "graphic.dll",
+          "0x248a0000"
+        ],
+        [
+          "unload",
+          "bxsdk32.dll",
+          "0x24920000"
+        ],
+        [
+          "found",
+          "BINARY",
+          1001
+        ],
+        [
+          "map",
+          "gameplayload",
+          "0x248a0000",
+          118784
+        ]
+      ]
+    }
+  ]
+}

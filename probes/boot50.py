@@ -25,6 +25,8 @@ def run(view, fixture):
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
              "{module:dllNameLower,base:baseAddress,size:sizeOfImage}"),
+            ("core/module-registry.ts", "this.modules.delete(nameLower);",
+             "{unloaded:nameLower,base:mod.baseAddress,size:mod.size}"),
             ("modules/kernel32/resource.ts", 'Logger.log(LogCategory.KERNEL32, `FindResourceW: Resource ',
              "{missingResource:nameDesc,type:typeDesc,base:hModule,"
              "numericMatch:typeof resourceName==='string' && /^#[0-9]{1,5}$/.test(resourceName)"
@@ -33,7 +35,12 @@ def run(view, fixture):
             if req.url.split("?")[0] == ORIGIN+"/src/worker/"+path:
                 response=r.fetch()
                 line='console.debug("phase50 "+JSON.stringify('+fields+'));'
-                return r.fulfill(response=response,body=response.text().replace(marker,line+marker,1))
+                body=response.text().replace(marker,line+marker,1)
+                if path.endswith("/resource.ts"):
+                    found='Logger.log(LogCategory.KERNEL32, `FindResourceW: Found '
+                    trace='console.debug("phase50 "+JSON.stringify({found:nameDesc,type:typeDesc,base:hModule}));'
+                    body=body.replace(found,trace+found,1)
+                return r.fulfill(response=response,body=body)
         if req.url != ORIGIN+URL:
             if req.url.startswith(ORIGIN+"/") and "/__wgb" not in req.url:
                 return r.continue_()
