@@ -26,6 +26,7 @@ async function trial(browser,profile){
     const page=await browser.newPage();
     try{
         await page.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin+"/?game=dev"+(profile==="off"?"&jit=off":""),{waitUntil:"domcontentloaded"});
         await page.waitForFunction(()=>!!window.__BS__?.harness&&!!window.worker&&!!window.loadApp);
         await page.waitForTimeout(600);

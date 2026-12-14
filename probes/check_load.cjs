@@ -31,6 +31,7 @@ async function run() {
                 (req.url().includes("/__wgb/")&&req.method()==="GET"&&!req.headers().range)) return route.abort();
             return route.continue();
         });
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
         await page.waitForFunction(()=>typeof window.loadApp==="function"&&!!window.worker);
         const before=(await cdp.send("SystemInfo.getProcessInfo")).processInfo;

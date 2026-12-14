@@ -74,6 +74,7 @@ async function run() {
                 console.log(m.text().slice(0,220));
         });
         async function boot() {
+            await page.addInitScript({path: require.resolve("./free_cursor.js")});
             await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
             await page.waitForFunction(()=>typeof window.loadApp === "function" && !!window.worker);
             await page.mouse.click(480,360);

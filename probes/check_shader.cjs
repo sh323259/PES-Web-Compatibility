@@ -37,6 +37,7 @@ async function run() {
         const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
         await page.route("**/*", route => route.request().url().startsWith(origin + "/")
             ? route.continue() : route.abort());
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin + "/?game=dev", { waitUntil: "domcontentloaded" });
         const ready = await page.evaluate(async () =>
             crossOriginIsolated && !!(await navigator.gpu?.requestAdapter()));

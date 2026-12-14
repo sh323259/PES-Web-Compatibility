@@ -50,6 +50,7 @@ async function check(browser, preset) {
             localStorage.setItem("bottleship_touch_hint_v1","1");
             localStorage.setItem("bottleship_touch_layout_v1:default",JSON.stringify({presetId}));
         },preset);
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
         if (!await page.evaluate(async () => crossOriginIsolated && !!await navigator.gpu?.requestAdapter()))
             throw Error("Missing WebGPU or cross-origin isolation");

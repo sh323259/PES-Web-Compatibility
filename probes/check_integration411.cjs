@@ -28,6 +28,7 @@ async function cycle(page,index) {
     report.runs.push(run);
     const started=performance.now();
     const elapsed=()=>Math.round(performance.now()-started);
+    await page.addInitScript({path: require.resolve("./free_cursor.js")});
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>window.worker && typeof window.loadApp==="function");
     await page.mouse.click(480,360);

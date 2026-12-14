@@ -112,6 +112,7 @@ def run(view, fixture, seconds=75, lookup_trace=False, *, continue_gpu=False, sa
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", headless=not visible)
         ctx = browser.new_context(service_workers="block", viewport={"width":960,"height":720})
+        ctx.add_init_script(path=Path(__file__).with_name("free_cursor.js"))
         ctx.route("**/*",route)
         ctx.route_web_socket("**/*",lambda ws: ws.close())
         results["edge"] = browser.version

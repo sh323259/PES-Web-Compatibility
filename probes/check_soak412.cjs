@@ -52,6 +52,7 @@ async function launch(){
         report.events.push({boot,ms:now(),...e});
         if(e.type==="process_exit"||e.type==="error") exited=e;
     });
+    await page.addInitScript({path: require.resolve("./free_cursor.js")});
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded",timeout:30000});
     await page.waitForFunction(()=>window.worker&&typeof window.loadApp==="function",null,{timeout:30000});
     if(bundle){

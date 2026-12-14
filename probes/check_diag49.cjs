@@ -20,6 +20,7 @@ async function inspect(browser, name, lifetime=false) {
     page.on("pageerror",()=>finish("page_error"));
     try {
         await page.route("**/*",r=>r.request().url().startsWith(origin+"/") ? r.continue() : r.abort());
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded",timeout:15000});
         await page.waitForFunction(()=>!!window.worker && typeof window.loadApp==="function",null,{timeout:15000});
         await page.mouse.click(480,360);

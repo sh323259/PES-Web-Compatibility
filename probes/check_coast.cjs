@@ -41,6 +41,7 @@ async function run() {
         page.on("console",m=>{if(/Create(Vertex|Pixel)Shader |WGSL error|GPUValidationError|OutputDebugStringA/.test(m.text()))
             console.log(m.text().slice(0,250));});
         await page.route("**/*",r=>r.request().url().startsWith(origin+"/") ? r.continue() : r.abort());
+        await page.addInitScript({path: require.resolve("./free_cursor.js")});
         await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
         report.adapter=await page.evaluate(async()=>{
             const a=await navigator.gpu?.requestAdapter();

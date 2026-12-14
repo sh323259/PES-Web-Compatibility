@@ -54,6 +54,7 @@ async function startMonitor(){
         const p=await browser.newPage({viewport:{width:960,height:720}});
         await p.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
         await p.addInitScript(instruments);
+        await p.addInitScript({path: require.resolve("./free_cursor.js")});
         await p.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
         await p.waitForFunction(()=>window.worker&&typeof window.loadApp==="function");
         await p.mouse.click(480,360);

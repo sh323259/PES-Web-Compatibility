@@ -23,6 +23,7 @@ function rpc(cmd,...args) {
 }
 async function boot(context) {
     page=await context.newPage();
+    await page.addInitScript({path: require.resolve("./free_cursor.js")});
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>!!window.worker && typeof window.loadApp==="function");
     await page.mouse.click(480,360);

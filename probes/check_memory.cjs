@@ -28,6 +28,7 @@ async function cycle(context,cdp,mode,iteration) {
         if(r.status()!==206||!m||+m[3]!==size) errors.push(r.status());
         else ranges.push([+m[1],+m[2]+1]);
     });
+    await page.addInitScript({path: require.resolve("./free_cursor.js")});
     await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
     await page.waitForFunction(()=>typeof window.loadApp==="function"&&!!window.worker);
     const start=performance.now();

@@ -75,6 +75,7 @@ async function run() {
                 if(/PE load failed|fatal|uncaught|load error|bundle failed|failed to load bundle|failed to fetch|range error/i.test(m.text()))
                     console.log(m.text().slice(0,240));
             });
+            await page.addInitScript({path: require.resolve("./free_cursor.js")});
             await page.goto(origin+"/?game=dev",{waitUntil:"domcontentloaded"});
             await page.waitForFunction(()=>typeof window.loadApp==="function"&&!!window.worker);
             const before=await page.evaluate(()=>navigator.storage.estimate());
