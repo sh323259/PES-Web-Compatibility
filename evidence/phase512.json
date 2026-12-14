@@ -1,0 +1,848 @@
+{
+  "date": "2026-12-14",
+  "probeExit": {
+    "eventOnly": 3,
+    "patched": 5316608
+  },
+  "runs": [
+    {
+      "edge": "159.0.4402.55",
+      "outcome": "observer_stop",
+      "samples": 223,
+      "spanMs": 273843,
+      "vramMiB": 256,
+      "crash": false,
+      "dialogs": 0,
+      "teams": "FIN-GRE",
+      "patched": false,
+      "timeline": [
+        {
+          "sample": 105,
+          "ms": 153234,
+          "presents": 5540,
+          "calls": 2920739,
+          "thread1Instructions": 14391599340,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 110,
+          "ms": 161734,
+          "presents": 5603,
+          "calls": 4435567,
+          "thread1Instructions": 15424844615,
+          "thread1StateReasonHandles": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "sample": 140,
+          "ms": 191703,
+          "presents": 5603,
+          "calls": 22869302,
+          "thread1Instructions": 15424844615,
+          "thread1StateReasonHandles": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "sample": 220,
+          "ms": 270906,
+          "presents": 5603,
+          "calls": 70032790,
+          "thread1Instructions": 15424844615,
+          "thread1StateReasonHandles": [
+            3,
+            2,
+            1
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "sample": 106,
+          "ms": 154234,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 400
+        }
+      ],
+      "liveObservation": {
+        "waiter": 1,
+        "owner": 24,
+        "mutexDepth": [
+          8088928,
+          9548492
+        ],
+        "signalTreatedAsEvent": true
+      }
+    },
+    {
+      "edge": "159.0.4402.55",
+      "outcome": "present",
+      "samples": 1615,
+      "spanMs": 1800437,
+      "vramMiB": 256,
+      "crash": false,
+      "dialogs": 0,
+      "teams": "JOR-USA",
+      "patched": true,
+      "timeline": [
+        {
+          "sample": 420,
+          "ms": 580891,
+          "presents": 10233,
+          "calls": 7220828,
+          "thread1Instructions": 61212244913,
+          "thread1StateReasonHandles": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "sample": 425,
+          "ms": 586219,
+          "presents": 10291,
+          "calls": 7270823,
+          "thread1Instructions": 61700703268,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 430,
+          "ms": 591531,
+          "presents": 10330,
+          "calls": 7302974,
+          "thread1Instructions": 62043580338,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 445,
+          "ms": 607516,
+          "presents": 10489,
+          "calls": 7414043,
+          "thread1Instructions": 64069301276,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 485,
+          "ms": 649766,
+          "presents": 10876,
+          "calls": 7755884,
+          "thread1Instructions": 72679787106,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 1615,
+          "ms": 1800437,
+          "presents": 29306,
+          "calls": 20810012,
+          "thread1Instructions": 324347783284,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "sample": 104,
+          "ms": 152250,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 400
+        },
+        {
+          "sample": 128,
+          "ms": 184109,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 400
+        },
+        {
+          "sample": 167,
+          "ms": 224000,
+          "keys": [
+            "Enter"
+          ],
+          "holdMs": 500
+        },
+        {
+          "sample": 214,
+          "ms": 278469,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 450
+        },
+        {
+          "sample": 214,
+          "ms": 280547,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 8500
+        },
+        {
+          "sample": 227,
+          "ms": 303453,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 6500
+        },
+        {
+          "sample": 272,
+          "ms": 360234,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 380
+        },
+        {
+          "sample": 272,
+          "ms": 362812,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 10000
+        },
+        {
+          "sample": 319,
+          "ms": 425687,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 319,
+          "ms": 428656,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 4700
+        },
+        {
+          "sample": 331,
+          "ms": 446578,
+          "keys": [
+            "ArrowUp",
+            "ArrowLeft",
+            "x"
+          ],
+          "holdMs": 450
+        },
+        {
+          "sample": 331,
+          "ms": 449266,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 6700
+        },
+        {
+          "sample": 372,
+          "ms": 499656,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 372,
+          "ms": 503250,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 4200
+        },
+        {
+          "sample": 372,
+          "ms": 507828,
+          "keys": [
+            "ArrowUp",
+            "ArrowLeft",
+            "x"
+          ],
+          "holdMs": 450
+        },
+        {
+          "sample": 372,
+          "ms": 510812,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 2300
+        },
+        {
+          "sample": 385,
+          "ms": 527641,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 7400
+        },
+        {
+          "sample": 399,
+          "ms": 550328,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 250
+        },
+        {
+          "sample": 409,
+          "ms": 561422,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 409,
+          "ms": 564813,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "holdMs": 3600
+        }
+      ]
+    },
+    {
+      "edge": "159.0.4402.55",
+      "outcome": "observer_stop",
+      "samples": 396,
+      "spanMs": 641704,
+      "vramMiB": 256,
+      "crash": false,
+      "dialogs": 0,
+      "teams": "HRV-LBN",
+      "patched": true,
+      "timeline": [
+        {
+          "sample": 105,
+          "ms": 155282,
+          "presents": 5303,
+          "calls": 2568596,
+          "thread1Instructions": 14370504363,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 110,
+          "ms": 166563,
+          "presents": 5413,
+          "calls": 2642985,
+          "thread1Instructions": 15453147432,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 120,
+          "ms": 209625,
+          "presents": 5796,
+          "calls": 2955669,
+          "thread1Instructions": 18185937169,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 135,
+          "ms": 226829,
+          "presents": 5952,
+          "calls": 3069122,
+          "thread1Instructions": 21392830091,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 145,
+          "ms": 237266,
+          "presents": 6058,
+          "calls": 3157690,
+          "thread1Instructions": 23903773354,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 155,
+          "ms": 248610,
+          "presents": 6287,
+          "calls": 3250552,
+          "thread1Instructions": 25044309462,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 160,
+          "ms": 254719,
+          "presents": 6376,
+          "calls": 3297735,
+          "thread1Instructions": 25564628109,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 165,
+          "ms": 260047,
+          "presents": 6430,
+          "calls": 3337687,
+          "thread1Instructions": 26067726833,
+          "thread1StateReasonHandles": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "sample": 335,
+          "ms": 573782,
+          "presents": 10184,
+          "calls": 5939807,
+          "thread1Instructions": 56280059906,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 345,
+          "ms": 584344,
+          "presents": 10243,
+          "calls": 6005319,
+          "thread1Instructions": 57174147617,
+          "thread1StateReasonHandles": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "sample": 360,
+          "ms": 601688,
+          "presents": 10402,
+          "calls": 6129353,
+          "thread1Instructions": 60761870021,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 370,
+          "ms": 613110,
+          "presents": 10494,
+          "calls": 6202842,
+          "thread1Instructions": 62878365796,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 380,
+          "ms": 624579,
+          "presents": 10719,
+          "calls": 6287320,
+          "thread1Instructions": 63980411960,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 385,
+          "ms": 629938,
+          "presents": 10785,
+          "calls": 6336269,
+          "thread1Instructions": 64509611493,
+          "thread1StateReasonHandles": [
+            1,
+            null,
+            null
+          ]
+        },
+        {
+          "sample": 390,
+          "ms": 635282,
+          "presents": 10842,
+          "calls": 6383251,
+          "thread1Instructions": 65030886190,
+          "thread1StateReasonHandles": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "sample": 395,
+          "ms": 640625,
+          "presents": 10909,
+          "calls": 6427875,
+          "thread1Instructions": 65360424885,
+          "thread1StateReasonHandles": [
+            2,
+            null,
+            null
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "sample": 107,
+          "ms": 157282,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 450
+        },
+        {
+          "sample": 118,
+          "ms": 175063,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 450
+        },
+        {
+          "sample": 118,
+          "ms": 177235,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 10000
+        },
+        {
+          "sample": 118,
+          "ms": 187610,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 8500
+        },
+        {
+          "sample": 133,
+          "ms": 223469,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 380
+        },
+        {
+          "sample": 146,
+          "ms": 238297,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 156,
+          "ms": 249672,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 430
+        },
+        {
+          "sample": 179,
+          "ms": 275032,
+          "keys": [
+            "ArrowLeft",
+            "e"
+          ],
+          "holdMs": 9200
+        },
+        {
+          "sample": 193,
+          "ms": 299563,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 5800
+        },
+        {
+          "sample": 212,
+          "ms": 326829,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 212,
+          "ms": 330219,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "holdMs": 3600
+        },
+        {
+          "sample": 233,
+          "ms": 360891,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 280
+        },
+        {
+          "sample": 242,
+          "ms": 372219,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 242,
+          "ms": 375610,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "holdMs": 3600
+        },
+        {
+          "sample": 242,
+          "ms": 383844,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 6700
+        },
+        {
+          "sample": 249,
+          "ms": 398313,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 249,
+          "ms": 401907,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 2600
+        },
+        {
+          "sample": 258,
+          "ms": 414500,
+          "keys": [
+            "ArrowLeft"
+          ],
+          "holdMs": 2700
+        },
+        {
+          "sample": 258,
+          "ms": 417563,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 8100
+        },
+        {
+          "sample": 281,
+          "ms": 450516,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 380
+        },
+        {
+          "sample": 293,
+          "ms": 463844,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 293,
+          "ms": 467219,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "holdMs": 3600
+        },
+        {
+          "sample": 293,
+          "ms": 477360,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 6600
+        },
+        {
+          "sample": 310,
+          "ms": 502547,
+          "keys": [
+            "ArrowLeft",
+            "x"
+          ],
+          "holdMs": 400
+        },
+        {
+          "sample": 310,
+          "ms": 505188,
+          "keys": [
+            "ArrowRight",
+            "e"
+          ],
+          "holdMs": 9100
+        },
+        {
+          "sample": 319,
+          "ms": 524079,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 319,
+          "ms": 527454,
+          "keys": [
+            "ArrowRight",
+            "ArrowUp"
+          ],
+          "holdMs": 3600
+        },
+        {
+          "sample": 319,
+          "ms": 536985,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 9500
+        },
+        {
+          "sample": 333,
+          "ms": 562079,
+          "keys": [
+            "w"
+          ],
+          "holdMs": 9000
+        },
+        {
+          "sample": 347,
+          "ms": 586469,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 359,
+          "ms": 599954,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 367,
+          "ms": 609063,
+          "keys": [
+            "Escape"
+          ],
+          "holdMs": 350
+        },
+        {
+          "sample": 379,
+          "ms": 622672,
+          "keys": [
+            "x"
+          ],
+          "holdMs": 470
+        }
+      ],
+      "visualChecks": [
+        {
+          "goal": "own",
+          "center": 147,
+          "restart": 156,
+          "score": "0-1",
+          "clock": {
+            "159": "1:30",
+            "162": "1:46"
+          }
+        },
+        {
+          "goal": "opponent",
+          "celebration": 336,
+          "center": 369,
+          "restart": 379,
+          "score": "0-2",
+          "clock": {
+            "381": "19:07",
+            "387": "19:44",
+            "393": "20:18"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1089,7 +1089,7 @@ index 46d3514..65a750f 100644
                      } else if (kernelObj?.kind === 'mutex') {
                          hypercallDataManager.unregisterMutexMirror(hObject);
 diff --git a/src/worker/modules/kernel32/sync.ts b/src/worker/modules/kernel32/sync.ts
-index 9c6ebe3..0cf6e24 100644
+index 9c6ebe3..e76b7cc 100644
 --- a/src/worker/modules/kernel32/sync.ts
 +++ b/src/worker/modules/kernel32/sync.ts
 @@ -263,9 +263,24 @@ export function deliverPendingApcs(
@@ -1118,7 +1118,28 @@ index 9c6ebe3..0cf6e24 100644
      const timerQueueHandles = new Set<number>();
      const timerQueueTimers = new Map<number, { queue: number; wheelId: number | null; periodMs: number; callback: number; parameter: number }>();
      const registeredWaits = new Set<number>();
-@@ -1808,6 +1823,12 @@ const syncModule = (() => {
+@@ -1605,7 +1620,19 @@ const syncModule = (() => {
+         const cpu = system.process?.v86?.cpu || system.process?.v86?.v86?.cpu;
+         if (!cpu) return WAIT_FAILED;
+
+-        if (!sched.setEvent(hObjectToSignal)) {
++        // Release exactly one acquisition, including for recursive mutexes.
++        const signal = system.resourceProvider.getKernelObject(hObjectToSignal);
++        if (signal?.kind === 'mutex') {
++            if (!sched.releaseMutex(hObjectToSignal)) {
++                sched.setLastError(288); // ERROR_NOT_OWNER
++                return WAIT_FAILED;
++            }
++        } else if (signal?.kind === 'semaphore') {
++            if (!sched.releaseSemaphore(hObjectToSignal, 1).ok) {
++                sched.setLastError(298); // ERROR_TOO_MANY_POSTS
++                return WAIT_FAILED;
++            }
++        } else if (!sched.setEvent(hObjectToSignal)) {
+             sched.setLastError(6); // ERROR_INVALID_HANDLE
+             return WAIT_FAILED;
+         }
+@@ -1808,6 +1835,12 @@ const syncModule = (() => {
 
      exports['CreateWaitableTimerW'] = exports['CreateWaitableTimerA'];
 
