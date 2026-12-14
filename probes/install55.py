@@ -46,7 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=5174)
     parser.add_argument("--root", type=Path)
-    parser.add_argument("--record", choices=["local", "repeat", "phase56", "phase56repeat"], default="local")
+    parser.add_argument("--record", choices=["local", "repeat", "phase56", "phase56repeat", "phase57", "phase57repeat"], default="local")
     args = parser.parse_args()
     if not 0 < args.port < 65536:
         parser.error("Invalid port")

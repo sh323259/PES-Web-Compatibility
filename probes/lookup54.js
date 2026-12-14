@@ -31,12 +31,25 @@ if (/^user32:MessageBox[AW]$/.test(thunkName)) {
     const explicitWow = open ? key.includes("\\wow6432node\\") : undefined;
     const viewFlags = api.startsWith("RegOpenKeyEx") ? args54[3] & 0x300 : undefined;
     const guestRoot = api.startsWith("SetCurrentDirectory") ? key === "c:\\" : undefined;
+    // Classify in the worker. Never return unknown names, payloads or guest handles.
+    const category57 = !query56 ? undefined :
+        target !== "other" ? "installation" :
+        /^(language|lang|locale|region|country|codepage)$/.test(key) ? "locale" :
+        /^(datadir|datapath|installlocation|savepath|gamepath|exepath)$/.test(key) ? "directory" :
+        /serial|license|activation|registration|auth|productid|key|code|pid/.test(key) ? "restricted" : "unknown";
+    let guest57;
+    if (open && hive === "HKLM" && target === "install-subkey") {
+        const registry = System.getInstance().registry;
+        const values = registry.mergedValues(registry.guestKey(hive, key));
+        guest57 = {installdir: values?.get("installdir")?.type ?? null,
+                   version: values?.get("version")?.type ?? null};
+    }
     const seq = this.thunkCount;
     const report54 = (r, asyncCall = false) => {
         const code = (r?.value ?? r) >>> 0;
         const failed = reg ? code !== 0 : /^(CreateFile|FindFirstFile|GetFileAttributes[AW])/.test(api)
             ? code === 0xffffffff : !code;
-        console.debug("phase50 "+JSON.stringify({lookup:api,seq,query56,hive,target,explicitWow,viewFlags,guestRoot,failed,
+        console.debug("phase50 "+JSON.stringify({lookup:api,seq,query56,category57,guest57,hive,target,explicitWow,viewFlags,guestRoot,failed,
             status:reg ? code : failed ? (asyncCall ? null : this.cachedScheduler?.getLastError()) : 0}));
     };
     if (result?.then) result.then(r => report54(r, true),()=>{});

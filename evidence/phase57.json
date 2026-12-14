@@ -1,0 +1,62 @@
+{
+  "host32": {
+    "installdir": "REG_SZ",
+    "version": "REG_SZ"
+  },
+  "runs": [
+    {
+      "edge": "159.0.4402.55",
+      "lookups": [
+        {
+          "openSeq": 2611,
+          "guest": {
+            "installdir": "REG_SZ",
+            "version": null
+          },
+          "category": "installation",
+          "status": 0
+        },
+        {
+          "openSeq": 2658,
+          "guest": {
+            "installdir": "REG_SZ",
+            "version": null
+          },
+          "category": "unknown",
+          "status": 2
+        }
+      ],
+      "dialogMs": [
+        3343
+      ],
+      "present": false
+    },
+    {
+      "edge": "159.0.4402.55",
+      "lookups": [
+        {
+          "openSeq": 2611,
+          "guest": {
+            "installdir": "REG_SZ",
+            "version": null
+          },
+          "category": "installation",
+          "status": 0
+        },
+        {
+          "openSeq": 2658,
+          "guest": {
+            "installdir": "REG_SZ",
+            "version": null
+          },
+          "category": "restricted",
+          "status": 2
+        }
+      ],
+      "dialogMs": [
+        3391
+      ],
+      "present": false
+    }
+  ]
+}
