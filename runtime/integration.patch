@@ -2365,3 +2365,18 @@ diff --git a/src/worker/modules/kernel32/resource.ts b/src/worker/modules/kernel
  }
 
  /**
+diff --git a/src/worker/core/pe-loader.ts b/src/worker/core/pe-loader.ts
+--- a/src/worker/core/pe-loader.ts
++++ b/src/worker/core/pe-loader.ts
+@@ -886,4 +886,11 @@
+                 // records of images nobody has loaded for a while — drop those first.
+                 this.dropStaleImageRegions(addressSpace, baseAddress, sizeOfImage, dllPath);
+                 addressSpace.mapRegion(baseAddress, sizeOfImage, "rwx", "ROM", "PELoader", "dll");
++                // FreeLibrary leaves old PTEs behind even when chooseDllBase
++                // already dropped the old region records. Match the new mapping
++                // before imports or TLS, excluding allocation granularity padding.
++                const pt = system.process?.pageTableManager;
++                if (pt?.isPagingEnabled() && !pt.isRangeAccessible(baseAddress, sizeOfImage, true)) {
++                    pt.setProtection(baseAddress, sizeOfImage, 0x40 /* PAGE_EXECUTE_READWRITE */);
++                }
+             }

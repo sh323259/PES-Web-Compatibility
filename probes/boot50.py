@@ -16,7 +16,7 @@ ORIGIN = "http://127.0.0.1:5174"
 URL = "/__wgb/?path=memory50.wgb"
 
 
-def run(view, fixture):
+def run(view, fixture, seconds=75):
     results = dict(files=view.count, size=view.size, runs=[])
     tag = chr(34)+secrets.token_hex(16)+chr(34)
     def route(r):
@@ -24,7 +24,12 @@ def run(view, fixture):
         # Session-only diagnostics in the trusted Vite development modules.
         for path, marker, fields in [
             ("core/pe-loader.ts", 'Logger.startupTrace("dll_mapped", dllNameLower);',
-             "{module:dllNameLower,base:baseAddress,size:sizeOfImage}"),
+             "{module:dllNameLower,base:baseAddress,size:sizeOfImage,"
+             "blocked:(()=>{const pt=system.process?.pageTableManager;"
+             "if(!pt?.isPagingEnabled())return null;const pages=[];"
+             "for(let i=0;i<sizeOfImage;i+=4096){const addr=baseAddress+i;"
+             "if(!pt.isRangeAccessible(addr,1,true))pages.push([i,pt.isRangeAccessible(addr,1)]);}"
+             "return pages;})()}"),
             ("core/module-registry.ts", "this.modules.delete(nameLower);",
              "{unloaded:nameLower,base:mod.baseAddress,size:mod.size}"),
             ("modules/kernel32/resource.ts", 'Logger.log(LogCategory.KERNEL32, `FindResourceW: Resource ',
@@ -96,7 +101,7 @@ def run(view, fixture):
               void window.loadApp(url);
             }""",URL)
             record["outcome"]="timeout"
-            while time.monotonic()-start < 75:
+            while time.monotonic()-start < seconds:
                 page.wait_for_timeout(300)
                 stages = [e["stage"] for e in events]
                 if "process_exit" in stages or "error" in stages:
@@ -135,13 +140,19 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--root",type=Path)
     parser.add_argument("--exe",default="pes2013.exe")
+    parser.add_argument("--seconds",type=int,default=75)
+    parser.add_argument("--port",type=int,default=5174)
     args=parser.parse_args()
+    if not 1 <= args.port <= 65535 or args.seconds <= 0:
+        parser.error("Invalid port or duration")
+    global ORIGIN
+    ORIGIN = f"http://127.0.0.1:{args.port}"
     out=Path("build/phase50")
     out.mkdir(parents=True,exist_ok=True)
     if args.root:
         if out.resolve().is_relative_to(args.root.resolve()):
             raise ValueError("Keep logs outside installation")
-        result=run(FolderView(args.root,args.exe),False)
+        result=run(FolderView(args.root,args.exe),False,args.seconds)
         dest=out/"local.json"
     else:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,77 @@
+[
+  {
+    "run": "baseline",
+    "edge": "159.0.4402.55",
+    "secondsLimit": 18,
+    "oldBase": "0x248a0000",
+    "newBase": "0x248a0000",
+    "blockedPages": 25,
+    "dataWritable": false,
+    "maps": 13,
+    "present": false,
+    "outcome": "crash",
+    "last": {
+      "stage": "process_exit",
+      "errorCode": 3,
+      "address": 613093376,
+      "faults": [
+        {
+          "eip": "0x248a5254",
+          "faultAddr": "0x248b1000",
+          "lastThunk": "kernel32:GetCurrentProcessId"
+        }
+      ]
+    }
+  },
+  {
+    "run": "after1",
+    "edge": "159.0.4402.55",
+    "secondsLimit": 16,
+    "oldBase": "0x248a0000",
+    "newBase": "0x248a0000",
+    "blockedPages": 0,
+    "dataWritable": true,
+    "maps": 14,
+    "present": false,
+    "outcome": "timeout",
+    "last": {
+      "stage": "unimplemented",
+      "dll": "userenv",
+      "api": "GetUserProfileDirectoryA"
+    }
+  },
+  {
+    "run": "after2",
+    "edge": "159.0.4402.55",
+    "secondsLimit": 16,
+    "oldBase": "0x248a0000",
+    "newBase": "0x248a0000",
+    "blockedPages": 0,
+    "dataWritable": true,
+    "maps": 14,
+    "present": false,
+    "outcome": "timeout",
+    "last": {
+      "stage": "unimplemented",
+      "dll": "userenv",
+      "api": "GetUserProfileDirectoryA"
+    }
+  },
+  {
+    "run": "after3",
+    "edge": "159.0.4402.55",
+    "secondsLimit": 16,
+    "oldBase": "0x248a0000",
+    "newBase": "0x248a0000",
+    "blockedPages": 0,
+    "dataWritable": true,
+    "maps": 14,
+    "present": false,
+    "outcome": "timeout",
+    "last": {
+      "stage": "unimplemented",
+      "dll": "userenv",
+      "api": "GetUserProfileDirectoryA"
+    }
+  }
+]
