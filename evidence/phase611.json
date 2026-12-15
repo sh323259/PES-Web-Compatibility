@@ -1,0 +1,678 @@
+{
+  "menu": {
+    "32": {
+      "action": "record",
+      "ms": 13.860000014305115,
+      "initial": {
+        "units": 0,
+        "alive": 0,
+        "evicted": 0,
+        "entries": 0,
+        "enteredUnits": 0
+      }
+    },
+    "48": {
+      "action": "prepare",
+      "capture": {
+        "armed": true,
+        "mode": "all",
+        "modules": 149,
+        "bytes": 16951245,
+        "dropped": 0,
+        "maxPages": 384
+      },
+      "snapshot": {
+        "units": 128,
+        "skipped": 2
+      },
+      "prepared": 128,
+      "ms": 87.41999995708466,
+      "initial": {
+        "units": 128,
+        "alive": 0,
+        "evicted": 0,
+        "entries": 0,
+        "enteredUnits": 0
+      }
+    },
+    "52": {
+      "action": "hybrid",
+      "registered": 128,
+      "refused": {},
+      "ms": 13.735000014305115,
+      "initial": {
+        "units": 128,
+        "alive": 128,
+        "evicted": 0,
+        "entries": 0,
+        "enteredUnits": 0
+      }
+    },
+    "56": {
+      "units": 128,
+      "alive": 128,
+      "evicted": 0,
+      "entries": 40614888,
+      "enteredUnits": 112
+    },
+    "68": {
+      "action": "reject",
+      "registered": 127,
+      "refused": {
+        "content-mismatch": 1
+      },
+      "ms": 9.915000021457672,
+      "initial": {
+        "units": 128,
+        "alive": 127,
+        "evicted": 0,
+        "entries": 0,
+        "enteredUnits": 0
+      }
+    },
+    "72": {
+      "units": 128,
+      "alive": 123,
+      "evicted": 4,
+      "entries": 12370360,
+      "enteredUnits": 95
+    }
+  },
+  "followup": {
+    "frame": {
+      "samples": [
+        268,
+        296
+      ],
+      "flags": 0,
+      "intervals": 246,
+      "ms": 30718.11,
+      "fps": 8.008,
+      "p95": 173.795,
+      "maxMs": 206.29,
+      "over100": 209,
+      "instructions": 4962588118,
+      "ticks": 42543,
+      "switches": 30956,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 161.553,
+      "perTick": 116648.8,
+      "perFrame": 20173122,
+      "switchesPerFrame": 125.84,
+      "forced": 0,
+      "timers": 16911,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "end": {
+      "units": 215,
+      "alive": 155,
+      "evicted": 60,
+      "entries": 108126325,
+      "enteredUnits": 155
+    },
+    "jit": {
+      "submitted": 97,
+      "bytes": 12949695,
+      "submitMs": 5.96,
+      "resolved": 97,
+      "latencyMs": 169.985,
+      "failed": 0
+    }
+  },
+  "capture": {
+    "action": "record",
+    "ms": 26.615000009536743,
+    "initial": {
+      "units": 0,
+      "alive": 0,
+      "evicted": 0,
+      "entries": 0,
+      "enteredUnits": 0
+    }
+  },
+  "prepare": {
+    "action": "prepare",
+    "capture": {
+      "armed": true,
+      "mode": "all",
+      "modules": 222,
+      "bytes": 19884522,
+      "dropped": 0,
+      "maxPages": 384
+    },
+    "snapshot": {
+      "units": 215,
+      "skipped": 1
+    },
+    "prepared": 215,
+    "ms": 52.00499999523163,
+    "initial": {
+      "units": 215,
+      "alive": 0,
+      "evicted": 0,
+      "entries": 0,
+      "enteredUnits": 0
+    }
+  },
+  "runs": [
+    {
+      "start": 180,
+      "reset": {
+        "action": "jit",
+        "ms": 8.715000033378601,
+        "initial": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 0,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "early": {
+        "frame": {
+          "samples": [
+            180,
+            184
+          ],
+          "flags": 0,
+          "intervals": 12,
+          "ms": 4214.5,
+          "fps": 2.847,
+          "p95": 647.975,
+          "maxMs": 647.975,
+          "over100": 12,
+          "instructions": 329818361,
+          "ticks": 3258,
+          "switches": 3202,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 78.258,
+          "perTick": 101233.4,
+          "perFrame": 27484863,
+          "switchesPerFrame": 266.83,
+          "forced": 0,
+          "timers": 1901,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 105,
+          "bytes": 12414603,
+          "submitMs": 11.59,
+          "resolved": 105,
+          "latencyMs": 311.19,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 0,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "later": {
+        "frame": {
+          "samples": [
+            184,
+            192
+          ],
+          "flags": 0,
+          "intervals": 58,
+          "ms": 8661.08,
+          "fps": 6.697,
+          "p95": 208.13,
+          "maxMs": 230.945,
+          "over100": 57,
+          "instructions": 1364565898,
+          "ticks": 11563,
+          "switches": 8554,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 157.551,
+          "perTick": 118011.4,
+          "perFrame": 23526998,
+          "switchesPerFrame": 147.48,
+          "forced": 0,
+          "timers": 4674,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 93,
+          "bytes": 5925574,
+          "submitMs": 4.805,
+          "resolved": 93,
+          "latencyMs": 149.78,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 0,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      }
+    },
+    {
+      "start": 196,
+      "reset": {
+        "action": "hybrid",
+        "registered": 215,
+        "refused": {},
+        "ms": 13.5799999833107,
+        "initial": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "early": {
+        "frame": {
+          "samples": [
+            196,
+            200
+          ],
+          "flags": 0,
+          "intervals": 35,
+          "ms": 4217.225,
+          "fps": 8.299,
+          "p95": 140.055,
+          "maxMs": 149.695,
+          "over100": 35,
+          "instructions": 804030551,
+          "ticks": 6445,
+          "switches": 4401,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 190.654,
+          "perTick": 124752.6,
+          "perFrame": 22972301,
+          "switchesPerFrame": 125.74,
+          "forced": 0,
+          "timers": 2381,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 7,
+          "bytes": 108438,
+          "submitMs": 0.22,
+          "resolved": 7,
+          "latencyMs": 6.27,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 24020691,
+          "enteredUnits": 214
+        }
+      },
+      "later": {
+        "frame": {
+          "samples": [
+            200,
+            208
+          ],
+          "flags": 0,
+          "intervals": 71,
+          "ms": 8494.75,
+          "fps": 8.358,
+          "p95": 145.38,
+          "maxMs": 162.47,
+          "over100": 65,
+          "instructions": 1649501306,
+          "ticks": 13062,
+          "switches": 8876,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 194.179,
+          "perTick": 126282.4,
+          "perFrame": 23232413,
+          "switchesPerFrame": 125.01,
+          "forced": 0,
+          "timers": 4805,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 7,
+          "bytes": 300804,
+          "submitMs": 0.26,
+          "resolved": 7,
+          "latencyMs": 7.075,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 73141341,
+          "enteredUnits": 214
+        }
+      }
+    },
+    {
+      "start": 212,
+      "reset": {
+        "action": "hybrid",
+        "registered": 215,
+        "refused": {},
+        "ms": 14.9549999833107,
+        "initial": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "early": {
+        "frame": {
+          "samples": [
+            212,
+            216
+          ],
+          "flags": 0,
+          "intervals": 35,
+          "ms": 4274.635,
+          "fps": 8.188,
+          "p95": 156.505,
+          "maxMs": 161.44,
+          "over100": 31,
+          "instructions": 790671214,
+          "ticks": 6459,
+          "switches": 4520,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 184.968,
+          "perTick": 122413.9,
+          "perFrame": 22590606,
+          "switchesPerFrame": 129.14,
+          "forced": 0,
+          "timers": 2405,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 7,
+          "bytes": 121069,
+          "submitMs": 0.27,
+          "resolved": 7,
+          "latencyMs": 6.41,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 23293435,
+          "enteredUnits": 214
+        }
+      },
+      "later": {
+        "frame": {
+          "samples": [
+            216,
+            224
+          ],
+          "flags": 0,
+          "intervals": 61,
+          "ms": 8569.09,
+          "fps": 7.119,
+          "p95": 178.135,
+          "maxMs": 182.615,
+          "over100": 59,
+          "instructions": 1377222140,
+          "ticks": 11820,
+          "switches": 8631,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 160.72,
+          "perTick": 116516.3,
+          "perFrame": 22577412,
+          "switchesPerFrame": 141.49,
+          "forced": 0,
+          "timers": 4686,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 0,
+          "bytes": 0,
+          "submitMs": 0.0,
+          "resolved": 0,
+          "latencyMs": 0.0,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 215,
+          "evicted": 0,
+          "entries": 64277527,
+          "enteredUnits": 214
+        }
+      }
+    },
+    {
+      "start": 228,
+      "reset": {
+        "action": "jit",
+        "ms": 5.060000002384186,
+        "initial": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 215,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "early": {
+        "frame": {
+          "samples": [
+            228,
+            232
+          ],
+          "flags": 0,
+          "intervals": 9,
+          "ms": 4146.55,
+          "fps": 2.17,
+          "p95": 1270.5,
+          "maxMs": 1270.5,
+          "over100": 9,
+          "instructions": 276697921,
+          "ticks": 2575,
+          "switches": 2523,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 66.73,
+          "perTick": 107455.5,
+          "perFrame": 30744213,
+          "switchesPerFrame": 280.33,
+          "forced": 0,
+          "timers": 1565,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 98,
+          "bytes": 12094452,
+          "submitMs": 7.585,
+          "resolved": 97,
+          "latencyMs": 232.06,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 215,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      },
+      "later": {
+        "frame": {
+          "samples": [
+            232,
+            240
+          ],
+          "flags": 0,
+          "intervals": 62,
+          "ms": 8585.77,
+          "fps": 7.221,
+          "p95": 191.94,
+          "maxMs": 228.735,
+          "over100": 57,
+          "instructions": 1452543289,
+          "ticks": 12159,
+          "switches": 8665,
+          "selfReschedule": 0,
+          "urgentTicks": 0,
+          "noRunnable": 0,
+          "mips": 169.18,
+          "perTick": 119462.4,
+          "perFrame": 23428118,
+          "switchesPerFrame": 139.76,
+          "forced": 0,
+          "timers": 4716,
+          "missedWait": 0,
+          "urgentNoReady": 0,
+          "quantumMs": 16
+        },
+        "jit": {
+          "submitted": 102,
+          "bytes": 6063648,
+          "submitMs": 4.26,
+          "resolved": 103,
+          "latencyMs": 147.09,
+          "failed": 0
+        },
+        "live": {
+          "units": 215,
+          "alive": 0,
+          "evicted": 215,
+          "entries": 0,
+          "enteredUnits": 0
+        }
+      }
+    }
+  ],
+  "totals": {
+    "early": {
+      "jit": {
+        "fps": 2.512,
+        "mips": 72.541,
+        "maxMs": 1270.5,
+        "submitted": 203
+      },
+      "hybrid": {
+        "fps": 8.243,
+        "mips": 187.792,
+        "maxMs": 161.44,
+        "submitted": 14
+      }
+    },
+    "later": {
+      "jit": {
+        "fps": 6.958,
+        "mips": 163.341,
+        "maxMs": 230.945,
+        "submitted": 195
+      },
+      "hybrid": {
+        "fps": 7.736,
+        "mips": 177.376,
+        "maxMs": 182.615,
+        "submitted": 7
+      }
+    }
+  },
+  "play": {
+    "reset": {
+      "action": "hybrid",
+      "registered": 215,
+      "refused": {},
+      "ms": 11.959999978542328,
+      "initial": {
+        "units": 215,
+        "alive": 215,
+        "evicted": 0,
+        "entries": 0,
+        "enteredUnits": 0
+      }
+    },
+    "start": {
+      "units": 215,
+      "alive": 194,
+      "evicted": 21,
+      "entries": 36982361,
+      "enteredUnits": 194
+    },
+    "end": {
+      "units": 215,
+      "alive": 172,
+      "evicted": 43,
+      "entries": 63034576,
+      "enteredUnits": 172
+    },
+    "frame": {
+      "samples": [
+        252,
+        268
+      ],
+      "flags": 0,
+      "intervals": 110,
+      "ms": 17565.31,
+      "fps": 6.262,
+      "p95": 232.845,
+      "maxMs": 355.215,
+      "over100": 107,
+      "instructions": 2841108728,
+      "ticks": 22343,
+      "switches": 16637,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 161.745,
+      "perTick": 127158.8,
+      "perFrame": 25828261,
+      "switchesPerFrame": 151.25,
+      "forced": 0,
+      "timers": 9182,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "jit": {
+      "submitted": 130,
+      "bytes": 19686006,
+      "submitMs": 8.905,
+      "resolved": 130,
+      "latencyMs": 292.3,
+      "failed": 0
+    }
+  }
+}
