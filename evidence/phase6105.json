@@ -1,0 +1,361 @@
+{
+  "timing": [
+    {
+      "mode": 0,
+      "sites": [
+        0,
+        0
+      ],
+      "samples": [
+        152,
+        160
+      ],
+      "flags": 0,
+      "intervals": 74,
+      "ms": 8596.565,
+      "fps": 8.608,
+      "p95": 146.57,
+      "maxMs": 154.71,
+      "over100": 62,
+      "instructions": 1673180920,
+      "ticks": 13045,
+      "switches": 9011,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 194.634,
+      "perTick": 128262.2,
+      "perFrame": 22610553,
+      "switchesPerFrame": 121.77,
+      "forced": 0,
+      "timers": 4838,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 1,
+      "sites": [
+        11768,
+        0
+      ],
+      "samples": [
+        172,
+        180
+      ],
+      "flags": 0,
+      "intervals": 75,
+      "ms": 8595.415,
+      "fps": 8.726,
+      "p95": 153.225,
+      "maxMs": 160.42,
+      "over100": 57,
+      "instructions": 1695536550,
+      "ticks": 13283,
+      "switches": 9006,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 197.261,
+      "perTick": 127647.1,
+      "perFrame": 22607154,
+      "switchesPerFrame": 120.08,
+      "forced": 0,
+      "timers": 4834,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 3,
+      "sites": [
+        12404,
+        196
+      ],
+      "samples": [
+        192,
+        200
+      ],
+      "flags": 0,
+      "intervals": 67,
+      "ms": 8675.35,
+      "fps": 7.723,
+      "p95": 161.6,
+      "maxMs": 200.025,
+      "over100": 60,
+      "instructions": 1570251318,
+      "ticks": 12913,
+      "switches": 8953,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 181.001,
+      "perTick": 121602.4,
+      "perFrame": 23436587,
+      "switchesPerFrame": 133.63,
+      "forced": 0,
+      "timers": 4846,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 2,
+      "sites": [
+        0,
+        198
+      ],
+      "samples": [
+        212,
+        220
+      ],
+      "flags": 0,
+      "intervals": 63,
+      "ms": 8582.39,
+      "fps": 7.341,
+      "p95": 168.085,
+      "maxMs": 203.02,
+      "over100": 60,
+      "instructions": 1477443044,
+      "ticks": 12211,
+      "switches": 8776,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 172.148,
+      "perTick": 120992.8,
+      "perFrame": 23451477,
+      "switchesPerFrame": 139.3,
+      "forced": 0,
+      "timers": 4728,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 2,
+      "sites": [
+        0,
+        184
+      ],
+      "samples": [
+        232,
+        240
+      ],
+      "flags": 0,
+      "intervals": 60,
+      "ms": 9209.705,
+      "fps": 6.515,
+      "p95": 179.835,
+      "maxMs": 720.73,
+      "over100": 59,
+      "instructions": 1399441081,
+      "ticks": 11927,
+      "switches": 8867,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 151.953,
+      "perTick": 117333.9,
+      "perFrame": 23324018,
+      "switchesPerFrame": 147.78,
+      "forced": 0,
+      "timers": 4840,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 3,
+      "sites": [
+        11014,
+        188
+      ],
+      "samples": [
+        252,
+        260
+      ],
+      "flags": 0,
+      "intervals": 76,
+      "ms": 8578.395,
+      "fps": 8.859,
+      "p95": 154.44,
+      "maxMs": 172.18,
+      "over100": 57,
+      "instructions": 1725373500,
+      "ticks": 13391,
+      "switches": 8998,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 201.13,
+      "perTick": 128845.8,
+      "perFrame": 22702283,
+      "switchesPerFrame": 118.39,
+      "forced": 0,
+      "timers": 4875,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 1,
+      "sites": [
+        10484,
+        0
+      ],
+      "samples": [
+        272,
+        280
+      ],
+      "flags": 0,
+      "intervals": 79,
+      "ms": 8567.425,
+      "fps": 9.221,
+      "p95": 128.93,
+      "maxMs": 140.93,
+      "over100": 57,
+      "instructions": 1807092910,
+      "ticks": 13609,
+      "switches": 9167,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 210.926,
+      "perTick": 132786.6,
+      "perFrame": 22874594,
+      "switchesPerFrame": 116.04,
+      "forced": 0,
+      "timers": 4854,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "mode": 0,
+      "sites": [
+        0,
+        0
+      ],
+      "samples": [
+        292,
+        300
+      ],
+      "flags": 0,
+      "intervals": 79,
+      "ms": 8530.19,
+      "fps": 9.261,
+      "p95": 143.515,
+      "maxMs": 148.855,
+      "over100": 54,
+      "instructions": 1803358588,
+      "ticks": 13727,
+      "switches": 9134,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 211.409,
+      "perTick": 131373.1,
+      "perFrame": 22827324,
+      "switchesPerFrame": 115.62,
+      "forced": 0,
+      "timers": 4895,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    }
+  ],
+  "totals": {
+    "0": {
+      "fps": 8.9334,
+      "mips": 202.9888,
+      "perFrame": 22722480,
+      "intervals": 153
+    },
+    "1": {
+      "fps": 8.9729,
+      "mips": 204.0822,
+      "perFrame": 22744347,
+      "intervals": 154
+    },
+    "2": {
+      "fps": 6.9132,
+      "mips": 161.6945,
+      "perFrame": 23389302,
+      "intervals": 123
+    },
+    "3": {
+      "fps": 8.2881,
+      "mips": 191.0092,
+      "perFrame": 23046327,
+      "intervals": 143
+    }
+  },
+  "playCheck": {
+    "mode": 3,
+    "samples": [
+      320,
+      332
+    ],
+    "flags": 0,
+    "intervals": 102,
+    "ms": 13472.285,
+    "fps": 7.571,
+    "p95": 183.4,
+    "maxMs": 868.535,
+    "over100": 84,
+    "instructions": 2533268124,
+    "ticks": 18983,
+    "switches": 13191,
+    "selfReschedule": 0,
+    "urgentTicks": 0,
+    "noRunnable": 0,
+    "mips": 188.036,
+    "perTick": 133449.3,
+    "perFrame": 24835962,
+    "switchesPerFrame": 129.32,
+    "forced": 0,
+    "timers": 7058,
+    "missedWait": 0,
+    "urgentNoReady": 0,
+    "quantumMs": 16
+  },
+  "synthetic": [
+    {
+      "mode": 0,
+      "checksum": 690946181,
+      "sites": [
+        0,
+        0
+      ],
+      "iterations": 160000
+    },
+    {
+      "mode": 1,
+      "checksum": 690946181,
+      "sites": [
+        6,
+        0
+      ],
+      "iterations": 160000
+    },
+    {
+      "mode": 2,
+      "checksum": 690946181,
+      "sites": [
+        0,
+        4
+      ],
+      "iterations": 160000
+    },
+    {
+      "mode": 3,
+      "checksum": 690946181,
+      "sites": [
+        6,
+        4
+      ],
+      "iterations": 160000
+    }
+  ]
+}

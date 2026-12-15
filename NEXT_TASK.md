@@ -1,6 +1,6 @@
 # Phase 5 잔여 문제와 6.9 누적 성능 검증
 
-[Phase 6.10.4](docs/PHASE6_10_4.md) 결과에 따라 6.10.5에서는 x87 산술 및 로드·저장의 중복 변환을 분리하고 정밀도와 반올림을 보존하는 후보만 비교한다. 6.10.2의 리플레이 전환 지연도 별도 재검증한다.
+[Phase 6.10.5](docs/PHASE6_10_5.md) 결과에 따라 6.10.6에서는 실제 플레이 중 x87 정밀도별 분기 빈도와 반복 메모리 연산의 실행 횟수를 측정한다. JIT 생성 지점 수와 실제 실행 횟수를 구분한다.
 
 [Phase 6.10](docs/PHASE6_10.md), [Phase 6.7–6.8](docs/PHASE6_7.md), [6.5.1 x87](docs/PHASE6_5_1.md) · [6.6 메모리](docs/PHASE6_6.md), [Phase 6.5](docs/PHASE6_5.md), [Phase 6.4](docs/PHASE6_4.md), [6.3 결과](docs/PHASE6_3.md), [6.2 병목](docs/PHASE6_2.md), [6.1 측정](docs/PHASE6_1.md), [5.20 결과](docs/PHASE5_20.md)와 [기록](evidence/phase520.json)을 먼저 확인한다.
 

@@ -2,9 +2,9 @@
 
 [Windows Alpha 다운로드](https://github.com/sh323259/PES-Web-Compatibility/releases/tag/v0.6.10.3-alpha.1) · [설치 안내](alpha/README_KO.md) · [제한 사항](alpha/KNOWN_ISSUES.md)
 
-**[Phase 6.10.4](docs/PHASE6_10_4.md) · 2026-12-16**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+**[Phase 6.10.5](docs/PHASE6_10_5.md) · 2026-12-16**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
 
-상위 JIT 진입점별 연산을 측정했다. 킥오프 대기 중 x87 로컬 캐시를 켠 실험에서 7.87 → 7.47 FPS로 개선이 없어 기본 꺼짐을 유지했다.
+x87 변환 생략과 동일 레지스터 읽기 재사용을 비교했다. 합성 검사값은 일치했지만 킥오프 대기에서 일관된 속도 개선이 없어 두 실험 모두 기본 꺼짐으로 유지했다.
 
 [워커 분석](docs/PHASE6_10_2.md) · 친선 경기 약 74초 동안 에뮬레이션 워커가 논리 프로세서 하나의 98.2%를 사용했다. 워커 표본 중 71.0%는 생성된 JIT 코드 실행이었다. V8 최적화 컴파일은 다른 스레드에서 관측됐다.
 
