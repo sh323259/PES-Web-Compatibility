@@ -1,6 +1,6 @@
 # Phase 5 잔여 문제와 6.9 누적 성능 검증
 
-[Phase 6.10.3](docs/PHASE6_10_3.md) 결과를 바탕으로 6.10.4에서는 JIT 생성 시 진입점별 연산과 메모리 주소 형식을 측정하고 상위 경로의 실행 비용 절감 후보를 교차 검증한다. 6.10.2의 리플레이 전환 지연도 별도 재검증한다.
+[Phase 6.10.4](docs/PHASE6_10_4.md) 결과에 따라 6.10.5에서는 x87 산술 및 로드·저장의 중복 변환을 분리하고 정밀도와 반올림을 보존하는 후보만 비교한다. 6.10.2의 리플레이 전환 지연도 별도 재검증한다.
 
 [Phase 6.10](docs/PHASE6_10.md), [Phase 6.7–6.8](docs/PHASE6_7.md), [6.5.1 x87](docs/PHASE6_5_1.md) · [6.6 메모리](docs/PHASE6_6.md), [Phase 6.5](docs/PHASE6_5.md), [Phase 6.4](docs/PHASE6_4.md), [6.3 결과](docs/PHASE6_3.md), [6.2 병목](docs/PHASE6_2.md), [6.1 측정](docs/PHASE6_1.md), [5.20 결과](docs/PHASE5_20.md)와 [기록](evidence/phase520.json)을 먼저 확인한다.
 

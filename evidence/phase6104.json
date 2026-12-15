@@ -1,0 +1,1142 @@
+{
+  "kickoff": {
+    "arm": 164,
+    "start": 184,
+    "end": 204,
+    "profile": {
+      "ms": 9305.653,
+      "samples": 5684,
+      "hits": {
+        "workerScript": 461,
+        "cycleInternal": 323,
+        "otherCore": 492,
+        "program": 124,
+        "generated": 3824,
+        "other": 134,
+        "v86Script": 41,
+        "idle": 112,
+        "dynamicLookup": 167,
+        "buildOrPublish": 4,
+        "garbage collector": 2
+      }
+    },
+    "overall": {
+      "counted": 2335751513,
+      "retired": 2354046656,
+      "coveragePct": 99.223,
+      "classes": {
+        "reg.alu": 382784328,
+        "x87.arith": 337634334,
+        "x87.load": 318153074,
+        "mem.mov": 285994398,
+        "x87.store": 210154651,
+        "branch.condDirect": 208344351,
+        "stack": 120062489,
+        "mem.alu": 100968776,
+        "reg.mov": 96475350,
+        "x87.control": 86430734,
+        "branch.ret": 39293028,
+        "branch.callDirect": 34470572,
+        "x87.compare": 31000141,
+        "branch.jmpDirect": 21755715,
+        "simd.mov": 21422160,
+        "simd.arith": 16126707,
+        "simd.cvt": 10148896,
+        "branch.indirect": 6321305,
+        "system": 5225269,
+        "simd.shuffle": 1327100,
+        "string": 1007677,
+        "simd.other": 593622,
+        "simd.compare": 56836
+      },
+      "groups": {
+        "x87": 983372934,
+        "register": 479259678,
+        "memory": 386963174,
+        "branch": 310184971,
+        "stack": 120062489,
+        "simd": 49675321,
+        "system": 5225269,
+        "string": 1007677
+      },
+      "memoryOps": 1104833405,
+      "addressing": {
+        "baseConst": 584012044,
+        "stackConst": 382787976,
+        "baseIndex": 80326724,
+        "absolute": 35537943,
+        "stackIndex": 22168718
+      },
+      "addressingMatches": true
+    },
+    "leaders": [
+      {
+        "rank": 1,
+        "hits": 939,
+        "samplePct": 24.555,
+        "activeIntervals": 5,
+        "counted": 437367385,
+        "classes": {
+          "x87.arith": 199356734,
+          "x87.load": 144025287,
+          "x87.store": 60126486,
+          "mem.mov": 10887435,
+          "reg.alu": 9197756,
+          "stack": 2803043,
+          "branch.condDirect": 2386496,
+          "x87.control": 2366360,
+          "branch.ret": 1924739,
+          "reg.mov": 1731783,
+          "mem.alu": 1120727,
+          "branch.callDirect": 849253,
+          "branch.jmpDirect": 318503,
+          "string": 205471,
+          "x87.compare": 67312
+        },
+        "groups": {
+          "x87": 405942179,
+          "memory": 12008162,
+          "register": 10929539,
+          "branch": 5478991,
+          "stack": 2803043,
+          "string": 205471
+        },
+        "memoryOps": 328119716,
+        "addressing": {
+          "baseConst": 256598585,
+          "stackConst": 69674948,
+          "baseIndex": 1761175,
+          "absolute": 85008
+        },
+        "addressingMatches": true,
+        "instructionPct": 18.725
+      },
+      {
+        "rank": 2,
+        "hits": 220,
+        "samplePct": 5.753,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 3,
+        "hits": 123,
+        "samplePct": 3.217,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 4,
+        "hits": 92,
+        "samplePct": 2.406,
+        "activeIntervals": 5,
+        "counted": 140628875,
+        "classes": {
+          "reg.alu": 41175802,
+          "x87.arith": 27259904,
+          "x87.load": 21418496,
+          "x87.store": 14603520,
+          "mem.mov": 12010824,
+          "branch.condDirect": 10083109,
+          "reg.mov": 8265998,
+          "mem.alu": 3916093,
+          "branch.jmpDirect": 911372,
+          "stack": 796135,
+          "branch.callDirect": 125121,
+          "branch.ret": 62501
+        },
+        "groups": {
+          "x87": 63281920,
+          "register": 49441800,
+          "memory": 15926917,
+          "branch": 11182103,
+          "stack": 796135
+        },
+        "memoryOps": 72397673,
+        "addressing": {
+          "baseConst": 57854609,
+          "stackConst": 12781569,
+          "baseIndex": 1761495
+        },
+        "addressingMatches": true,
+        "instructionPct": 6.021
+      },
+      {
+        "rank": 5,
+        "hits": 90,
+        "samplePct": 2.354,
+        "activeIntervals": 5,
+        "counted": 1028214,
+        "classes": {
+          "stack": 186948,
+          "reg.alu": 186948,
+          "reg.mov": 186948,
+          "x87.load": 186948,
+          "branch.ret": 93474,
+          "x87.store": 93474,
+          "branch.callDirect": 93474
+        },
+        "groups": {
+          "register": 373896,
+          "x87": 280422,
+          "stack": 186948,
+          "branch": 186948
+        },
+        "memoryOps": 280422,
+        "addressing": {
+          "stackConst": 280422
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.044
+      },
+      {
+        "rank": 6,
+        "hits": 89,
+        "samplePct": 2.327,
+        "activeIntervals": 5,
+        "counted": 2452266,
+        "classes": {
+          "x87.load": 572755,
+          "x87.arith": 417811,
+          "reg.alu": 324529,
+          "x87.store": 294916,
+          "branch.condDirect": 233017,
+          "x87.control": 205334,
+          "x87.compare": 181024,
+          "stack": 91022,
+          "reg.mov": 49824,
+          "branch.ret": 46171,
+          "branch.jmpDirect": 24303,
+          "mem.mov": 11560
+        },
+        "groups": {
+          "x87": 1671840,
+          "register": 374353,
+          "branch": 303491,
+          "stack": 91022,
+          "memory": 11560
+        },
+        "memoryOps": 1069483,
+        "addressing": {
+          "baseConst": 595400,
+          "stackConst": 428572,
+          "absolute": 45511
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.105
+      },
+      {
+        "rank": 7,
+        "hits": 86,
+        "samplePct": 2.249,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 8,
+        "hits": 73,
+        "samplePct": 1.909,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 9,
+        "hits": 68,
+        "samplePct": 1.778,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 10,
+        "hits": 67,
+        "samplePct": 1.752,
+        "activeIntervals": 0
+      }
+    ]
+  },
+  "timing": [
+    {
+      "value": 0,
+      "samples": [
+        216,
+        224
+      ],
+      "flags": 0,
+      "intervals": 67,
+      "ms": 8635.385,
+      "fps": 7.759,
+      "p95": 163.52,
+      "maxMs": 167.505,
+      "over100": 61,
+      "instructions": 1600525439,
+      "ticks": 12555,
+      "switches": 8774,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 185.345,
+      "perTick": 127481.1,
+      "perFrame": 23888439,
+      "switchesPerFrame": 130.96,
+      "forced": 0,
+      "timers": 4794,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "value": 1,
+      "samples": [
+        236,
+        244
+      ],
+      "flags": 0,
+      "intervals": 67,
+      "ms": 8611.235,
+      "fps": 7.781,
+      "p95": 168.36,
+      "maxMs": 177.505,
+      "over100": 63,
+      "instructions": 1620485367,
+      "ticks": 12547,
+      "switches": 8741,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 188.183,
+      "perTick": 129153.2,
+      "perFrame": 24186349,
+      "switchesPerFrame": 130.46,
+      "forced": 0,
+      "timers": 4789,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "value": 1,
+      "samples": [
+        256,
+        264
+      ],
+      "flags": 0,
+      "intervals": 61,
+      "ms": 8531.55,
+      "fps": 7.15,
+      "p95": 185.44,
+      "maxMs": 341.98,
+      "over100": 57,
+      "instructions": 1500456958,
+      "ticks": 12104,
+      "switches": 8462,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 175.872,
+      "perTick": 123963.7,
+      "perFrame": 24597655,
+      "switchesPerFrame": 138.72,
+      "forced": 0,
+      "timers": 4631,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "value": 0,
+      "samples": [
+        276,
+        284
+      ],
+      "flags": 0,
+      "intervals": 68,
+      "ms": 8510.205,
+      "fps": 7.99,
+      "p95": 182.315,
+      "maxMs": 203.325,
+      "over100": 54,
+      "instructions": 1668824822,
+      "ticks": 13016,
+      "switches": 9005,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 196.097,
+      "perTick": 128213.3,
+      "perFrame": 24541542,
+      "switchesPerFrame": 132.43,
+      "forced": 0,
+      "timers": 4721,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    }
+  ],
+  "totals": {
+    "0": {
+      "fps": 7.8737,
+      "mips": 190.6817,
+      "perFrame": 24217409
+    },
+    "1": {
+      "fps": 7.4667,
+      "mips": 182.0557,
+      "perFrame": 24382362
+    }
+  },
+  "play": {
+    "arm": 304,
+    "start": 312,
+    "end": 328,
+    "profile": {
+      "ms": 13514.469,
+      "samples": 8606,
+      "hits": {
+        "otherCore": 902,
+        "generated": 5589,
+        "workerScript": 610,
+        "program": 165,
+        "dynamicLookup": 212,
+        "cycleInternal": 729,
+        "v86Script": 52,
+        "idle": 163,
+        "other": 166,
+        "buildOrPublish": 11,
+        "garbage collector": 7
+      }
+    },
+    "overall": {
+      "counted": 1930799090,
+      "retired": 1964700792,
+      "coveragePct": 98.274,
+      "classes": {
+        "reg.alu": 322356455,
+        "x87.arith": 266996106,
+        "x87.load": 255478055,
+        "mem.mov": 230458716,
+        "branch.condDirect": 179212467,
+        "x87.store": 172768330,
+        "stack": 96672321,
+        "mem.alu": 84209149,
+        "reg.mov": 80223172,
+        "x87.control": 73755533,
+        "branch.ret": 34151758,
+        "branch.callDirect": 29742912,
+        "x87.compare": 26345432,
+        "simd.mov": 19499080,
+        "simd.arith": 18554229,
+        "branch.jmpDirect": 18295088,
+        "simd.cvt": 8722497,
+        "system": 5208683,
+        "branch.indirect": 5113860,
+        "simd.shuffle": 1565595,
+        "string": 758993,
+        "simd.other": 644546,
+        "simd.compare": 66113
+      },
+      "groups": {
+        "x87": 795343456,
+        "register": 402579627,
+        "memory": 314667865,
+        "branch": 266516085,
+        "stack": 96672321,
+        "simd": 49052060,
+        "system": 5208683,
+        "string": 758993
+      },
+      "memoryOps": 894847058,
+      "addressing": {
+        "baseConst": 461977767,
+        "stackConst": 317977288,
+        "baseIndex": 64761954,
+        "absolute": 32538075,
+        "stackIndex": 17591974
+      },
+      "addressingMatches": true
+    },
+    "leaders": [
+      {
+        "rank": 1,
+        "hits": 895,
+        "samplePct": 16.014,
+        "activeIntervals": 4,
+        "counted": 16033281,
+        "classes": {
+          "reg.alu": 3130433,
+          "stack": 2770503,
+          "branch.condDirect": 1730800,
+          "reg.mov": 1521479,
+          "mem.alu": 1515835,
+          "x87.store": 1430216,
+          "branch.ret": 1426430,
+          "simd.cvt": 1244827,
+          "branch.callDirect": 340239,
+          "mem.mov": 232240,
+          "system": 192666,
+          "x87.load": 192340,
+          "x87.control": 117326,
+          "branch.jmpDirect": 100241,
+          "x87.arith": 87706
+        },
+        "groups": {
+          "register": 4651912,
+          "branch": 3597710,
+          "stack": 2770503,
+          "x87": 1827588,
+          "memory": 1748075,
+          "simd": 1244827,
+          "system": 192666
+        },
+        "memoryOps": 4824613,
+        "addressing": {
+          "stackConst": 3300925,
+          "absolute": 1523688
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.83
+      },
+      {
+        "rank": 2,
+        "hits": 380,
+        "samplePct": 6.799,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 3,
+        "hits": 360,
+        "samplePct": 6.441,
+        "activeIntervals": 4,
+        "counted": 87911180,
+        "classes": {
+          "reg.alu": 17061850,
+          "stack": 14982508,
+          "branch.condDirect": 10128189,
+          "mem.alu": 8450762,
+          "reg.mov": 7859884,
+          "x87.store": 7823808,
+          "branch.ret": 7785909,
+          "simd.cvt": 7120978,
+          "branch.callDirect": 1846214,
+          "mem.mov": 1797510,
+          "x87.control": 869457,
+          "branch.jmpDirect": 745850,
+          "system": 735410,
+          "x87.arith": 654036,
+          "x87.load": 47946,
+          "branch.indirect": 869
+        },
+        "groups": {
+          "register": 24921734,
+          "branch": 20507031,
+          "stack": 14982508,
+          "memory": 10248272,
+          "x87": 9395247,
+          "simd": 7120978,
+          "system": 735410
+        },
+        "memoryOps": 26088429,
+        "addressing": {
+          "stackConst": 17580177,
+          "absolute": 8485608,
+          "baseConst": 21443,
+          "baseIndex": 1201
+        },
+        "addressingMatches": true,
+        "instructionPct": 4.553
+      },
+      {
+        "rank": 4,
+        "hits": 254,
+        "samplePct": 4.545,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 5,
+        "hits": 213,
+        "samplePct": 3.811,
+        "activeIntervals": 4,
+        "counted": 5367674,
+        "classes": {
+          "mem.mov": 1782744,
+          "reg.alu": 1372102,
+          "stack": 656562,
+          "branch.condDirect": 419395,
+          "reg.mov": 406953,
+          "mem.alu": 369805,
+          "branch.indirect": 144483,
+          "branch.jmpDirect": 91232,
+          "branch.ret": 65981,
+          "x87.load": 14660,
+          "string": 12265,
+          "x87.store": 8796,
+          "x87.arith": 7520,
+          "branch.callDirect": 5742,
+          "x87.control": 5226,
+          "x87.compare": 4208
+        },
+        "groups": {
+          "memory": 2152549,
+          "register": 1779055,
+          "branch": 726833,
+          "stack": 656562,
+          "x87": 40410,
+          "string": 12265
+        },
+        "memoryOps": 2185795,
+        "addressing": {
+          "baseConst": 1117016,
+          "stackConst": 666421,
+          "baseIndex": 392005,
+          "absolute": 10353
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.278
+      },
+      {
+        "rank": 6,
+        "hits": 143,
+        "samplePct": 2.559,
+        "activeIntervals": 4,
+        "counted": 3134533,
+        "classes": {
+          "mem.mov": 687779,
+          "stack": 474443,
+          "x87.load": 436966,
+          "x87.store": 424744,
+          "branch.condDirect": 271935,
+          "mem.alu": 244992,
+          "reg.mov": 204222,
+          "reg.alu": 168351,
+          "branch.ret": 79545,
+          "branch.callDirect": 32644,
+          "string": 30691,
+          "branch.jmpDirect": 29169,
+          "x87.arith": 24444,
+          "x87.compare": 12222,
+          "x87.control": 12222,
+          "branch.indirect": 164
+        },
+        "groups": {
+          "memory": 932771,
+          "x87": 910598,
+          "stack": 474443,
+          "branch": 413457,
+          "register": 372573,
+          "string": 30691
+        },
+        "memoryOps": 1789479,
+        "addressing": {
+          "baseConst": 1421616,
+          "stackConst": 303704,
+          "absolute": 46132,
+          "baseIndex": 18027
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.162
+      },
+      {
+        "rank": 7,
+        "hits": 131,
+        "samplePct": 2.344,
+        "activeIntervals": 4,
+        "counted": 114377085,
+        "classes": {
+          "reg.alu": 33490229,
+          "x87.arith": 22170624,
+          "x87.load": 17419776,
+          "x87.store": 11877120,
+          "mem.mov": 9768632,
+          "branch.condDirect": 8200897,
+          "reg.mov": 6723357,
+          "mem.alu": 3185209,
+          "branch.jmpDirect": 741207,
+          "stack": 647436,
+          "branch.callDirect": 101761,
+          "branch.ret": 50837
+        },
+        "groups": {
+          "x87": 51467520,
+          "register": 40213586,
+          "memory": 12953841,
+          "branch": 9094702,
+          "stack": 647436
+        },
+        "memoryOps": 58881814,
+        "addressing": {
+          "baseConst": 47053609,
+          "stackConst": 10395279,
+          "baseIndex": 1432926
+        },
+        "addressingMatches": true,
+        "instructionPct": 5.924
+      },
+      {
+        "rank": 8,
+        "hits": 120,
+        "samplePct": 2.147,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 9,
+        "hits": 97,
+        "samplePct": 1.736,
+        "activeIntervals": 0
+      },
+      {
+        "rank": 10,
+        "hits": 88,
+        "samplePct": 1.575,
+        "activeIntervals": 4,
+        "counted": 91200745,
+        "classes": {
+          "x87.load": 23249871,
+          "x87.arith": 20203741,
+          "x87.store": 16738785,
+          "reg.alu": 9417592,
+          "x87.control": 5645851,
+          "mem.mov": 4181961,
+          "stack": 4010375,
+          "reg.mov": 2981131,
+          "branch.ret": 1266728,
+          "branch.callDirect": 1141955,
+          "branch.condDirect": 1104675,
+          "x87.compare": 898433,
+          "branch.indirect": 182351,
+          "branch.jmpDirect": 162148,
+          "mem.alu": 15148
+        },
+        "groups": {
+          "x87": 66736681,
+          "register": 12398723,
+          "memory": 4197109,
+          "stack": 4010375,
+          "branch": 3857857
+        },
+        "memoryOps": 40644159,
+        "addressing": {
+          "stackConst": 22570646,
+          "baseConst": 16213807,
+          "absolute": 1336231,
+          "baseIndex": 523475
+        },
+        "addressingMatches": true,
+        "instructionPct": 4.723
+      }
+    ]
+  },
+  "concurrent": {
+    "arm": 368,
+    "start": 376,
+    "end": 388,
+    "profile": {
+      "ms": 9184.367,
+      "samples": 5715,
+      "hits": {
+        "cycleInternal": 650,
+        "otherCore": 945,
+        "workerScript": 365,
+        "generated": 3210,
+        "idle": 128,
+        "dynamicLookup": 140,
+        "other": 118,
+        "v86Script": 24,
+        "program": 114,
+        "garbage collector": 7,
+        "buildOrPublish": 14
+      }
+    },
+    "overall": {
+      "counted": 1130241238,
+      "retired": 1158742462,
+      "coveragePct": 97.54,
+      "classes": {
+        "reg.alu": 200100063,
+        "x87.arith": 142198633,
+        "x87.load": 136090201,
+        "mem.mov": 133600857,
+        "branch.condDirect": 110807122,
+        "x87.store": 99066702,
+        "mem.alu": 55432516,
+        "stack": 53929588,
+        "x87.control": 49928792,
+        "reg.mov": 46749550,
+        "branch.ret": 19588555,
+        "x87.compare": 17837504,
+        "branch.callDirect": 17288720,
+        "branch.jmpDirect": 11807571,
+        "simd.arith": 11531389,
+        "simd.mov": 10501763,
+        "simd.cvt": 6658005,
+        "system": 2832537,
+        "branch.indirect": 2466062,
+        "simd.shuffle": 954959,
+        "string": 422057,
+        "simd.other": 410193,
+        "simd.compare": 37899
+      },
+      "groups": {
+        "x87": 445121832,
+        "register": 246849613,
+        "memory": 189033373,
+        "branch": 161958030,
+        "stack": 53929588,
+        "simd": 30094208,
+        "system": 2832537,
+        "string": 422057
+      },
+      "memoryOps": 508142859,
+      "addressing": {
+        "baseConst": 254767677,
+        "stackConst": 176244889,
+        "baseIndex": 45104371,
+        "absolute": 18721019,
+        "stackIndex": 13304903
+      },
+      "addressingMatches": true
+    },
+    "leaders": [
+      {
+        "rank": 1,
+        "hits": 695,
+        "samplePct": 21.651,
+        "activeIntervals": 3,
+        "counted": 154747542,
+        "classes": {
+          "x87.arith": 72333339,
+          "x87.load": 51058889,
+          "x87.store": 20727506,
+          "reg.alu": 3100219,
+          "mem.mov": 3007486,
+          "branch.condDirect": 1053669,
+          "branch.ret": 767627,
+          "x87.control": 707325,
+          "reg.mov": 541121,
+          "stack": 502528,
+          "mem.alu": 313582,
+          "x87.compare": 309867,
+          "branch.callDirect": 214836,
+          "branch.jmpDirect": 89320,
+          "branch.indirect": 17690,
+          "string": 2538
+        },
+        "groups": {
+          "x87": 145136926,
+          "register": 3641340,
+          "memory": 3321068,
+          "branch": 2143142,
+          "stack": 502528,
+          "string": 2538
+        },
+        "memoryOps": 115723403,
+        "addressing": {
+          "baseConst": 91563052,
+          "stackConst": 23517213,
+          "baseIndex": 455460,
+          "absolute": 187678
+        },
+        "addressingMatches": true,
+        "instructionPct": 13.692,
+        "concurrentHits": 1764,
+        "concurrentPct": 28.369
+      },
+      {
+        "rank": 2,
+        "hits": 178,
+        "samplePct": 5.545,
+        "activeIntervals": 0,
+        "concurrentHits": 0,
+        "concurrentPct": 0.0
+      },
+      {
+        "rank": 3,
+        "hits": 105,
+        "samplePct": 3.271,
+        "activeIntervals": 3,
+        "counted": 111645248,
+        "classes": {
+          "x87.control": 22633333,
+          "reg.alu": 19497541,
+          "branch.condDirect": 16072619,
+          "mem.alu": 15270441,
+          "x87.store": 14823941,
+          "stack": 8409629,
+          "reg.mov": 4068614,
+          "branch.ret": 3823333,
+          "simd.cvt": 3409983,
+          "mem.mov": 2116027,
+          "branch.callDirect": 662517,
+          "branch.jmpDirect": 308850,
+          "system": 274358,
+          "x87.arith": 219671,
+          "branch.indirect": 31577,
+          "x87.load": 22470,
+          "string": 344
+        },
+        "groups": {
+          "x87": 37699415,
+          "register": 23566155,
+          "branch": 20898896,
+          "memory": 17386468,
+          "stack": 8409629,
+          "simd": 3409983,
+          "system": 274358,
+          "string": 344
+        },
+        "memoryOps": 36131751,
+        "addressing": {
+          "baseConst": 11689636,
+          "baseIndex": 11305485,
+          "stackConst": 8970623,
+          "absolute": 4166007
+        },
+        "addressingMatches": true,
+        "instructionPct": 9.878,
+        "concurrentHits": 282,
+        "concurrentPct": 4.535
+      },
+      {
+        "rank": 4,
+        "hits": 95,
+        "samplePct": 2.96,
+        "activeIntervals": 0,
+        "concurrentHits": 0,
+        "concurrentPct": 0.0
+      },
+      {
+        "rank": 5,
+        "hits": 91,
+        "samplePct": 2.835,
+        "activeIntervals": 3,
+        "counted": 40153609,
+        "classes": {
+          "reg.alu": 9227278,
+          "simd.arith": 7460911,
+          "branch.condDirect": 4341014,
+          "mem.mov": 3821264,
+          "x87.control": 3044386,
+          "simd.mov": 2782486,
+          "branch.ret": 2152844,
+          "system": 1353383,
+          "stack": 1288362,
+          "reg.mov": 1053409,
+          "branch.callDirect": 623778,
+          "mem.alu": 600842,
+          "simd.shuffle": 521734,
+          "x87.arith": 495377,
+          "branch.jmpDirect": 400383,
+          "x87.store": 364206,
+          "simd.other": 189492,
+          "x87.load": 179225,
+          "simd.cvt": 173683,
+          "branch.indirect": 79552
+        },
+        "groups": {
+          "simd": 11128306,
+          "register": 10280687,
+          "branch": 7597571,
+          "memory": 4422106,
+          "x87": 4083194,
+          "system": 1353383,
+          "stack": 1288362
+        },
+        "memoryOps": 10263793,
+        "addressing": {
+          "stackConst": 6454039,
+          "absolute": 2438976,
+          "baseConst": 1352301,
+          "baseIndex": 18477
+        },
+        "addressingMatches": true,
+        "instructionPct": 3.553,
+        "concurrentHits": 311,
+        "concurrentPct": 5.002
+      },
+      {
+        "rank": 6,
+        "hits": 88,
+        "samplePct": 2.741,
+        "activeIntervals": 3,
+        "counted": 17491854,
+        "classes": {
+          "x87.arith": 6529773,
+          "x87.load": 4963076,
+          "x87.store": 1673953,
+          "reg.alu": 1064864,
+          "x87.control": 848694,
+          "branch.condDirect": 810015,
+          "x87.compare": 670952,
+          "mem.mov": 422443,
+          "reg.mov": 267843,
+          "stack": 154106,
+          "branch.ret": 32286,
+          "mem.alu": 25014,
+          "branch.callDirect": 18535,
+          "branch.jmpDirect": 10300
+        },
+        "groups": {
+          "x87": 14686448,
+          "register": 1332707,
+          "branch": 871136,
+          "memory": 447457,
+          "stack": 154106
+        },
+        "memoryOps": 10172999,
+        "addressing": {
+          "stackConst": 6205025,
+          "baseConst": 3949217,
+          "absolute": 18757
+        },
+        "addressingMatches": true,
+        "instructionPct": 1.548,
+        "concurrentHits": 199,
+        "concurrentPct": 3.2
+      },
+      {
+        "rank": 7,
+        "hits": 71,
+        "samplePct": 2.212,
+        "activeIntervals": 3,
+        "counted": 99397095,
+        "classes": {
+          "reg.alu": 27943274,
+          "x87.arith": 20223552,
+          "x87.load": 15747192,
+          "x87.store": 11199096,
+          "mem.mov": 9081285,
+          "branch.condDirect": 6608664,
+          "reg.mov": 5420042,
+          "mem.alu": 2369117,
+          "branch.jmpDirect": 545714,
+          "stack": 220419,
+          "branch.ret": 22523,
+          "branch.callDirect": 16217
+        },
+        "groups": {
+          "x87": 47169840,
+          "register": 33363316,
+          "memory": 11450402,
+          "branch": 7193118,
+          "stack": 220419
+        },
+        "memoryOps": 54072146,
+        "addressing": {
+          "baseConst": 41655270,
+          "stackConst": 9932300,
+          "baseIndex": 2484576
+        },
+        "addressingMatches": true,
+        "instructionPct": 8.794,
+        "concurrentHits": 766,
+        "concurrentPct": 12.319
+      },
+      {
+        "rank": 8,
+        "hits": 55,
+        "samplePct": 1.713,
+        "activeIntervals": 3,
+        "counted": 36937039,
+        "classes": {
+          "reg.alu": 7328621,
+          "stack": 6678040,
+          "branch.condDirect": 4239341,
+          "mem.alu": 3506664,
+          "branch.ret": 3407485,
+          "x87.store": 3331186,
+          "reg.mov": 3189108,
+          "simd.cvt": 3028194,
+          "mem.mov": 684325,
+          "branch.callDirect": 538149,
+          "x87.control": 274557,
+          "system": 261681,
+          "branch.jmpDirect": 208138,
+          "x87.arith": 180750,
+          "x87.load": 80246,
+          "x87.compare": 554
+        },
+        "groups": {
+          "register": 10517729,
+          "branch": 8393113,
+          "stack": 6678040,
+          "memory": 4190989,
+          "x87": 3867293,
+          "simd": 3028194,
+          "system": 261681
+        },
+        "memoryOps": 10921961,
+        "addressing": {
+          "stackConst": 7467604,
+          "absolute": 3433737,
+          "baseConst": 16609,
+          "baseIndex": 4011
+        },
+        "addressingMatches": true,
+        "instructionPct": 3.268,
+        "concurrentHits": 194,
+        "concurrentPct": 3.12
+      },
+      {
+        "rank": 9,
+        "hits": 53,
+        "samplePct": 1.651,
+        "activeIntervals": 3,
+        "counted": 7712195,
+        "classes": {
+          "x87.arith": 2879252,
+          "x87.load": 1842970,
+          "mem.mov": 834528,
+          "x87.store": 584032,
+          "branch.condDirect": 358667,
+          "stack": 307563,
+          "mem.alu": 293644,
+          "reg.alu": 171626,
+          "branch.ret": 168545,
+          "reg.mov": 148303,
+          "branch.callDirect": 49028,
+          "x87.control": 46315,
+          "branch.indirect": 14631,
+          "branch.jmpDirect": 13053,
+          "string": 38
+        },
+        "groups": {
+          "x87": 5352569,
+          "memory": 1128172,
+          "branch": 603924,
+          "register": 319929,
+          "stack": 307563,
+          "string": 38
+        },
+        "memoryOps": 5015084,
+        "addressing": {
+          "baseConst": 4363299,
+          "stackConst": 641716,
+          "absolute": 9884,
+          "baseIndex": 185
+        },
+        "addressingMatches": true,
+        "instructionPct": 0.682,
+        "concurrentHits": 80,
+        "concurrentPct": 1.287
+      },
+      {
+        "rank": 10,
+        "hits": 52,
+        "samplePct": 1.62,
+        "activeIntervals": 0,
+        "concurrentHits": 0,
+        "concurrentPct": 0.0
+      }
+    ],
+    "concurrentProfile": {
+      "ms": 15101.147,
+      "samples": 9439,
+      "hits": {
+        "workerScript": 554,
+        "idle": 410,
+        "generated": 6218,
+        "cycleInternal": 666,
+        "otherCore": 957,
+        "program": 198,
+        "other": 177,
+        "dynamicLookup": 156,
+        "v86Script": 45,
+        "buildOrPublish": 17,
+        "garbage collector": 41
+      }
+    }
+  }
+}
