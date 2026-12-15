@@ -1,5 +1,7 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
+[Windows Alpha 다운로드](https://github.com/sh323259/PES-Web-Compatibility/releases/tag/v0.6.10.3-alpha.1) · [설치 안내](alpha/README_KO.md) · [제한 사항](alpha/KNOWN_ISSUES.md)
+
 **[Phase 6.10.3](docs/PHASE6_10_3.md) · 2026-12-15**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
 
 실제 경기에서 상위 14개 진입점이 JIT 실행 표본의 절반 이상을 차지했다. 별도 계측에서 x87은 분류 명령의 41.85%였다. 진입점별 연산 구성은 미확인이다.
