@@ -2655,3 +2655,81 @@ index d284303..25c38a9 100644
 +        console.log(`[dbg][pushrun] coalescing=${w.get_jit_config ? (w.get_jit_config(11) >>> 0) : (on ? 1 : 0)} (authoritative - survives reload)`);
      },
      /** Compile-site counts AND — after dbg.dispatchStatsEnable() — the RUNTIME reuse rate.
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -1360,11 +1360,13 @@
+                 // request the switch so peers run. It stays runnable, so a late restore still
+                 // resumes it. (HP CoS: froze at the boot splash with window.dll READY.)
+-                if (this.spinLoopBase > 0 && readEip(cpu) === this.spinLoopBase) {
++                if (!this.switchRequested && this.spinLoopBase > 0 && readEip(cpu) === this.spinLoopBase) {
+                     this.switchRequested = true;
+                 }
+-                const quantumExpired = !(globalThis as { __noQuantumPreempt?: boolean }).__noQuantumPreempt &&
+-                    this.quantumExpired(current, cpu);
+-                if (!(this.switchRequested || quantumExpired)) this.lastTickExit = 7;
+-                if (this.switchRequested || quantumExpired) {
++                // A voluntary switch needs no quantum check. Keep every safety gate below.
++                const shouldSwitch = this.switchRequested ||
++                    (!(globalThis as { __noQuantumPreempt?: boolean }).__noQuantumPreempt &&
++                        this.quantumExpired(current, cpu));
++                if (!shouldSwitch) this.lastTickExit = 7;
++                if (shouldSwitch) {
+                     if (this.shouldDeferSwitchForCriticalRuntime(cpu, ThunkBoundaryKind.GUEST_CODE)) {
+                         this.switchRequested = true;
+diff --git a/src/worker/core/scheduler/wait-engine.ts b/src/worker/core/scheduler/wait-engine.ts
+--- a/src/worker/core/scheduler/wait-engine.ts
++++ b/src/worker/core/scheduler/wait-engine.ts
+@@ -105,4 +105,8 @@
+     }
+
++    countHandleWaiters(handle: number): number {
++        return this.handleWaiters.get(handle)?.size ?? 0;
++    }
++
+     /**
+      * Get thread IDs waiting on a specific handle.
+diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/scheduler.ts
+--- a/src/worker/core/scheduler/scheduler.ts
++++ b/src/worker/core/scheduler/scheduler.ts
+@@ -3511,9 +3511,10 @@
+     setEvent(handle: number): boolean {
+         const ok = this.syncObjects.setEvent(handle);
+-        const waiters = ok ? this.syncObjects.getEventAliases(handle).flatMap(alias => this.waitEngine.getHandleWaiters(alias)) : [];
+-        recordSyncEvent("setBy", handle, this.currentThreadId ?? 0, `ok=${ok} waiters=${waiters.length}`);
+-        if (ok && waiters.length > 0) {
+-            this.wakeWaitingThreadsForHandle(handle);
+-        }
++        const aliases = ok ? this.syncObjects.getEventAliases(handle) : [];
++        // Count registrations (including aliases) for diagnostics, snapshot only to wake.
++        let count = 0;
++        for (const alias of aliases) count += this.waitEngine.countHandleWaiters(alias);
++        recordSyncEvent("setBy", handle, this.currentThreadId ?? 0, `ok=${ok} waiters=${count}`);
++        if (count) this.wakeWaitingThreadsForHandle(handle, aliases);
+         return ok;
+     }
+@@ -3527,6 +3528,7 @@
+         const ok = this.syncObjects.setEvent(handle);
+         if (!ok) return false;
+-        if (this.syncObjects.getEventAliases(handle).some(alias => this.waitEngine.getHandleWaiters(alias).length > 0)) {
+-            this.wakeWaitingThreadsForHandle(handle);
++        const aliases = this.syncObjects.getEventAliases(handle);
++        if (aliases.some(alias => this.waitEngine.countHandleWaiters(alias) > 0)) {
++            this.wakeWaitingThreadsForHandle(handle, aliases);
+         }
+         return this.syncObjects.resetEvent(handle);
+@@ -3550,5 +3552,5 @@
+     hasWaitersForHandle(handle: number): boolean {
+         const aliases = this.syncObjects.getEventAliases(handle);
+-        return (aliases.length ? aliases : [handle]).some(alias => this.waitEngine.getHandleWaiters(alias).length > 0);
++        return (aliases.length ? aliases : [handle]).some(alias => this.waitEngine.countHandleWaiters(alias) > 0);
+     }
+
+@@ -5200,6 +5202,5 @@
+     }
+
+-    private wakeWaitingThreadsForHandle(triggerHandle: number): void {
+-        const aliases = this.syncObjects.getEventAliases(triggerHandle);
++    private wakeWaitingThreadsForHandle(triggerHandle: number, aliases = this.syncObjects.getEventAliases(triggerHandle)): void {
+         const waiterIds = aliases.length > 1
+             ? [...new Set(aliases.flatMap(handle => this.waitEngine.getHandleWaiters(handle)))]

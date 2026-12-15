@@ -1,0 +1,246 @@
+{
+  "benchmark": {
+    "old": [
+      {
+        "queries": 2,
+        "aliasCalls": 3,
+        "snapshots": 3,
+        "emptySignalMs": 10.056,
+        "tickMs": 9.938
+      },
+      {
+        "queries": 2,
+        "aliasCalls": 3,
+        "snapshots": 3,
+        "emptySignalMs": 9.529,
+        "tickMs": 9.395
+      },
+      {
+        "queries": 2,
+        "aliasCalls": 3,
+        "snapshots": 3,
+        "emptySignalMs": 9.913,
+        "tickMs": 9.859
+      },
+      {
+        "queries": 2,
+        "aliasCalls": 3,
+        "snapshots": 3,
+        "emptySignalMs": 10.227,
+        "tickMs": 9.795
+      }
+    ],
+    "new": [
+      {
+        "queries": 1,
+        "aliasCalls": 2,
+        "snapshots": 1,
+        "emptySignalMs": 8.207,
+        "tickMs": 8.64
+      },
+      {
+        "queries": 1,
+        "aliasCalls": 2,
+        "snapshots": 1,
+        "emptySignalMs": 8.644,
+        "tickMs": 7.632
+      },
+      {
+        "queries": 1,
+        "aliasCalls": 2,
+        "snapshots": 1,
+        "emptySignalMs": 7.701,
+        "tickMs": 7.839
+      },
+      {
+        "queries": 1,
+        "aliasCalls": 2,
+        "snapshots": 1,
+        "emptySignalMs": 7.916,
+        "tickMs": 7.745
+      }
+    ],
+    "oldMedian": {
+      "tickMs": 9.827,
+      "emptySignalMs": 9.9845
+    },
+    "newMedian": {
+      "tickMs": 7.792,
+      "emptySignalMs": 8.0615
+    }
+  },
+  "kickoff": {
+    "samples": [
+      108,
+      140
+    ],
+    "flags": 0,
+    "intervals": 738,
+    "ms": 34088.095,
+    "fps": 21.65,
+    "p95": 64.01,
+    "maxMs": 92.19,
+    "over100": 0,
+    "instructions": 9891104918,
+    "ticks": 69752,
+    "switches": 39851,
+    "selfReschedule": 0,
+    "urgentTicks": 0,
+    "noRunnable": 0,
+    "mips": 290.163,
+    "perTick": 141803.9,
+    "perFrame": 13402581,
+    "switchesPerFrame": 54.0,
+    "forced": 0,
+    "timers": 20633,
+    "missedWait": 0,
+    "urgentNoReady": 0,
+    "quantumMs": 16
+  },
+  "early": {
+    "samples": [
+      152,
+      156
+    ],
+    "flags": 0,
+    "intervals": 41,
+    "ms": 4223.55,
+    "fps": 9.707,
+    "p95": 132.855,
+    "maxMs": 190.73,
+    "over100": 21,
+    "instructions": 1292269926,
+    "ticks": 7640,
+    "switches": 4525,
+    "selfReschedule": 0,
+    "urgentTicks": 0,
+    "noRunnable": 0,
+    "mips": 305.968,
+    "perTick": 169145.3,
+    "perFrame": 31518779,
+    "switchesPerFrame": 110.37,
+    "forced": 0,
+    "timers": 2406,
+    "missedWait": 0,
+    "urgentNoReady": 0,
+    "quantumMs": 16
+  },
+  "restartWait": {
+    "samples": [
+      156,
+      180
+    ],
+    "flags": 0,
+    "intervals": 321,
+    "ms": 25866.33,
+    "fps": 12.41,
+    "p95": 111.795,
+    "maxMs": 664.135,
+    "over100": 53,
+    "instructions": 6519887312,
+    "ticks": 46133,
+    "switches": 27899,
+    "selfReschedule": 0,
+    "urgentTicks": 0,
+    "noRunnable": 0,
+    "mips": 252.061,
+    "perTick": 141328.1,
+    "perFrame": 20311175,
+    "switchesPerFrame": 86.91,
+    "forced": 0,
+    "timers": 14978,
+    "missedWait": 0,
+    "urgentNoReady": 0,
+    "quantumMs": 16
+  },
+  "resumed": {
+    "samples": [
+      192,
+      200
+    ],
+    "flags": 0,
+    "intervals": 102,
+    "ms": 8456.58,
+    "fps": 12.062,
+    "p95": 113.905,
+    "maxMs": 134.475,
+    "over100": 14,
+    "instructions": 2112798403,
+    "ticks": 15452,
+    "switches": 9347,
+    "selfReschedule": 0,
+    "urgentTicks": 0,
+    "noRunnable": 0,
+    "mips": 249.841,
+    "perTick": 136733.0,
+    "perFrame": 20713710,
+    "switchesPerFrame": 91.64,
+    "forced": 0,
+    "timers": 4999,
+    "missedWait": 0,
+    "urgentNoReady": 0,
+    "quantumMs": 16
+  },
+  "audio": [
+    [
+      150,
+      881,
+      1085
+    ],
+    [
+      155,
+      902,
+      1112
+    ],
+    [
+      160,
+      930,
+      1140
+    ],
+    [
+      165,
+      957,
+      1167
+    ],
+    [
+      170,
+      984,
+      1194
+    ],
+    [
+      175,
+      1010,
+      1220
+    ],
+    [
+      180,
+      1037,
+      1247
+    ],
+    [
+      185,
+      1063,
+      1277
+    ],
+    [
+      190,
+      1100,
+      1317
+    ],
+    [
+      195,
+      1127,
+      1344
+    ],
+    [
+      200,
+      1154,
+      1371
+    ],
+    [
+      205,
+      1180,
+      1397
+    ]
+  ]
+}
