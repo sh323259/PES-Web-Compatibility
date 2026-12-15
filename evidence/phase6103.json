@@ -1,0 +1,603 @@
+{
+  "spans": [
+    [
+      144,
+      156
+    ],
+    [
+      160,
+      172
+    ],
+    [
+      176,
+      188
+    ]
+  ],
+  "summary": {
+    "distinct": 407,
+    "generated": 17138,
+    "topPct": {
+      "1": 22.64,
+      "10": 46.12,
+      "50": 70.633,
+      "100": 83.038
+    },
+    "halfEntries": 14,
+    "samples": 25592,
+    "windows": [
+      {
+        "distinct": 312,
+        "generated": 5493,
+        "topPct": {
+          "1": 22.592,
+          "10": 45.403,
+          "50": 72.838,
+          "100": 85.582
+        },
+        "halfEntries": 14,
+        "ms": 13684.14,
+        "samples": 8535,
+        "hits": {
+          "v86Script": 40,
+          "workerScript": 578,
+          "generated": 5493,
+          "dynamicLookup": 267,
+          "cycleInternal": 690,
+          "otherCore": 896,
+          "program": 180,
+          "idle": 202,
+          "other": 178,
+          "buildOrPublish": 5,
+          "garbage collector": 6
+        },
+        "firstTenPct": 45.403
+      },
+      {
+        "distinct": 316,
+        "generated": 5795,
+        "topPct": {
+          "1": 23.745,
+          "10": 47.834,
+          "50": 72.908,
+          "100": 85.505
+        },
+        "halfEntries": 12,
+        "ms": 13421.42,
+        "samples": 8535,
+        "hits": {
+          "workerScript": 553,
+          "generated": 5795,
+          "program": 166,
+          "otherCore": 750,
+          "dynamicLookup": 302,
+          "garbage collector": 6,
+          "cycleInternal": 615,
+          "other": 160,
+          "idle": 149,
+          "v86Script": 33,
+          "buildOrPublish": 6
+        },
+        "firstTenPct": 47.834
+      },
+      {
+        "distinct": 346,
+        "generated": 5850,
+        "topPct": {
+          "1": 21.59,
+          "10": 45.214,
+          "50": 70.256,
+          "100": 83.675
+        },
+        "halfEntries": 14,
+        "ms": 13387.547,
+        "samples": 8522,
+        "hits": {
+          "dynamicLookup": 307,
+          "generated": 5850,
+          "cycleInternal": 604,
+          "idle": 150,
+          "otherCore": 711,
+          "v86Script": 42,
+          "program": 181,
+          "other": 151,
+          "workerScript": 517,
+          "garbage collector": 5,
+          "buildOrPublish": 4
+        },
+        "firstTenPct": 45.094
+      }
+    ],
+    "topTenHits": [
+      [
+        1241,
+        1376,
+        1263
+      ],
+      [
+        311,
+        371,
+        273
+      ],
+      [
+        122,
+        165,
+        179
+      ],
+      [
+        149,
+        148,
+        149
+      ],
+      [
+        105,
+        136,
+        188
+      ],
+      [
+        141,
+        126,
+        144
+      ],
+      [
+        115,
+        117,
+        140
+      ],
+      [
+        127,
+        116,
+        115
+      ],
+      [
+        85,
+        111,
+        114
+      ],
+      [
+        98,
+        106,
+        73
+      ]
+    ]
+  },
+  "frames": [
+    {
+      "samples": [
+        144,
+        156
+      ],
+      "flags": 0,
+      "intervals": 103,
+      "ms": 12950.285,
+      "fps": 7.953,
+      "p95": 181.705,
+      "maxMs": 240.015,
+      "over100": 83,
+      "instructions": 2436842299,
+      "ticks": 18789,
+      "switches": 12970,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 188.169,
+      "perTick": 129695.2,
+      "perFrame": 23658663,
+      "switchesPerFrame": 125.92,
+      "forced": 0,
+      "timers": 7070,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "samples": [
+        160,
+        172
+      ],
+      "flags": 0,
+      "intervals": 120,
+      "ms": 13026.995,
+      "fps": 9.212,
+      "p95": 136.915,
+      "maxMs": 152.53,
+      "over100": 84,
+      "instructions": 2484175793,
+      "ticks": 20039,
+      "switches": 13541,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 190.694,
+      "perTick": 123967.1,
+      "perFrame": 20701465,
+      "switchesPerFrame": 112.84,
+      "forced": 0,
+      "timers": 7333,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    {
+      "samples": [
+        176,
+        188
+      ],
+      "flags": 0,
+      "intervals": 126,
+      "ms": 13086.305,
+      "fps": 9.628,
+      "p95": 138.275,
+      "maxMs": 145.89,
+      "over100": 65,
+      "instructions": 2488785549,
+      "ticks": 20179,
+      "switches": 13741,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 190.182,
+      "perTick": 123335.4,
+      "perFrame": 19752266,
+      "switchesPerFrame": 109.06,
+      "forced": 0,
+      "timers": 7405,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    }
+  ],
+  "census": {
+    "counted": 5327044836,
+    "retired": 5367011028,
+    "coveragePct": 99.255,
+    "classes": {
+      "reg.alu": 794853845,
+      "x87.arith": 764584687,
+      "x87.load": 744650058,
+      "mem.mov": 645977758,
+      "x87.store": 472718839,
+      "branch.condDirect": 471864743,
+      "stack": 300755513,
+      "reg.mov": 223712897,
+      "mem.alu": 209635624,
+      "x87.control": 186723502,
+      "branch.ret": 104724276,
+      "branch.callDirect": 91054389,
+      "simd.arith": 72477771,
+      "simd.mov": 70291847,
+      "x87.compare": 60486282,
+      "branch.jmpDirect": 45546122,
+      "simd.cvt": 20326886,
+      "system": 18345114,
+      "branch.indirect": 17228095,
+      "simd.shuffle": 6015010,
+      "simd.other": 2459637,
+      "string": 2363422,
+      "simd.compare": 248519
+    },
+    "groups": {
+      "x87": 2229163368,
+      "register": 1018566742,
+      "memory": 855613382,
+      "branch": 730417625,
+      "stack": 300755513,
+      "simd": 171819670,
+      "system": 18345114,
+      "string": 2363422
+    },
+    "memoryOps": 2503841181,
+    "addressing": {
+      "baseConst": 1302044165,
+      "stackConst": 913099104,
+      "baseIndex": 148258587,
+      "absolute": 105600471,
+      "stackIndex": 34838854
+    },
+    "addressingMatches": true,
+    "samples": [
+      232,
+      264
+    ],
+    "intervals": [
+      {
+        "end": 236,
+        "counted": 621233699,
+        "retired": 629434309,
+        "groups": {
+          "x87": 259319436,
+          "register": 118702375,
+          "memory": 99994379,
+          "branch": 85074643,
+          "stack": 34835270,
+          "simd": 20875473,
+          "system": 2161768,
+          "string": 270355
+        }
+      },
+      {
+        "end": 240,
+        "counted": 646955353,
+        "retired": 653330580,
+        "groups": {
+          "x87": 274027977,
+          "register": 121775204,
+          "memory": 101848019,
+          "branch": 88105668,
+          "stack": 36621446,
+          "simd": 21970340,
+          "system": 2313936,
+          "string": 292763
+        }
+      },
+      {
+        "end": 244,
+        "counted": 648030246,
+        "retired": 653212109,
+        "groups": {
+          "x87": 272840641,
+          "register": 122676757,
+          "memory": 104322547,
+          "branch": 88212059,
+          "stack": 36388593,
+          "simd": 21030555,
+          "system": 2265386,
+          "string": 293708
+        }
+      },
+      {
+        "end": 248,
+        "counted": 682873535,
+        "retired": 687540797,
+        "groups": {
+          "x87": 286093052,
+          "register": 130671327,
+          "memory": 109309931,
+          "branch": 93422277,
+          "stack": 38530608,
+          "simd": 22158276,
+          "system": 2384553,
+          "string": 303511
+        }
+      },
+      {
+        "end": 252,
+        "counted": 684449006,
+        "retired": 688721248,
+        "groups": {
+          "x87": 285330691,
+          "register": 131540893,
+          "memory": 110355366,
+          "branch": 94274636,
+          "stack": 38858864,
+          "simd": 21436908,
+          "system": 2346885,
+          "string": 304763
+        }
+      },
+      {
+        "end": 256,
+        "counted": 664207445,
+        "retired": 668095566,
+        "groups": {
+          "x87": 276746131,
+          "register": 127800547,
+          "memory": 107433934,
+          "branch": 91576058,
+          "stack": 37603182,
+          "simd": 20518035,
+          "system": 2235508,
+          "string": 294050
+        }
+      },
+      {
+        "end": 260,
+        "counted": 675897939,
+        "retired": 679626954,
+        "groups": {
+          "x87": 281950247,
+          "register": 130337645,
+          "memory": 109084362,
+          "branch": 93079467,
+          "stack": 38161881,
+          "simd": 20774633,
+          "system": 2215046,
+          "string": 294658
+        }
+      },
+      {
+        "end": 264,
+        "counted": 703397613,
+        "retired": 707049465,
+        "groups": {
+          "x87": 292855193,
+          "register": 135061994,
+          "memory": 113264844,
+          "branch": 96672817,
+          "stack": 39755669,
+          "simd": 23055450,
+          "system": 2422032,
+          "string": 309614
+        }
+      }
+    ]
+  },
+  "prior": {
+    "spans": [
+      [
+        228,
+        240
+      ],
+      [
+        248,
+        260
+      ]
+    ],
+    "summary": {
+      "distinct": 419,
+      "generated": 14523,
+      "topPct": {
+        "1": 24.878,
+        "10": 47.284,
+        "50": 71.487,
+        "100": 82.772
+      },
+      "halfEntries": 13,
+      "samples": 20442,
+      "windows": [
+        {
+          "distinct": 367,
+          "generated": 7249,
+          "topPct": {
+            "1": 25.038,
+            "10": 47.717,
+            "50": 72.479,
+            "100": 83.736
+          },
+          "halfEntries": 13,
+          "ms": 15936.295,
+          "samples": 10217,
+          "hits": {
+            "dynamicLookup": 425,
+            "generated": 7249,
+            "cycleInternal": 609,
+            "otherCore": 782,
+            "workerScript": 583,
+            "other": 163,
+            "program": 168,
+            "idle": 190,
+            "v86Script": 42,
+            "garbage collector": 5,
+            "buildOrPublish": 1
+          },
+          "firstTenPct": 47.717
+        },
+        {
+          "distinct": 387,
+          "generated": 7274,
+          "topPct": {
+            "1": 24.718,
+            "10": 46.976,
+            "50": 71.226,
+            "100": 83.297
+          },
+          "halfEntries": 13,
+          "ms": 16011.397,
+          "samples": 10225,
+          "hits": {
+            "workerScript": 598,
+            "generated": 7274,
+            "cycleInternal": 646,
+            "other": 176,
+            "dynamicLookup": 384,
+            "otherCore": 759,
+            "idle": 156,
+            "program": 177,
+            "v86Script": 46,
+            "garbage collector": 7,
+            "buildOrPublish": 2
+          },
+          "firstTenPct": 46.852
+        }
+      ],
+      "topTenHits": [
+        [
+          1815,
+          1798
+        ],
+        [
+          372,
+          348
+        ],
+        [
+          265,
+          314
+        ],
+        [
+          195,
+          195
+        ],
+        [
+          201,
+          189
+        ],
+        [
+          167,
+          159
+        ],
+        [
+          141,
+          116
+        ],
+        [
+          126,
+          129
+        ],
+        [
+          90,
+          79
+        ],
+        [
+          87,
+          81
+        ]
+      ]
+    }
+  },
+  "comparison": {
+    "sameFirst": false,
+    "commonTen": 5,
+    "priorTenPct": 16.221
+  },
+  "replay": {
+    "counted": 2744814358,
+    "retired": 2770584664,
+    "coveragePct": 99.07,
+    "classes": {
+      "x87.arith": 480102412,
+      "x87.load": 428965279,
+      "reg.alu": 380417426,
+      "mem.mov": 304869535,
+      "x87.store": 256601405,
+      "branch.condDirect": 218395534,
+      "stack": 154483818,
+      "x87.control": 110905841,
+      "mem.alu": 103481456,
+      "reg.mov": 101772651,
+      "branch.ret": 51478362,
+      "branch.callDirect": 46942771,
+      "x87.compare": 28975845,
+      "branch.jmpDirect": 23715883,
+      "simd.mov": 21038230,
+      "system": 16889189,
+      "simd.cvt": 8329607,
+      "branch.indirect": 6191082,
+      "string": 1190312,
+      "simd.arith": 67698,
+      "simd.other": 15,
+      "simd.shuffle": 7
+    },
+    "groups": {
+      "x87": 1305550782,
+      "register": 482190077,
+      "memory": 408350991,
+      "branch": 346723632,
+      "stack": 154483818,
+      "simd": 29435557,
+      "system": 16889189,
+      "string": 1190312
+    },
+    "memoryOps": 1346555449,
+    "addressing": {
+      "baseConst": 715429467,
+      "stackConst": 502905258,
+      "baseIndex": 68460033,
+      "absolute": 40300436,
+      "stackIndex": 19460255
+    },
+    "addressingMatches": true,
+    "samples": [
+      200,
+      216
+    ]
+  }
+}
