@@ -1,0 +1,1134 @@
+{
+  "menu": {
+    "frame": {
+      "samples": [
+        24,
+        40
+      ],
+      "flags": 0,
+      "intervals": 983,
+      "ms": 17949.775,
+      "fps": 54.764,
+      "p95": 24.585,
+      "maxMs": 310.18,
+      "over100": 5,
+      "instructions": 4209825886,
+      "ticks": 54814,
+      "switches": 30384,
+      "selfReschedule": 0,
+      "urgentTicks": 2074,
+      "noRunnable": 265,
+      "mips": 234.534,
+      "perTick": 76802.0,
+      "perFrame": 4282631,
+      "switchesPerFrame": 30.91,
+      "forced": 0,
+      "timers": 17718,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "hostN": 16,
+    "engineN": 16,
+    "threadObserved": 16,
+    "threadTop": 16,
+    "threadClass": "DedicatedWorker",
+    "hotPct": {
+      "avg": 96.851,
+      "min": 89.664,
+      "p95": 100.047,
+      "max": 100.047
+    },
+    "logical": 16,
+    "systemCpuPct": {
+      "avg": 35.779,
+      "min": 24.712,
+      "p95": 47.462,
+      "max": 47.462
+    },
+    "edgeCpuPct": {
+      "avg": 14.69,
+      "min": 9.336,
+      "p95": 27.193,
+      "max": 27.193
+    },
+    "perLogical": [
+      {
+        "avg": 47.519,
+        "min": 29.2,
+        "p95": 67.1,
+        "max": 67.1
+      },
+      {
+        "avg": 37.938,
+        "min": 24.6,
+        "p95": 59.4,
+        "max": 59.4
+      },
+      {
+        "avg": 37.175,
+        "min": 16.4,
+        "p95": 62.7,
+        "max": 62.7
+      },
+      {
+        "avg": 32.856,
+        "min": 11.9,
+        "p95": 54.9,
+        "max": 54.9
+      },
+      {
+        "avg": 30.0,
+        "min": 14.9,
+        "p95": 50.0,
+        "max": 50.0
+      },
+      {
+        "avg": 30.062,
+        "min": 11.8,
+        "p95": 54.3,
+        "max": 54.3
+      },
+      {
+        "avg": 23.038,
+        "min": 13.4,
+        "p95": 39.7,
+        "max": 39.7
+      },
+      {
+        "avg": 30.519,
+        "min": 14.9,
+        "p95": 45.6,
+        "max": 45.6
+      },
+      {
+        "avg": 27.656,
+        "min": 11.8,
+        "p95": 44.9,
+        "max": 44.9
+      },
+      {
+        "avg": 28.287,
+        "min": 10.4,
+        "p95": 48.5,
+        "max": 48.5
+      },
+      {
+        "avg": 28.15,
+        "min": 7.5,
+        "p95": 49.3,
+        "max": 49.3
+      },
+      {
+        "avg": 32.119,
+        "min": 9.0,
+        "p95": 47.8,
+        "max": 47.8
+      },
+      {
+        "avg": 74.65,
+        "min": 59.7,
+        "p95": 87.0,
+        "max": 87.0
+      },
+      {
+        "avg": 76.269,
+        "min": 61.2,
+        "p95": 82.4,
+        "max": 82.4
+      },
+      {
+        "avg": 15.45,
+        "min": 5.8,
+        "p95": 28.4,
+        "max": 28.4
+      },
+      {
+        "avg": 20.769,
+        "min": 6.0,
+        "p95": 29.4,
+        "max": 29.4
+      }
+    ],
+    "siblingMeans": [
+      {
+        "avg": 42.728,
+        "min": 28.8,
+        "p95": 59.55,
+        "max": 59.55
+      },
+      {
+        "avg": 35.016,
+        "min": 15.55,
+        "p95": 56.0,
+        "max": 56.0
+      },
+      {
+        "avg": 30.031,
+        "min": 16.6,
+        "p95": 52.15,
+        "max": 52.15
+      },
+      {
+        "avg": 26.778,
+        "min": 14.15,
+        "p95": 42.65,
+        "max": 42.65
+      },
+      {
+        "avg": 27.972,
+        "min": 13.4,
+        "p95": 43.1,
+        "max": 43.1
+      },
+      {
+        "avg": 30.134,
+        "min": 8.25,
+        "p95": 48.55,
+        "max": 48.55
+      },
+      {
+        "avg": 75.459,
+        "min": 68.65,
+        "p95": 83.8,
+        "max": 83.8
+      },
+      {
+        "avg": 18.109,
+        "min": 5.9,
+        "p95": 27.0,
+        "max": 27.0
+      }
+    ],
+    "totals": {
+      "ram": 33341927424,
+      "vramTotal": 17094934528
+    },
+    "metrics": {
+      "edge": {
+        "avg": 235.04,
+        "min": 149.379,
+        "p95": 435.089,
+        "max": 435.089
+      },
+      "renderer": {
+        "avg": 199.027,
+        "min": 120.997,
+        "p95": 393.932,
+        "max": 393.932
+      },
+      "gpuHost": {
+        "avg": 28.963,
+        "min": 17.908,
+        "p95": 39.725,
+        "max": 39.725
+      },
+      "private": {
+        "avg": 5351469056,
+        "min": 5228568576,
+        "p95": 5432541184,
+        "max": 5432541184
+      },
+      "available": {
+        "avg": 14206604544,
+        "min": 14079614976,
+        "p95": 14549463040,
+        "max": 14549463040
+      },
+      "systemRamPct": {
+        "avg": 57.381,
+        "min": 56.4,
+        "p95": 57.8,
+        "max": 57.8
+      },
+      "gpu": {
+        "avg": 8.5,
+        "min": 5,
+        "p95": 15,
+        "max": 15
+      },
+      "memBusy": {
+        "avg": 1.812,
+        "min": 1,
+        "p95": 2,
+        "max": 2
+      },
+      "vramUsed": {
+        "avg": 2236682752,
+        "min": 2119815168,
+        "p95": 2392199168,
+        "max": 2392199168
+      },
+      "mhz": {
+        "avg": 1781,
+        "min": 1650,
+        "p95": 2077,
+        "max": 2077
+      },
+      "watts": {
+        "avg": 41.7,
+        "min": 40.272,
+        "p95": 43.95,
+        "max": 43.95
+      },
+      "temperature": {
+        "avg": 39.625,
+        "min": 39,
+        "p95": 40,
+        "max": 40
+      }
+    },
+    "engines": {
+      "NVIDIA GeForce RTX 5070 Ti/3D/Utilization Percentage": {
+        "avg": 3.87,
+        "min": 3.211,
+        "p95": 4.327,
+        "max": 4.327
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Copy/Utilization Percentage": {
+        "avg": 0.037,
+        "min": 0.028,
+        "p95": 0.055,
+        "max": 0.055
+      },
+      "NVIDIA GeForce RTX 5070 Ti/JPEG_Decode_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/OFA_0/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VR/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoDecode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoEncode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Dedicated Usage": {
+        "avg": 416770048.0,
+        "min": 416407552.0,
+        "p95": 417067008.0,
+        "max": 417067008.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Shared Usage": {
+        "avg": 62722048.0,
+        "min": 62566400.0,
+        "p95": 62828544.0,
+        "max": 62828544.0
+      },
+      "frequencyMHz": {
+        "avg": 4700.0,
+        "min": 4700.0,
+        "p95": 4700.0,
+        "max": 4700.0
+      },
+      "pagesIn": {
+        "avg": 263.171,
+        "min": 1.95,
+        "p95": 2214.756,
+        "max": 2214.756
+      },
+      "performancePct": {
+        "avg": 108.989,
+        "min": 107.459,
+        "p95": 110.106,
+        "max": 110.106
+      }
+    }
+  },
+  "kickoff": {
+    "frame": {
+      "samples": [
+        104,
+        136
+      ],
+      "flags": 0,
+      "intervals": 348,
+      "ms": 35800.4,
+      "fps": 9.721,
+      "p95": 141.825,
+      "maxMs": 264.135,
+      "over100": 189,
+      "instructions": 7753250809,
+      "ticks": 58723,
+      "switches": 38250,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 216.569,
+      "perTick": 132030.9,
+      "perFrame": 22279456,
+      "switchesPerFrame": 109.91,
+      "forced": 0,
+      "timers": 20445,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "hostN": 33,
+    "engineN": 34,
+    "threadObserved": 33,
+    "threadTop": 33,
+    "threadClass": "DedicatedWorker",
+    "hotPct": {
+      "avg": 98.511,
+      "min": 94.019,
+      "p95": 99.988,
+      "max": 100.047
+    },
+    "logical": 16,
+    "systemCpuPct": {
+      "avg": 32.75,
+      "min": 22.731,
+      "p95": 62.519,
+      "max": 70.206
+    },
+    "edgeCpuPct": {
+      "avg": 11.441,
+      "min": 8.208,
+      "p95": 19.66,
+      "max": 20.081
+    },
+    "perLogical": [
+      {
+        "avg": 39.682,
+        "min": 20.0,
+        "p95": 56.6,
+        "max": 75.9
+      },
+      {
+        "avg": 29.318,
+        "min": 4.4,
+        "p95": 60.3,
+        "max": 63.8
+      },
+      {
+        "avg": 36.324,
+        "min": 13.4,
+        "p95": 62.3,
+        "max": 81.2
+      },
+      {
+        "avg": 27.418,
+        "min": 6.0,
+        "p95": 63.2,
+        "max": 75.4
+      },
+      {
+        "avg": 28.412,
+        "min": 10.4,
+        "p95": 62.3,
+        "max": 62.7
+      },
+      {
+        "avg": 24.039,
+        "min": 4.5,
+        "p95": 58.8,
+        "max": 58.8
+      },
+      {
+        "avg": 26.591,
+        "min": 4.4,
+        "p95": 67.6,
+        "max": 76.5
+      },
+      {
+        "avg": 28.273,
+        "min": 1.5,
+        "p95": 72.1,
+        "max": 73.5
+      },
+      {
+        "avg": 25.118,
+        "min": 4.5,
+        "p95": 53.7,
+        "max": 60.3
+      },
+      {
+        "avg": 22.015,
+        "min": 3.0,
+        "p95": 49.3,
+        "max": 56.7
+      },
+      {
+        "avg": 28.07,
+        "min": 9.0,
+        "p95": 59.1,
+        "max": 72.1
+      },
+      {
+        "avg": 25.236,
+        "min": 2.9,
+        "p95": 57.4,
+        "max": 64.3
+      },
+      {
+        "avg": 68.224,
+        "min": 44.8,
+        "p95": 89.9,
+        "max": 92.6
+      },
+      {
+        "avg": 68.867,
+        "min": 36.8,
+        "p95": 88.1,
+        "max": 91.2
+      },
+      {
+        "avg": 22.803,
+        "min": 1.5,
+        "p95": 54.4,
+        "max": 70.6
+      },
+      {
+        "avg": 23.612,
+        "min": 5.9,
+        "p95": 55.9,
+        "max": 72.1
+      }
+    ],
+    "siblingMeans": [
+      {
+        "avg": 34.5,
+        "min": 15.2,
+        "p95": 60.2,
+        "max": 68.1
+      },
+      {
+        "avg": 31.871,
+        "min": 12.55,
+        "p95": 62.05,
+        "max": 78.3
+      },
+      {
+        "avg": 26.226,
+        "min": 8.2,
+        "p95": 60.55,
+        "max": 60.75
+      },
+      {
+        "avg": 27.432,
+        "min": 3.0,
+        "p95": 70.55,
+        "max": 74.05
+      },
+      {
+        "avg": 23.567,
+        "min": 4.5,
+        "p95": 54.8,
+        "max": 55.2
+      },
+      {
+        "avg": 26.653,
+        "min": 6.0,
+        "p95": 57.15,
+        "max": 68.2
+      },
+      {
+        "avg": 68.545,
+        "min": 51.0,
+        "p95": 88.85,
+        "max": 89.8
+      },
+      {
+        "avg": 23.208,
+        "min": 5.25,
+        "p95": 55.15,
+        "max": 71.35
+      }
+    ],
+    "totals": {
+      "ram": 33341927424,
+      "vramTotal": 17094934528
+    },
+    "metrics": {
+      "edge": {
+        "avg": 183.05,
+        "min": 131.328,
+        "p95": 314.558,
+        "max": 321.29
+      },
+      "renderer": {
+        "avg": 133.083,
+        "min": 102.973,
+        "p95": 184.893,
+        "max": 195.496
+      },
+      "gpuHost": {
+        "avg": 23.478,
+        "min": 13.242,
+        "p95": 37.309,
+        "max": 39.365
+      },
+      "private": {
+        "avg": 7371924324.848,
+        "min": 7170301952,
+        "p95": 7543042048,
+        "max": 7588409344
+      },
+      "available": {
+        "avg": 11964300194.909,
+        "min": 11656093696,
+        "p95": 12150886400,
+        "max": 12165750784
+      },
+      "systemRamPct": {
+        "avg": 64.118,
+        "min": 63.5,
+        "p95": 65.0,
+        "max": 65.0
+      },
+      "gpu": {
+        "avg": 7.818,
+        "min": 4,
+        "p95": 15,
+        "max": 16
+      },
+      "memBusy": {
+        "avg": 1.545,
+        "min": 1,
+        "p95": 3,
+        "max": 3
+      },
+      "vramUsed": {
+        "avg": 2556024149.333,
+        "min": 2323382272,
+        "p95": 2913173504,
+        "max": 2915074048
+      },
+      "mhz": {
+        "avg": 1736.515,
+        "min": 1305,
+        "p95": 2677,
+        "max": 2700
+      },
+      "watts": {
+        "avg": 41.724,
+        "min": 38.6,
+        "p95": 48.217,
+        "max": 49.419
+      },
+      "temperature": {
+        "avg": 41,
+        "min": 41,
+        "p95": 41,
+        "max": 41
+      }
+    },
+    "engines": {
+      "NVIDIA GeForce RTX 5070 Ti/3D/Utilization Percentage": {
+        "avg": 3.418,
+        "min": 3.108,
+        "p95": 3.602,
+        "max": 3.674
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Copy/Utilization Percentage": {
+        "avg": 0.041,
+        "min": 0.034,
+        "p95": 0.049,
+        "max": 0.05
+      },
+      "NVIDIA GeForce RTX 5070 Ti/JPEG_Decode_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/OFA_0/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VR/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoDecode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoEncode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Dedicated Usage": {
+        "avg": 619057392.941,
+        "min": 618762240.0,
+        "p95": 619421696.0,
+        "max": 619425792.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Shared Usage": {
+        "avg": 71182456.471,
+        "min": 70955008.0,
+        "p95": 71348224.0,
+        "max": 71348224.0
+      },
+      "frequencyMHz": {
+        "avg": 4700.0,
+        "min": 4700.0,
+        "p95": 4700.0,
+        "max": 4700.0
+      },
+      "pagesIn": {
+        "avg": 3792.609,
+        "min": 0.0,
+        "p95": 19630.836,
+        "max": 19883.643
+      },
+      "performancePct": {
+        "avg": 108.666,
+        "min": 106.193,
+        "p95": 110.974,
+        "max": 111.215
+      }
+    }
+  },
+  "play": {
+    "frame": {
+      "samples": [
+        140,
+        224
+      ],
+      "flags": 0,
+      "intervals": 928,
+      "ms": 94995.515,
+      "fps": 9.769,
+      "p95": 135.73,
+      "maxMs": 357.295,
+      "over100": 472,
+      "instructions": 19341106527,
+      "ticks": 148939,
+      "switches": 99778,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 203.6,
+      "perTick": 129859.2,
+      "perFrame": 20841710,
+      "switchesPerFrame": 107.52,
+      "forced": 0,
+      "timers": 53875,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "hostN": 89,
+    "engineN": 91,
+    "threadObserved": 89,
+    "threadTop": 89,
+    "threadClass": "DedicatedWorker",
+    "hotPct": {
+      "avg": 98.7,
+      "min": 95.478,
+      "p95": 101.48,
+      "max": 101.54
+    },
+    "logical": 16,
+    "systemCpuPct": {
+      "avg": 29.818,
+      "min": 16.012,
+      "p95": 48.125,
+      "max": 53.256
+    },
+    "edgeCpuPct": {
+      "avg": 11.085,
+      "min": 7.742,
+      "p95": 15.95,
+      "max": 20.69
+    },
+    "perLogical": [
+      {
+        "avg": 36.744,
+        "min": 17.1,
+        "p95": 58.2,
+        "max": 77.3
+      },
+      {
+        "avg": 26.751,
+        "min": 6.0,
+        "p95": 44.1,
+        "max": 58.2
+      },
+      {
+        "avg": 28.709,
+        "min": 4.5,
+        "p95": 53.6,
+        "max": 84.1
+      },
+      {
+        "avg": 23.715,
+        "min": 3.0,
+        "p95": 47.2,
+        "max": 63.2
+      },
+      {
+        "avg": 25.83,
+        "min": 0.0,
+        "p95": 52.2,
+        "max": 71.0
+      },
+      {
+        "avg": 24.704,
+        "min": 0.0,
+        "p95": 47.8,
+        "max": 63.2
+      },
+      {
+        "avg": 27.163,
+        "min": 0.0,
+        "p95": 60.9,
+        "max": 80.9
+      },
+      {
+        "avg": 30.302,
+        "min": 0.0,
+        "p95": 62.7,
+        "max": 72.1
+      },
+      {
+        "avg": 25.8,
+        "min": 2.9,
+        "p95": 44.8,
+        "max": 61.4
+      },
+      {
+        "avg": 23.746,
+        "min": 2.9,
+        "p95": 44.3,
+        "max": 67.6
+      },
+      {
+        "avg": 20.162,
+        "min": 1.5,
+        "p95": 41.2,
+        "max": 52.9
+      },
+      {
+        "avg": 19.384,
+        "min": 1.5,
+        "p95": 38.6,
+        "max": 44.1
+      },
+      {
+        "avg": 63.021,
+        "min": 0.0,
+        "p95": 85.3,
+        "max": 91.2
+      },
+      {
+        "avg": 63.36,
+        "min": 1.5,
+        "p95": 89.7,
+        "max": 93.9
+      },
+      {
+        "avg": 18.663,
+        "min": 0.0,
+        "p95": 42.0,
+        "max": 52.2
+      },
+      {
+        "avg": 19.042,
+        "min": 0.0,
+        "p95": 44.1,
+        "max": 58.8
+      }
+    ],
+    "siblingMeans": [
+      {
+        "avg": 31.747,
+        "min": 13.8,
+        "p95": 51.4,
+        "max": 67.75
+      },
+      {
+        "avg": 26.212,
+        "min": 8.95,
+        "p95": 51.45,
+        "max": 56.25
+      },
+      {
+        "avg": 25.267,
+        "min": 0.0,
+        "p95": 48.5,
+        "max": 67.1
+      },
+      {
+        "avg": 28.733,
+        "min": 0.75,
+        "p95": 62.3,
+        "max": 75.0
+      },
+      {
+        "avg": 24.773,
+        "min": 2.9,
+        "p95": 44.2,
+        "max": 64.5
+      },
+      {
+        "avg": 19.773,
+        "min": 2.25,
+        "p95": 40.9,
+        "max": 44.85
+      },
+      {
+        "avg": 63.19,
+        "min": 1.5,
+        "p95": 85.9,
+        "max": 91.9
+      },
+      {
+        "avg": 18.852,
+        "min": 0.0,
+        "p95": 43.05,
+        "max": 54.45
+      }
+    ],
+    "totals": {
+      "ram": 33341927424,
+      "vramTotal": 17094934528
+    },
+    "metrics": {
+      "edge": {
+        "avg": 177.364,
+        "min": 123.866,
+        "p95": 255.193,
+        "max": 331.038
+      },
+      "renderer": {
+        "avg": 144.706,
+        "min": 104.465,
+        "p95": 204.316,
+        "max": 262.185
+      },
+      "gpuHost": {
+        "avg": 20.965,
+        "min": 4.41,
+        "p95": 34.787,
+        "max": 40.879
+      },
+      "private": {
+        "avg": 7569208538.607,
+        "min": 7346348032,
+        "p95": 7720783872,
+        "max": 7898152960
+      },
+      "available": {
+        "avg": 11121963882.427,
+        "min": 10697363456,
+        "p95": 11504930816,
+        "max": 11527626752
+      },
+      "systemRamPct": {
+        "avg": 66.64,
+        "min": 65.4,
+        "p95": 67.6,
+        "max": 67.9
+      },
+      "gpu": {
+        "avg": 6.888,
+        "min": 4,
+        "p95": 11,
+        "max": 18
+      },
+      "memBusy": {
+        "avg": 1.247,
+        "min": 1,
+        "p95": 2,
+        "max": 3
+      },
+      "vramUsed": {
+        "avg": 2733202949.753,
+        "min": 2562199552,
+        "p95": 2953416704,
+        "max": 3012530176
+      },
+      "mhz": {
+        "avg": 1618.382,
+        "min": 1192,
+        "p95": 2662,
+        "max": 2707
+      },
+      "watts": {
+        "avg": 39.844,
+        "min": 36.914,
+        "p95": 47.184,
+        "max": 50.654
+      },
+      "temperature": {
+        "avg": 41.393,
+        "min": 41,
+        "p95": 42,
+        "max": 43
+      }
+    },
+    "engines": {
+      "NVIDIA GeForce RTX 5070 Ti/3D/Utilization Percentage": {
+        "avg": 3.191,
+        "min": 2.568,
+        "p95": 3.448,
+        "max": 3.526
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Copy/Utilization Percentage": {
+        "avg": 0.04,
+        "min": 0.032,
+        "p95": 0.046,
+        "max": 0.054
+      },
+      "NVIDIA GeForce RTX 5070 Ti/JPEG_Decode_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/OFA_0/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/Security_1/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VR/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoDecode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/VideoEncode/Utilization Percentage": {
+        "avg": 0.0,
+        "min": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Dedicated Usage": {
+        "avg": 618054082.11,
+        "min": 587550720.0,
+        "p95": 619421696.0,
+        "max": 619425792.0
+      },
+      "NVIDIA GeForce RTX 5070 Ti/memory/Shared Usage": {
+        "avg": 71154316.659,
+        "min": 69529600.0,
+        "p95": 71348224.0,
+        "max": 72265728.0
+      },
+      "frequencyMHz": {
+        "avg": 4700.0,
+        "min": 4700.0,
+        "p95": 4700.0,
+        "max": 4700.0
+      },
+      "pagesIn": {
+        "avg": 1061.157,
+        "min": 0.0,
+        "p95": 4404.034,
+        "max": 20312.701
+      },
+      "performancePct": {
+        "avg": 108.646,
+        "min": 104.867,
+        "p95": 110.648,
+        "max": 110.911
+      }
+    }
+  },
+  "groups": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      14,
+      15
+    ]
+  ]
+}

@@ -1,5 +1,7 @@
 # Phase 5 잔여 문제와 6.9 누적 성능 검증
 
+[Phase 6.10.1](docs/PHASE6_10_1.md) 결과에 따라 먼저 가장 바쁜 워커의 역할을 확인하고 JIT 컴파일과 생성 코드 실행, 블록 탐색 시간을 분리한다. 병렬화 후보는 측정한 비용을 기준으로 정한다.
+
 [Phase 6.10](docs/PHASE6_10.md), [Phase 6.7–6.8](docs/PHASE6_7.md), [6.5.1 x87](docs/PHASE6_5_1.md) · [6.6 메모리](docs/PHASE6_6.md), [Phase 6.5](docs/PHASE6_5.md), [Phase 6.4](docs/PHASE6_4.md), [6.3 결과](docs/PHASE6_3.md), [6.2 병목](docs/PHASE6_2.md), [6.1 측정](docs/PHASE6_1.md), [5.20 결과](docs/PHASE5_20.md)와 [기록](evidence/phase520.json)을 먼저 확인한다.
 
 1. 경기 전 연출에서 흰색 배경만 나오는 구간의 렌더 타깃과 셰이더 상태를 3D 경기장과 비교한다. Esc 보조 기능은 비교 실험 중 끈다.

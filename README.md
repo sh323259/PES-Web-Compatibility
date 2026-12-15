@@ -1,6 +1,8 @@
 # Windows 게임 웹 호환성 연구 — PES 2013 사례
 
-**[Phase 6.10](docs/PHASE6_10.md) · 2026-12-15**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+**[Phase 6.10.1](docs/PHASE6_10_1.md) · 2026-12-15**　[변경 이력](CHANGELOG.md) · [로드맵](docs/ROADMAP.md) · [진단 재현](docs/PHASE4_9.md)
+
+친선 경기 약 95초 동안 평균 9.77 FPS를 기록했다. 시스템 CPU 평균은 29.8%, 최상위 워커는 논리 프로세서 하나 기준 98.7%, Edge 3D 엔진은 3.19%였다. RAM은 최소 9.96 GiB가 남았다.
 
 D3D9 렌더 워커와 명령 버퍼를 교환하는 실험을 추가했다. 중간 복사는 줄었지만 FPS 개선은 미확인이다. 4.88초 지연이 있어 실험 옵션은 기본 꺼짐이다.
 
