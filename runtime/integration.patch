@@ -2733,3 +2733,154 @@ diff --git a/src/worker/core/scheduler/scheduler.ts b/src/worker/core/scheduler/
 +    private wakeWaitingThreadsForHandle(triggerHandle: number, aliases = this.syncObjects.getEventAliases(triggerHandle)): void {
          const waiterIds = aliases.length > 1
              ? [...new Set(aliases.flatMap(handle => this.waitEngine.getHandleWaiters(handle)))]
+diff --git a/src/worker/core/thunking/thunk-dispatcher.ts b/src/worker/core/thunking/thunk-dispatcher.ts
+--- a/src/worker/core/thunking/thunk-dispatcher.ts
++++ b/src/worker/core/thunking/thunk-dispatcher.ts
+@@ -133,5 +133,5 @@
+     replayEnd(): void;
+     /** The twin lives in another worker: take the queue bytes [0, end) instead of running them. */
+-    ship?(queue: Uint8Array, end: number): boolean;
++    ship?(queue: Uint8Array, end: number): boolean | ArrayBuffer;
+ }
+
+@@ -1834,5 +1834,11 @@
+         if (this.wbufTransportSites) setGuestMemoryBorrowProbe(this.wbufTransportSiteProbe);
+         const split = this.wbufSplitting() ? this.wbufSplitClient : null;
+-        if (split?.ship && split.ship(this.wbufQueueU8!, end)) {
++        const shipped = split?.ship?.(this.wbufQueueU8!, end);
++        if (shipped) {
++            // A transferred queue is detached. Install both views before the next enqueue.
++            if (shipped instanceof ArrayBuffer) {
++                this.wbufQueueU8 = new Uint8Array(shipped);
++                this.wbufQueueU32 = new Uint32Array(shipped);
++            }
+             this.wbufDeferStats.executes++;
+             return;
+diff --git a/src/worker/modules/d3d9/split.ts b/src/worker/modules/d3d9/split.ts
+--- a/src/worker/modules/d3d9/split.ts
++++ b/src/worker/modules/d3d9/split.ts
+@@ -43,5 +43,5 @@
+     fetchTexture(slot: number, texPtr: number, method: string): Promise<{ data: Uint8Array | null; answer: unknown }>;
+     /** Hand over queue bytes [0, end), the split record id and the method names numbered so far. */
+-    ship(queue: Uint8Array, end: number, splitRecordId: number, methodNames: readonly string[]): void;
++    ship(queue: Uint8Array, end: number, splitRecordId: number, methodNames: readonly string[]): void | ArrayBuffer;
+     replayStats(reset: boolean): SplitReplayStats | null;
+     waitForBacklog(depth: number): Promise<void>;
+@@ -255,7 +255,7 @@
+             ship: remote
+                 ? (queue: Uint8Array, end: number) => {
+-                    remote.ship(queue, end, this.queueId, this.methodNames);
++                    const next = remote.ship(queue, end, this.queueId, this.methodNames);
+                     this.shipSerial++;
+-                    return true;
++                    return next instanceof ArrayBuffer ? next : true;
+                 }
+                 : undefined,
+diff --git a/src/worker/render/d3d9-render-worker.ts b/src/worker/render/d3d9-render-worker.ts
+--- a/src/worker/render/d3d9-render-worker.ts
++++ b/src/worker/render/d3d9-render-worker.ts
+@@ -19,5 +19,5 @@
+ interface TwinMessage { type: "twin"; slot: number; isExtended: boolean }
+ interface QueueMessage {
+-    type: "queue"; batch: number; bytes: ArrayBuffer; end: number; splitRecordId: number;
++    type: "queue"; trace610?: boolean; batch: number; bytes: ArrayBuffer; end: number; splitRecordId: number;
+     methodBase: number; methodNames: string[]; handlers: Array<[number, string, number]> | null;
+ }
+@@ -148,4 +148,5 @@
+ function replayQueue(msg: QueueMessage): void {
+     if (!replayer) throw new Error("render worker: queue before init");
++    const begin610 = msg.trace610 ? performance.timeOrigin + performance.now() : 0;
+     if (msg.handlers) rebuildHandlerTable(msg.handlers, msg.splitRecordId);
+     for (let i = 0; i < msg.methodNames.length; i++) replayer.methodNames[msg.methodBase + i] = msg.methodNames[i]!;
+@@ -172,5 +173,7 @@
+     // handler kept past the walk reads nothing rather than the next frame's bytes.
+     (self as unknown as Worker).postMessage({
+-        type: "retired", batch: msg.batch, gpuErrors: errors, gpu: gpuSnapshot?.(),
++        timing610: begin610 ? [begin610, performance.timeOrigin + performance.now(), result.unknown,
++            result.handlerThrows, result.malformedAt] : undefined,
++        type: "retired", batch: msg.batch, gpuErrors: errors, gpu: gpuSnapshot?.(),
+         queryResults: results.length ? results : undefined, bytes: msg.bytes,
+     }, [msg.bytes]);
+diff --git a/src/worker/render/d3d9-render-client.ts b/src/worker/render/d3d9-render-client.ts
+index 0ccc873..0e32d88 100644
+--- a/src/worker/render/d3d9-render-client.ts
++++ b/src/worker/render/d3d9-render-client.ts
+@@ -124,4 +124,25 @@ export async function acquireD3D9RenderClient(handlers: RenderHandlerSource, tim
+
+ export class D3D9RenderClient implements SplitRemote {
++    readonly exchangeStats = { batches: 0, bytes: 0, seeds: 0, shrinks: 0, peakCapacity: 0 };
++    private smallRun = 0;
++    private seededSize = 0;
++
++    // Only exchange whole, dedicated command buffers. Never transfer guest memory.
++    private exchange(queue: Uint8Array, end: number): ArrayBuffer | undefined {
++        const flags = globalThis as { __exchange610?: boolean; __d3d9SplitNoQueueRecycle?: boolean };
++        const size = queue.byteLength;
++        if (!flags.__exchange610 || flags.__d3d9SplitNoQueueRecycle || end < 65536 ||
++            end > size || size > 8*1024*1024 || size % 4096 || queue.byteOffset ||
++            size !== queue.buffer.byteLength || !(queue.buffer instanceof ArrayBuffer)) return;
++        const pool = this.returnedBuffers;
++        for (let i = pool.length-1; i >= 0; i--) {
++            if (pool[i]!.byteLength === size) return pool.splice(i,1)[0];
++        }
++        // Seed once per increasing capacity. A late renderer falls back to ordinary shipping.
++        if (size <= this.seededSize) return;
++        this.seededSize = size;
++        this.exchangeStats.seeds++;
++        return new ArrayBuffer(size);
++    }
+     private readonly worker: Worker;
+     private sentHandlerGeneration = -1;
+@@ -235,10 +256,13 @@ export class D3D9RenderClient implements SplitRemote {
+     }
+
+-    ship(queue: Uint8Array, end: number, splitRecordId: number, methodNames: readonly string[]): void {
++    ship(queue: Uint8Array, end: number, splitRecordId: number, methodNames: readonly string[]): void | ArrayBuffer {
+         this.syncPresentTarget();
+         const generation = this.handlers.getWbufHandlerGeneration();
+         const table = generation !== this.sentHandlerGeneration ? this.handlers.describeTransportSafeHandlers() : null;
+         if (table) this.sentHandlerGeneration = table.generation;
+-        const bytes = this.batchBuffer(queue, end);
++        const size = queue.byteLength;
++        this.exchangeStats.peakCapacity = Math.max(this.exchangeStats.peakCapacity, size);
++        const next = this.exchange(queue, end);
++        const bytes = next ? queue : this.batchBuffer(queue, end);
+         const newNames = methodNames.slice(this.sentMethodCount);
+         const methodBase = this.sentMethodCount;
+@@ -250,7 +274,23 @@ export class D3D9RenderClient implements SplitRemote {
+         if (inFlight > this.counters.maxInFlight) this.counters.maxInFlight = inFlight;
+         this.worker.postMessage({
+-            type: "queue", batch, bytes: bytes.buffer, end, splitRecordId, methodBase, methodNames: newNames,
++            type: "queue", batch, trace610: !!(globalThis as any).__trace610, bytes: bytes.buffer, end, splitRecordId, methodBase, methodNames: newNames,
+             handlers: table?.entries ?? null,
+         }, [bytes.buffer]);
++        if (next) {
++            this.exchangeStats.batches++;
++            this.exchangeStats.bytes += end;
++            return next;
++        }
++        // A single large upload can leave a permanent oversized staging area.
++        // Downsize only after eight small copied batches, once per client.
++        const flags = globalThis as { __exchange610?: boolean; __d3d9SplitNoQueueRecycle?: boolean };
++        if (flags.__exchange610 && !flags.__d3d9SplitNoQueueRecycle && !this.exchangeStats.shrinks &&
++            size > 8*1024*1024 && end <= 1024*1024) {
++            if (++this.smallRun === 8) {
++                this.exchangeStats.shrinks++;
++                this.seededSize = 0;
++                return new ArrayBuffer(1024*1024);
++            }
++        } else this.smallRun = 0;
+     }
+
+@@ -314,4 +354,5 @@ export class D3D9RenderClient implements SplitRemote {
+         gpu?: [RemoteGpuStatus, number];
+         timestampQuery?: boolean;
++        timing610?: number[];
+         bytes?: ArrayBuffer;
+     }): void {
+@@ -337,4 +378,5 @@ export class D3D9RenderClient implements SplitRemote {
+                 this.counters.retiredBatch = msg.batch ?? this.counters.retiredBatch;
+                 this.presents.retire(this.counters.retiredBatch);
++                if (msg.timing610) (globalThis as any).__trace610?.(msg.timing610);
+                 if (msg.bytes && this.returnedBuffers.length < 4) this.returnedBuffers.push(msg.bytes);
+                 if (msg.gpu) this.applyGpu(msg.gpu);

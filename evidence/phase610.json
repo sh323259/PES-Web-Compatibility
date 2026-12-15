@@ -1,0 +1,265 @@
+{
+  "pilot": {
+    "samples": [
+      148,
+      160
+    ],
+    "exchange": true,
+    "fps": 21.339,
+    "intervals": 272,
+    "ms": 12746.395,
+    "p95": 61.82,
+    "exchangedBytes": 0,
+    "exchangedBatches": 0,
+    "overlapPct": 92.69,
+    "copyAvoidedPct": 0.0,
+    "transport": {
+      "samples": 273,
+      "overlap": 273,
+      "batches": 273,
+      "bytes": 75863280,
+      "errors": 0,
+      "backpressureWaits": 0,
+      "retiredBatch": 273,
+      "replayMs": 679.058837890625,
+      "overlapMs": 629.432373046875
+    }
+  },
+  "controls": [
+    {
+      "samples": [
+        116,
+        128
+      ],
+      "exchange": true,
+      "fps": 20.366,
+      "intervals": 259,
+      "ms": 12717.2,
+      "p95": 65.555,
+      "exchangedBytes": 73670680,
+      "exchangedBatches": 260,
+      "overlapPct": 92.95,
+      "copyAvoidedPct": 100.0,
+      "transport": {
+        "samples": 260,
+        "overlap": 260,
+        "batches": 260,
+        "bytes": 73670680,
+        "errors": 0,
+        "backpressureWaits": 0,
+        "retiredBatch": 260,
+        "replayMs": 641.89208984375,
+        "overlapMs": 596.62451171875
+      }
+    },
+    {
+      "samples": [
+        132,
+        144
+      ],
+      "exchange": false,
+      "fps": 20.867,
+      "intervals": 265,
+      "ms": 12699.225,
+      "p95": 63.51,
+      "exchangedBytes": 0,
+      "exchangedBatches": 0,
+      "overlapPct": 92.49,
+      "copyAvoidedPct": 0.0,
+      "transport": {
+        "samples": 266,
+        "overlap": 266,
+        "batches": 266,
+        "bytes": 74316676,
+        "errors": 0,
+        "backpressureWaits": 0,
+        "retiredBatch": 266,
+        "replayMs": 646.675537109375,
+        "overlapMs": 598.108642578125
+      }
+    },
+    {
+      "samples": [
+        148,
+        160
+      ],
+      "exchange": false,
+      "fps": 20.786,
+      "intervals": 265,
+      "ms": 12748.745,
+      "p95": 62.475,
+      "exchangedBytes": 0,
+      "exchangedBatches": 0,
+      "overlapPct": 92.74,
+      "copyAvoidedPct": 0.0,
+      "transport": {
+        "samples": 266,
+        "overlap": 266,
+        "batches": 266,
+        "bytes": 74813512,
+        "errors": 0,
+        "backpressureWaits": 0,
+        "retiredBatch": 266,
+        "replayMs": 664.49169921875,
+        "overlapMs": 616.244873046875
+      }
+    },
+    {
+      "samples": [
+        164,
+        176
+      ],
+      "exchange": true,
+      "fps": 21.514,
+      "intervals": 263,
+      "ms": 12224.61,
+      "p95": 63.505,
+      "exchangedBytes": 73121136,
+      "exchangedBatches": 264,
+      "overlapPct": 93.1,
+      "copyAvoidedPct": 100.0,
+      "transport": {
+        "samples": 264,
+        "overlap": 264,
+        "batches": 264,
+        "bytes": 73121136,
+        "errors": 0,
+        "backpressureWaits": 0,
+        "retiredBatch": 264,
+        "replayMs": 712.08642578125,
+        "overlapMs": 662.91796875
+      }
+    }
+  ],
+  "pooledFps": [
+    20.827,
+    20.929
+  ],
+  "early": {
+    "samples": [
+      184,
+      196
+    ],
+    "exchange": true,
+    "fps": 9.459,
+    "intervals": 121,
+    "ms": 12791.755,
+    "p95": 147.42,
+    "exchangedBytes": 29799496,
+    "exchangedBatches": 122,
+    "overlapPct": 92.85,
+    "copyAvoidedPct": 100.0,
+    "transport": {
+      "samples": 122,
+      "overlap": 122,
+      "batches": 122,
+      "bytes": 29799496,
+      "errors": 0,
+      "backpressureWaits": 0,
+      "retiredBatch": 122,
+      "replayMs": 318.125,
+      "overlapMs": 295.377197265625
+    }
+  },
+  "afterKickoff": {
+    "samples": [
+      184,
+      200
+    ],
+    "exchange": true,
+    "fps": 10.356,
+    "intervals": 178,
+    "ms": 17188.87,
+    "p95": 154.4,
+    "exchangedBytes": 55911092,
+    "exchangedBatches": 179,
+    "overlapPct": 49.55,
+    "copyAvoidedPct": 98.04,
+    "transport": {
+      "samples": 181,
+      "overlap": 181,
+      "batches": 181,
+      "bytes": 57027152,
+      "errors": 0,
+      "backpressureWaits": 1,
+      "retiredBatch": 181,
+      "replayMs": 1007.770263671875,
+      "overlapMs": 499.3623046875
+    }
+  },
+  "inclusive": {
+    "samples": [
+      184,
+      220
+    ],
+    "intervals": 364,
+    "ms": 44646.755,
+    "fps": 8.153,
+    "gapsOver1s": [
+      4881.56,
+      1157.71
+    ]
+  },
+  "final": {
+    "samples": 6691,
+    "overlap": 6634,
+    "replayMs": 22121.460205078125,
+    "overlapMs": 10453.647705078125,
+    "errors": 0,
+    "batches": 6691,
+    "bytes": 1548685056,
+    "retiredBatch": 6691,
+    "maxInFlight": 3,
+    "maxPresentsInFlight": 2,
+    "backpressureWaits": 4,
+    "recycledBatches": 5449,
+    "swap": {
+      "batches": 1230,
+      "bytes": 386923488,
+      "seeds": 3,
+      "shrinks": 1,
+      "peakCapacity": 25001984
+    },
+    "failed": false,
+    "mode": true
+  },
+  "crash": false,
+  "audio": [
+    [
+      180,
+      1034
+    ],
+    [
+      185,
+      1079
+    ],
+    [
+      190,
+      1106
+    ],
+    [
+      195,
+      1133
+    ],
+    [
+      200,
+      1161
+    ],
+    [
+      205,
+      1188
+    ],
+    [
+      210,
+      1215
+    ],
+    [
+      215,
+      1271
+    ],
+    [
+      220,
+      1297
+    ]
+  ]
+}
