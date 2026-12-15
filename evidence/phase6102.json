@@ -1,0 +1,334 @@
+{
+  "play": {
+    "frames": {
+      "samples": [
+        204,
+        260
+      ],
+      "flags": 0,
+      "intervals": 709,
+      "ms": 73918.575,
+      "fps": 9.592,
+      "p95": 140.08,
+      "maxMs": 404.31,
+      "over100": 386,
+      "instructions": 14633842595,
+      "ticks": 115054,
+      "switches": 76411,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 197.972,
+      "perTick": 127191.1,
+      "perFrame": 20640116,
+      "switchesPerFrame": 107.77,
+      "forced": 0,
+      "timers": 41836,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "seconds": 74.141,
+    "threadPct": {
+      "emulator.worker.ts:0": 98.187,
+      "wsa-actor-worker.ts:1": 0.0,
+      "io-worker.ts:2": 0.063,
+      "d3d9-render-worker.ts:3": 2.74
+    },
+    "intervals": 56,
+    "emulatorTop": 56,
+    "jit": {
+      "submitted": 69,
+      "bytes": 12483858,
+      "submitMs": 13.395,
+      "resolved": 69,
+      "latencyMs": 125.98,
+      "failed": 0
+    },
+    "profiles": [
+      {
+        "start": 228,
+        "end": 240,
+        "seconds": 15.938,
+        "fps": 9.686,
+        "jit": {
+          "submitted": 16,
+          "bytes": 2627244,
+          "submitMs": 0.99,
+          "resolved": 16,
+          "latencyMs": 25.305,
+          "failed": 0
+        },
+        "data": {
+          "ms": 15936.295,
+          "samples": 10217,
+          "hits": {
+            "dynamicLookup": 425,
+            "generated": 7249,
+            "cycleInternal": 609,
+            "otherCore": 782,
+            "workerScript": 583,
+            "other": 163,
+            "program": 168,
+            "idle": 190,
+            "v86Script": 42,
+            "garbage collector": 5,
+            "buildOrPublish": 1
+          }
+        }
+      },
+      {
+        "start": 248,
+        "end": 260,
+        "seconds": 16.0,
+        "fps": 9.49,
+        "jit": {
+          "submitted": 10,
+          "bytes": 1684623,
+          "submitMs": 0.72,
+          "resolved": 10,
+          "latencyMs": 15.88,
+          "failed": 0
+        },
+        "data": {
+          "ms": 16011.397,
+          "samples": 10225,
+          "hits": {
+            "workerScript": 598,
+            "generated": 7274,
+            "cycleInternal": 646,
+            "other": 176,
+            "dynamicLookup": 384,
+            "otherCore": 759,
+            "idle": 156,
+            "program": 177,
+            "v86Script": 46,
+            "garbage collector": 7,
+            "buildOrPublish": 2
+          }
+        }
+      }
+    ],
+    "traces": [
+      {
+        "start": 208,
+        "end": 224,
+        "seconds": 20.968,
+        "fps": 9.928,
+        "jit": {
+          "submitted": 28,
+          "bytes": 5247565,
+          "submitMs": 10.495,
+          "resolved": 28,
+          "latencyMs": 55.265,
+          "failed": 0
+        },
+        "data": {
+          "wasm.AsyncCompile": {
+            "count": 28,
+            "timed": 28,
+            "threads": 1,
+            "emulatorCpuMs": 0.436,
+            "otherCpuMs": 0.0
+          },
+          "wasm.CompileLazy": {
+            "count": 28,
+            "timed": 28,
+            "threads": 1,
+            "emulatorCpuMs": 141.731,
+            "otherCpuMs": 0.0
+          },
+          "wasm.AsyncInstantiate": {
+            "count": 28,
+            "timed": 28,
+            "threads": 1,
+            "emulatorCpuMs": 1.829,
+            "otherCpuMs": 0.0
+          },
+          "wasm.TopTierCompilation": {
+            "count": 28,
+            "timed": 28,
+            "threads": 2,
+            "emulatorCpuMs": 0.0,
+            "otherCpuMs": 4410.171
+          },
+          "wasm.ExecuteCompilationUnits": {
+            "count": 99,
+            "timed": 98,
+            "threads": 3,
+            "emulatorCpuMs": 0.0,
+            "otherCpuMs": 4410.639
+          }
+        }
+      }
+    ],
+    "leafPct": {
+      "dynamicLookup": 3.958,
+      "generated": 71.045,
+      "cycleInternal": 6.139,
+      "otherCore": 7.538,
+      "workerScript": 5.777,
+      "other": 1.658,
+      "program": 1.688,
+      "idle": 1.693,
+      "v86Script": 0.43,
+      "garbage collector": 0.059,
+      "buildOrPublish": 0.015
+    }
+  },
+  "base": {
+    "frames": {
+      "samples": [
+        160,
+        172
+      ],
+      "flags": 0,
+      "intervals": 141,
+      "ms": 15348.645,
+      "fps": 9.186,
+      "p95": 148.89,
+      "maxMs": 179.94,
+      "over100": 92,
+      "instructions": 3012029220,
+      "ticks": 23541,
+      "switches": 15680,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 196.241,
+      "perTick": 127948.2,
+      "perFrame": 21361909,
+      "switchesPerFrame": 111.21,
+      "forced": 0,
+      "timers": 8589,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "seconds": 15.485,
+    "threadPct": {
+      "emulator.worker.ts:0": 98.381,
+      "wsa-actor-worker.ts:1": 0.0,
+      "io-worker.ts:2": 0.101,
+      "d3d9-render-worker.ts:3": 3.33
+    },
+    "intervals": 12,
+    "emulatorTop": 12,
+    "jit": {
+      "submitted": 58,
+      "bytes": 11409957,
+      "submitMs": 4.9,
+      "resolved": 58,
+      "latencyMs": 113.2,
+      "failed": 0
+    }
+  },
+  "transition": {
+    "frames": {
+      "samples": [
+        172,
+        188
+      ],
+      "flags": 0,
+      "intervals": 175,
+      "ms": 21085.525,
+      "fps": 8.3,
+      "p95": 203.925,
+      "maxMs": 1000.515,
+      "over100": 106,
+      "instructions": 3872814413,
+      "ticks": 31589,
+      "switches": 21315,
+      "selfReschedule": 0,
+      "urgentTicks": 299,
+      "noRunnable": 85,
+      "mips": 183.672,
+      "perTick": 122600.1,
+      "perFrame": 22130368,
+      "switchesPerFrame": 121.8,
+      "forced": 0,
+      "timers": 11693,
+      "missedWait": 0,
+      "urgentNoReady": 0,
+      "quantumMs": 16
+    },
+    "seconds": 21.14,
+    "threadPct": {
+      "emulator.worker.ts:0": 93.573,
+      "wsa-actor-worker.ts:1": 0.0,
+      "io-worker.ts:2": 0.148,
+      "d3d9-render-worker.ts:3": 3.178
+    },
+    "intervals": 16,
+    "emulatorTop": 16,
+    "jit": {
+      "submitted": 51,
+      "bytes": 13918806,
+      "submitMs": 7.17,
+      "resolved": 51,
+      "latencyMs": 111.28,
+      "failed": 0
+    }
+  },
+  "transitionTrace": {
+    "start": 172,
+    "end": 188,
+    "cost": {
+      "wasm.AsyncCompile": {
+        "count": 48,
+        "timed": 48,
+        "threads": 1,
+        "emulatorCpuMs": 0.773,
+        "otherCpuMs": 0.0
+      },
+      "wasm.CompileLazy": {
+        "count": 50,
+        "timed": 50,
+        "threads": 1,
+        "emulatorCpuMs": 425.477,
+        "otherCpuMs": 0.0
+      },
+      "wasm.AsyncInstantiate": {
+        "count": 48,
+        "timed": 48,
+        "threads": 1,
+        "emulatorCpuMs": 3.267,
+        "otherCpuMs": 0.0
+      },
+      "wasm.TopTierCompilation": {
+        "count": 53,
+        "timed": 53,
+        "threads": 4,
+        "emulatorCpuMs": 0.0,
+        "otherCpuMs": 12247.204
+      },
+      "wasm.ExecuteCompilationUnits": {
+        "count": 304,
+        "timed": 286,
+        "threads": 5,
+        "emulatorCpuMs": 0.0,
+        "otherCpuMs": 12248.64
+      }
+    }
+  },
+  "replayProfile": {
+    "start": 192,
+    "end": 204,
+    "ms": 23357.202,
+    "samples": 15244,
+    "hits": {
+      "dynamicLookup": 429,
+      "generated": 8105,
+      "workerScript": 1079,
+      "other": 287,
+      "cycleInternal": 831,
+      "otherCore": 1049,
+      "program": 233,
+      "idle": 3124,
+      "v86Script": 49,
+      "garbage collector": 56,
+      "buildOrPublish": 2
+    }
+  },
+  "replayMaxMs": 5904.4
+}
