@@ -1,0 +1,247 @@
+{
+  "pilot": [
+    {
+      "samples": [
+        124,
+        132
+      ],
+      "intervals": 77,
+      "ms": 8453.26,
+      "fps": 9.109,
+      "p95": 147.155,
+      "maxMs": 182.345,
+      "over100": 52,
+      "instructions": 1721380020,
+      "ticks": 13121,
+      "switches": 8727,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 203.635,
+      "perTick": 131192.7,
+      "perFrame": 22355585,
+      "switchesPerFrame": 113.34,
+      "chain": 1
+    },
+    {
+      "samples": [
+        148,
+        156
+      ],
+      "intervals": 158,
+      "ms": 8439.92,
+      "fps": 18.721,
+      "p95": 83.69,
+      "maxMs": 105.615,
+      "over100": 3,
+      "instructions": 2254247574,
+      "ticks": 16084,
+      "switches": 9413,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 267.093,
+      "perTick": 140154.7,
+      "perFrame": 14267390,
+      "switchesPerFrame": 59.58,
+      "chain": 0
+    }
+  ],
+  "controls": [
+    {
+      "samples": [
+        164,
+        180
+      ],
+      "intervals": 159,
+      "ms": 17199.9,
+      "fps": 9.244,
+      "p95": 133.71,
+      "maxMs": 160.765,
+      "over100": 113,
+      "instructions": 3693385110,
+      "ticks": 28224,
+      "switches": 18580,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 214.733,
+      "perTick": 130859.7,
+      "perFrame": 23228837,
+      "switchesPerFrame": 116.86,
+      "chain": 0
+    },
+    {
+      "samples": [
+        188,
+        204
+      ],
+      "intervals": 160,
+      "ms": 17121.89,
+      "fps": 9.345,
+      "p95": 130.27,
+      "maxMs": 164.07,
+      "over100": 105,
+      "instructions": 3671964327,
+      "ticks": 27720,
+      "switches": 18087,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 214.46,
+      "perTick": 132466.2,
+      "perFrame": 22949777,
+      "switchesPerFrame": 113.04,
+      "chain": 1
+    },
+    {
+      "samples": [
+        212,
+        228
+      ],
+      "intervals": 236,
+      "ms": 17437.89,
+      "fps": 13.534,
+      "p95": 123.07,
+      "maxMs": 154.47,
+      "over100": 39,
+      "instructions": 4216818149,
+      "ticks": 30822,
+      "switches": 19247,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 241.819,
+      "perTick": 136812.0,
+      "perFrame": 17867874,
+      "switchesPerFrame": 81.56,
+      "chain": 1
+    },
+    {
+      "samples": [
+        236,
+        252
+      ],
+      "intervals": 174,
+      "ms": 17003.98,
+      "fps": 10.233,
+      "p95": 124.225,
+      "maxMs": 146.22,
+      "over100": 85,
+      "instructions": 3905033084,
+      "ticks": 28083,
+      "switches": 17932,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 229.654,
+      "perTick": 139053.3,
+      "perFrame": 22442719,
+      "switchesPerFrame": 103.06,
+      "chain": 0
+    }
+  ],
+  "pooledFps": [
+    9.736,
+    11.458
+  ],
+  "dispatch": [
+    {
+      "samples": [
+        260,
+        268
+      ],
+      "chain": 0,
+      "blocks": 248549538,
+      "reentry": 38765712,
+      "chainable": 30285406,
+      "edges": 0,
+      "budget": 0,
+      "miss": 0,
+      "dynamicHit": 29868174,
+      "dynamicMiss": 576895,
+      "memo": 27597474,
+      "dynamicBudget": 5656,
+      "staticSuccessPct": null,
+      "dynamicSuccessPct": 98.105,
+      "reentriesPerK": 155.968
+    },
+    {
+      "samples": [
+        280,
+        288
+      ],
+      "chain": 1,
+      "blocks": 255053171,
+      "reentry": 12183817,
+      "chainable": 3430387,
+      "edges": 23999213,
+      "budget": 2876,
+      "miss": 3427511,
+      "dynamicHit": 27983940,
+      "dynamicMiss": 619428,
+      "memo": 25975905,
+      "dynamicBudget": 6314,
+      "staticSuccessPct": 87.494,
+      "dynamicSuccessPct": 97.834,
+      "reentriesPerK": 47.77
+    },
+    {
+      "samples": [
+        304,
+        324
+      ],
+      "chain": 1,
+      "blocks": 600977248,
+      "reentry": 28661554,
+      "chainable": 8479801,
+      "edges": 60151723,
+      "budget": 6808,
+      "miss": 8472993,
+      "dynamicHit": 64413660,
+      "dynamicMiss": 963278,
+      "memo": 58228771,
+      "dynamicBudget": 12977,
+      "staticSuccessPct": 87.644,
+      "dynamicSuccessPct": 98.527,
+      "reentriesPerK": 47.692
+    }
+  ],
+  "audioSamples": [
+    [
+      300,
+      1692,
+      1983
+    ],
+    [
+      305,
+      1720,
+      2011
+    ],
+    [
+      310,
+      1747,
+      2038
+    ],
+    [
+      315,
+      1774,
+      2065
+    ],
+    [
+      320,
+      1801,
+      2092
+    ],
+    [
+      325,
+      1828,
+      2119
+    ],
+    [
+      330,
+      1855,
+      2146
+    ]
+  ]
+}

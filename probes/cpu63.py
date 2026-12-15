@@ -11,7 +11,7 @@ else:
     from sample62 import Sampler
 
 
-def transform(source, *, shuffle=False, census=False):
+def transform(source, *, shuffle=False, census=False, chain=False):
     marker = 'v86Inner["tick_hooks_before"] = () => {'
     if source.count(marker) != 1:
         raise ValueError("Unexpected v86 worker")
@@ -34,6 +34,19 @@ def transform(source, *, shuffle=False, census=False):
         apply = ("cpu.wm.exports.shuffle64_set(+enabled); cpu.wm.exports.jit_clear_cache_js();")
         if census:
             apply = "cpu.wm.exports.set_opstats(1);cpu.wm.exports.opstats_reset();" + apply
+    if chain:
+        if shuffle:
+            raise ValueError("Do not combine JIT experiments")
+        keep = ""
+        update = "cpu.wm.exports.get_jit_config(4)"
+        status = "w.get_jit_config(4), w.get_dispatch_stats(), w.get_jit_config(12)"
+        apply = """
+                const w = cpu.wm.exports;
+                if (w.set_jit_config(4, +enabled) !== 0) throw Error("Block chaining");
+                w.set_dispatch_stats(+force);
+                w.jit_clear_cache_js();
+                if (w.get_dispatch_stats() !== +force) throw Error("Dispatch telemetry");
+        """
     hook = """
         globalThis.__flags63 = async ({enabled, force}) => {
             const engine = system.process.v86;

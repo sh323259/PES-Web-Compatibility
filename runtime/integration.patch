@@ -2510,10 +2510,16 @@ new file mode 100644
 +    }
 +}
 diff --git a/src/worker/core/cpu/preemption-manager.ts b/src/worker/core/cpu/preemption-manager.ts
-index 8b92303..495b552 100644
+index 8b92303..7c9c43d 100644
 --- a/src/worker/core/cpu/preemption-manager.ts
 +++ b/src/worker/core/cpu/preemption-manager.ts
-@@ -188,8 +188,12 @@ export class PreemptionManager {
+@@ -70,4 +70,5 @@ export class PreemptionManager {
+      *  budget/in_hlt guard so async-park is honored. Kill-switches:
+      *  setRetChaining/setRetSpeculation(false) or dbg.jitRetChain/jitRetSpec(false). */
++    private blockChainingEnabled = false;      // config idx 4, experimental
+     private retChainingEnabled = true;          // config idx 12
+     private retSpeculationEnabled = true;       // config idx 13
+@@ -188,8 +189,12 @@ export class PreemptionManager {
      /** Flag-tuple in wasm locals (idx 21). Authoritative (survives
       *  game reload); clears the JIT cache so flag-bearing blocks recompile. */
 -    setFlagLocals(on: boolean): void {
@@ -2529,17 +2535,75 @@ index 8b92303..495b552 100644
 +        this.flagLocalsEnabled = on;
          if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
      }
+@@ -222,9 +227,21 @@ export class PreemptionManager {
+     isPushRunCoalescingEnabled(): boolean { return this.pushRunCoalescingEnabled; }
+
+-    setRetChaining(on: boolean): void {
+-        this.retChainingEnabled = on;
++    // Call only while parked. Repeated requests must not evict warm blocks.
++    private configureChain(index: 4 | 12, requested: boolean, previous: boolean, force: boolean): void {
+         const ex = this.wasmExports;
+-        this.applyJitConfig(ex, 12, on ? 1 : 0);
+-        if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
++        const value = requested ? 1 : 0;
++        if (!force && requested === previous && ex?.get_jit_config?.(index) === value) return;
++        if (this.applyJitConfig(ex, index, value)) ex.jit_clear_cache_js?.();
++    }
++
++    setBlockChaining(on: boolean, forceRecompile = false): void {
++        this.configureChain(4, on, this.blockChainingEnabled, forceRecompile);
++        this.blockChainingEnabled = on;
++    }
++    isBlockChainingEnabled(): boolean { return this.blockChainingEnabled; }
++
++    setRetChaining(on: boolean, forceRecompile = false): void {
++        this.configureChain(12, on, this.retChainingEnabled, forceRecompile);
++        this.retChainingEnabled = on;
+     }
+     isRetChainingEnabled(): boolean { return this.retChainingEnabled; }
+@@ -307,4 +324,5 @@ export class PreemptionManager {
+             // codegen defaults are OFF). Applied at boot = cold cache, so the implied
+             // recompile is free (no mid-run cache clear).
++            this.applyJitConfig(this.wasmExports, 4, this.blockChainingEnabled ? 1 : 0);
+             this.applyJitConfig(this.wasmExports, 12, this.retChainingEnabled ? 1 : 0);
+             this.applyJitConfig(this.wasmExports, 13, this.retSpeculationEnabled ? 1 : 0);
 diff --git a/src/worker/core/debug/dbg-commands.ts b/src/worker/core/debug/dbg-commands.ts
-index d284303..9b2e06f 100644
+index d284303..366566b 100644
 --- a/src/worker/core/debug/dbg-commands.ts
 +++ b/src/worker/core/debug/dbg-commands.ts
-@@ -976,3 +976,3 @@ export const dbg = {
+@@ -458,6 +458,13 @@ export const dbg = {
+         return out;
+     },
++    /** Known-target chaining. Only call with the emulator parked. Default OFF. */
++    jitBlockChain(on: boolean): void {
++        if (typeof on !== "boolean") throw Error("Expected an explicit chaining mode");
++        const pm = (globalThis as any).preemption;
++        if (!pm?.setBlockChaining) throw Error("Preemption manager unavailable");
++        pm.setBlockChaining(on);
++    },
+     /** RET/AbsoluteEip dynamic chaining (set_jit_config idx 12). Default ON — routed through
+-     *  PreemptionManager so the choice survives a game reload. Clears the JIT cache so
++     *  PreemptionManager so the choice survives a game reload. Changes clear the JIT cache so
+      *  blocks recompile with/without the chain attempt. Read hit/miss via
+      *  dbg.dispatchStats() (retChainHit/retChainMiss, needs dispatchStatsEnable). */
+@@ -468,5 +475,5 @@ export const dbg = {
+         else { w.set_jit_config(12, on ? 1 : 0); if (w.jit_clear_cache_js) w.jit_clear_cache_js(); }
+         const g = w.get_jit_config ? (w.get_jit_config(12) >>> 0) : -1;
+-        console.log(`[dbg] JIT_RET_CHAINING=${g} (authoritative — survives reload) + cache cleared`);
++        console.log(`[dbg] JIT_RET_CHAINING=${g} (authoritative — survives reload)`);
+     },
+     /** Count CHAINED module entries in the V8-tier census (set_jit_config idx 20, default ON).
+@@ -975,5 +982,5 @@ export const dbg = {
+     },
      /** Lazy-flag tuple in wasm locals (idx 21). Default OFF. Kills per-ALU-op flag stores +
 -     *  their TurboFan aliasing barriers. Clears the JIT cache — toggle PARKED only. */
 +     *  their TurboFan aliasing barriers. Changes clear the JIT cache — toggle PARKED only. */
      flagLocals(on = true): void {
-@@ -983,3 +983,3 @@ export const dbg = {
+         const w = wasm(); if (!w?.set_jit_config) return;
+@@ -982,5 +989,5 @@ export const dbg = {
+         else { w.set_jit_config(21, on ? 1 : 0); if (w.jit_clear_cache_js) w.jit_clear_cache_js(); }
          const g = w.get_jit_config ? (w.get_jit_config(21) >>> 0) : -1;
 -        console.log(`[dbg][flaglocals] enabled=${g} (authoritative - survives reload) + cache cleared`);
 +        console.log(`[dbg][flaglocals] enabled=${g} (authoritative - survives reload)`);
      },
+     /**

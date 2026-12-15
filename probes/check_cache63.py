@@ -36,6 +36,30 @@ def check(port):
             steps.push([slot,writes,clears]);
             pm.setFlagLocals(false,true);
             steps.push([slot,writes,clears]);
+            for (const [index, method, getter, initial] of [
+                [4, "setBlockChaining", "isBlockChainingEnabled", false],
+                [12, "setRetChaining", "isRetChainingEnabled", true]
+            ]) {
+                slot = +initial;
+                clears = writes = 0;
+                pm.wasmExports.get_jit_config = i => i === index ? slot : -1;
+                pm.wasmExports.set_jit_config = (i, v) => {
+                    if (i !== index) throw Error("wrong chain slot");
+                    writes++; slot = v; return 0;
+                };
+                pm[method](initial);
+                pm[method](!initial);
+                pm[method](!initial);
+                if (writes !== 1 || clears !== 1 || slot !== +(!initial)) throw Error("warm");
+                slot = +initial;
+                pm[method](!initial);
+                pm[method](!initial, true);
+                if (writes !== 3 || clears !== 3 || slot !== +(!initial)) throw Error("reload");
+                pm.wasmExports.set_jit_config = () => 1;
+                let rejected = false;
+                try { pm[method](initial); } catch { rejected = true; }
+                if (!rejected || pm[getter]() === initial || clears !== 3) throw Error("rejection");
+            }
             return steps;
         }""")
         browser.close()
