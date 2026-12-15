@@ -38,6 +38,8 @@ def check(port):
             steps.push([slot,writes,clears]);
             for (const [index, method, getter, initial] of [
                 [4, "setBlockChaining", "isBlockChainingEnabled", false],
+                [10, "setX87Locals", "isX87LocalsEnabled", false],
+                [11, "setPushRunCoalescing", "isPushRunCoalescingEnabled", true],
                 [12, "setRetChaining", "isRetChainingEnabled", true]
             ]) {
                 slot = +initial;

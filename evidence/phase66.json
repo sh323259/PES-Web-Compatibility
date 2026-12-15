@@ -1,0 +1,387 @@
+{
+  "slot": 11,
+  "runs": [
+    {
+      "samples": [
+        280,
+        292
+      ],
+      "intervals": 177,
+      "ms": 12752.23,
+      "fps": 13.88,
+      "p95": 123.11,
+      "maxMs": 144.495,
+      "over100": 31,
+      "instructions": 3237767658,
+      "ticks": 22830,
+      "switches": 14090,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 253.898,
+      "perTick": 141820.7,
+      "perFrame": 18292473,
+      "switchesPerFrame": 79.6,
+      "enabled": 1
+    },
+    {
+      "samples": [
+        300,
+        312
+      ],
+      "intervals": 117,
+      "ms": 12740.615,
+      "fps": 9.183,
+      "p95": 133.74,
+      "maxMs": 153.33,
+      "over100": 87,
+      "instructions": 2840181423,
+      "ticks": 21046,
+      "switches": 13355,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 222.923,
+      "perTick": 134951.1,
+      "perFrame": 24275055,
+      "switchesPerFrame": 114.15,
+      "enabled": 0
+    },
+    {
+      "samples": [
+        320,
+        332
+      ],
+      "intervals": 142,
+      "ms": 12872.6,
+      "fps": 11.031,
+      "p95": 119.57,
+      "maxMs": 810.44,
+      "over100": 33,
+      "instructions": 3110492120,
+      "ticks": 21786,
+      "switches": 13450,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 241.637,
+      "perTick": 142774.8,
+      "perFrame": 21904874,
+      "switchesPerFrame": 94.72,
+      "enabled": 0
+    },
+    {
+      "samples": [
+        340,
+        352
+      ],
+      "intervals": 146,
+      "ms": 12810.565,
+      "fps": 11.397,
+      "p95": 119.07,
+      "maxMs": 150.42,
+      "over100": 47,
+      "instructions": 3208623346,
+      "ticks": 22802,
+      "switches": 14131,
+      "selfReschedule": 0,
+      "urgentTicks": 0,
+      "noRunnable": 0,
+      "mips": 250.467,
+      "perTick": 140716.8,
+      "perFrame": 21976872,
+      "switchesPerFrame": 96.79,
+      "enabled": 1
+    }
+  ],
+  "counters": [
+    {
+      "samples": [
+        360,
+        368
+      ],
+      "modes": [
+        0,
+        1
+      ],
+      "blocks": 281020555,
+      "x87": {
+        "hit": 0,
+        "fill": 0,
+        "hitPct": null
+      },
+      "invalidations": 0,
+      "push": {
+        "hit": 2021142,
+        "fill": 23854022,
+        "hitPct": 7.811
+      }
+    },
+    {
+      "samples": [
+        380,
+        388
+      ],
+      "modes": [
+        0,
+        0
+      ],
+      "blocks": 322592269,
+      "x87": {
+        "hit": 0,
+        "fill": 0,
+        "hitPct": null
+      },
+      "invalidations": 0,
+      "push": {
+        "hit": 0,
+        "fill": 0,
+        "hitPct": null
+      }
+    }
+  ],
+  "pooled": [
+    {
+      "enabled": 0,
+      "fps": 10.112,
+      "mips": 232.328
+    },
+    {
+      "enabled": 1,
+      "fps": 12.636,
+      "mips": 252.179
+    }
+  ],
+  "synthetic": [
+    {
+      "offset": 0,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 0,
+      "mode": 0,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 0,
+      "mode": 1,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 1399992
+    },
+    {
+      "offset": 4,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 4,
+      "mode": 0,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 4,
+      "mode": 1,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 933328
+    },
+    {
+      "offset": 8,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 8,
+      "mode": 0,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 8,
+      "mode": 1,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 933328
+    },
+    {
+      "offset": 12,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 12,
+      "mode": 0,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 12,
+      "mode": 1,
+      "blocks": 466665,
+      "checksum": 3584087328,
+      "hit": 933328
+    },
+    {
+      "offset": 1,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 1,
+      "mode": 0,
+      "blocks": 483333,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 1,
+      "mode": 1,
+      "blocks": 477777,
+      "checksum": 3584087328,
+      "hit": 955552
+    },
+    {
+      "offset": 2,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 2,
+      "mode": 0,
+      "blocks": 477777,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 2,
+      "mode": 1,
+      "blocks": 477777,
+      "checksum": 3584087328,
+      "hit": 955552
+    },
+    {
+      "offset": 3,
+      "mode": -1,
+      "blocks": 0,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 3,
+      "mode": 0,
+      "blocks": 477777,
+      "checksum": 3584087328,
+      "hit": 0
+    },
+    {
+      "offset": 3,
+      "mode": 1,
+      "blocks": 477777,
+      "checksum": 3584087328,
+      "hit": 955552
+    }
+  ],
+  "benchmarkMs": [
+    [
+      64.152,
+      50.408,
+      48.546,
+      48.498
+    ],
+    [
+      50.374,
+      50.272,
+      50.143,
+      53.825
+    ]
+  ],
+  "play": {
+    "samples": [
+      400,
+      416
+    ],
+    "modes": [
+      0,
+      1
+    ],
+    "blocks": 670856614,
+    "x87": {
+      "hit": 0,
+      "fill": 0,
+      "hitPct": null
+    },
+    "invalidations": 0,
+    "push": {
+      "hit": 4129662,
+      "fill": 52683333,
+      "hitPct": 7.269
+    }
+  },
+  "audio": [
+    [
+      400,
+      2228,
+      2466
+    ],
+    [
+      405,
+      2255,
+      2493
+    ],
+    [
+      410,
+      2282,
+      2520
+    ],
+    [
+      415,
+      2310,
+      2548
+    ],
+    [
+      420,
+      2372,
+      2610
+    ],
+    [
+      425,
+      2417,
+      2655
+    ],
+    [
+      430,
+      2444,
+      2682
+    ],
+    [
+      435,
+      2494,
+      2732
+    ],
+    [
+      440,
+      2521,
+      2759
+    ]
+  ]
+}

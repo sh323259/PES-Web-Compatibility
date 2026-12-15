@@ -11,7 +11,7 @@ else:
     from sample62 import Sampler
 
 
-def transform(source, *, shuffle=False, census=False, chain=False):
+def transform(source, *, shuffle=False, census=False, chain=False, locality=False):
     marker = 'v86Inner["tick_hooks_before"] = () => {'
     if source.count(marker) != 1:
         raise ValueError("Unexpected v86 worker")
@@ -46,6 +46,25 @@ def transform(source, *, shuffle=False, census=False, chain=False):
                 w.set_dispatch_stats(+force);
                 w.jit_clear_cache_js();
                 if (w.get_dispatch_stats() !== +force) throw Error("Dispatch telemetry");
+        """
+    if locality:
+        if chain or shuffle:
+            raise ValueError("Use a single experiment")
+        keep = ""
+        update = "w.get_jit_config(globalThis.__slot66)"
+        status = ("w.get_jit_config(10), w.get_jit_config(11), w.get_dispatch_stats(), "
+                  "w.get_jit_config(4), w.get_jit_config(31)")
+        apply = """
+                const w = cpu.wm.exports;
+                const slot = globalThis.__slot66;
+                if (slot !== 10 && slot !== 11) throw Error("Unexpected locality slot");
+                const x = slot === 10 ? +enabled : 0;
+                const p = slot === 11 ? +enabled : 1;
+                if (w.set_jit_config(10,x) || w.set_jit_config(11,p)) throw Error("Mode change");
+                w.set_dispatch_stats(+force);
+                w.jit_clear_cache_js();
+                if (w.get_dispatch_stats() !== +force || w.get_jit_config(10) !== x ||
+                    w.get_jit_config(11) !== p) throw Error("Mode readback");
         """
     hook = """
         globalThis.__flags63 = async ({enabled, force}) => {

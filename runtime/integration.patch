@@ -2510,7 +2510,7 @@ new file mode 100644
 +    }
 +}
 diff --git a/src/worker/core/cpu/preemption-manager.ts b/src/worker/core/cpu/preemption-manager.ts
-index 8b92303..7c9c43d 100644
+index 8b92303..86176ca 100644
 --- a/src/worker/core/cpu/preemption-manager.ts
 +++ b/src/worker/core/cpu/preemption-manager.ts
 @@ -70,4 +70,5 @@ export class PreemptionManager {
@@ -2535,13 +2535,33 @@ index 8b92303..7c9c43d 100644
 +        this.flagLocalsEnabled = on;
          if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
      }
-@@ -222,9 +227,21 @@ export class PreemptionManager {
+@@ -206,25 +211,33 @@ export class PreemptionManager {
+     getBranchHintMask(): number { return this.branchHintMask; }
+
+-    setX87Locals(on: boolean): void {
++    setX87Locals(on: boolean, forceRecompile = false): void {
++        this.configureCodegenToggle(10, on, this.x87LocalsEnabled, forceRecompile);
+         this.x87LocalsEnabled = on;
+-        const ex = this.wasmExports;
+-        this.applyJitConfig(ex, 10, on ? 1 : 0);
+-        if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
+     }
+     isX87LocalsEnabled(): boolean { return this.x87LocalsEnabled; }
+
+-    setPushRunCoalescing(on: boolean): void {
++    setPushRunCoalescing(on: boolean, forceRecompile = false): void {
++        this.configureCodegenToggle(11, on, this.pushRunCoalescingEnabled, forceRecompile);
+         this.pushRunCoalescingEnabled = on;
+-        const ex = this.wasmExports;
+-        this.applyJitConfig(ex, 11, on ? 1 : 0);
+-        if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
+     }
      isPushRunCoalescingEnabled(): boolean { return this.pushRunCoalescingEnabled; }
 
 -    setRetChaining(on: boolean): void {
 -        this.retChainingEnabled = on;
 +    // Call only while parked. Repeated requests must not evict warm blocks.
-+    private configureChain(index: 4 | 12, requested: boolean, previous: boolean, force: boolean): void {
++    private configureCodegenToggle(index: 4 | 10 | 11 | 12, requested: boolean, previous: boolean, force: boolean): void {
          const ex = this.wasmExports;
 -        this.applyJitConfig(ex, 12, on ? 1 : 0);
 -        if (ex?.jit_clear_cache_js) ex.jit_clear_cache_js();
@@ -2551,24 +2571,24 @@ index 8b92303..7c9c43d 100644
 +    }
 +
 +    setBlockChaining(on: boolean, forceRecompile = false): void {
-+        this.configureChain(4, on, this.blockChainingEnabled, forceRecompile);
++        this.configureCodegenToggle(4, on, this.blockChainingEnabled, forceRecompile);
 +        this.blockChainingEnabled = on;
 +    }
 +    isBlockChainingEnabled(): boolean { return this.blockChainingEnabled; }
 +
 +    setRetChaining(on: boolean, forceRecompile = false): void {
-+        this.configureChain(12, on, this.retChainingEnabled, forceRecompile);
++        this.configureCodegenToggle(12, on, this.retChainingEnabled, forceRecompile);
 +        this.retChainingEnabled = on;
      }
      isRetChainingEnabled(): boolean { return this.retChainingEnabled; }
-@@ -307,4 +324,5 @@ export class PreemptionManager {
+@@ -307,4 +320,5 @@ export class PreemptionManager {
              // codegen defaults are OFF). Applied at boot = cold cache, so the implied
              // recompile is free (no mid-run cache clear).
 +            this.applyJitConfig(this.wasmExports, 4, this.blockChainingEnabled ? 1 : 0);
              this.applyJitConfig(this.wasmExports, 12, this.retChainingEnabled ? 1 : 0);
              this.applyJitConfig(this.wasmExports, 13, this.retSpeculationEnabled ? 1 : 0);
 diff --git a/src/worker/core/debug/dbg-commands.ts b/src/worker/core/debug/dbg-commands.ts
-index d284303..366566b 100644
+index d284303..25c38a9 100644
 --- a/src/worker/core/debug/dbg-commands.ts
 +++ b/src/worker/core/debug/dbg-commands.ts
 @@ -458,6 +458,13 @@ export const dbg = {
@@ -2607,3 +2627,31 @@ index d284303..366566b 100644
 +        console.log(`[dbg][flaglocals] enabled=${g} (authoritative - survives reload)`);
      },
      /**
+@@ -1223,5 +1230,5 @@ export const dbg = {
+         return s;
+     },
+-    /** Relaxed x87 ST read-through locals. Default ON; clears JIT cache. */
++    /** Relaxed x87 ST read-through locals. Default OFF. Changes clear the JIT cache. */
+     x87Locals(on = true): void {
+         const w = wasm(); if (!w?.set_jit_config) return;
+@@ -1229,5 +1236,5 @@ export const dbg = {
+         if (pm?.setX87Locals) pm.setX87Locals(on);
+         else { w.set_jit_config(10, on ? 1 : 0); if (w.jit_clear_cache_js) w.jit_clear_cache_js(); }
+-        console.log(`[dbg][x87] locals=${w.get_jit_config ? (w.get_jit_config(10) >>> 0) : (on ? 1 : 0)} (authoritative - survives reload) + cache cleared`);
++        console.log(`[dbg][x87] locals=${w.get_jit_config ? (w.get_jit_config(10) >>> 0) : (on ? 1 : 0)} (authoritative - survives reload)`);
+     },
+     /** Compile-site counts AND — after dbg.dispatchStatsEnable() — the RUNTIME census.
+@@ -1255,5 +1262,5 @@ export const dbg = {
+         return s;
+     },
+-    /** 32-bit flat-stack push write coalescing. Default ON; clears JIT cache. */
++    /** 32-bit flat-stack push write coalescing. Default ON. Changes clear the JIT cache. */
+     pushRunCoalescing(on = true): void {
+         const w = wasm(); if (!w?.set_jit_config) return;
+@@ -1261,5 +1268,5 @@ export const dbg = {
+         if (pm?.setPushRunCoalescing) pm.setPushRunCoalescing(on);
+         else { w.set_jit_config(11, on ? 1 : 0); if (w.jit_clear_cache_js) w.jit_clear_cache_js(); }
+-        console.log(`[dbg][pushrun] coalescing=${w.get_jit_config ? (w.get_jit_config(11) >>> 0) : (on ? 1 : 0)} (authoritative - survives reload) + cache cleared`);
++        console.log(`[dbg][pushrun] coalescing=${w.get_jit_config ? (w.get_jit_config(11) >>> 0) : (on ? 1 : 0)} (authoritative - survives reload)`);
+     },
+     /** Compile-site counts AND — after dbg.dispatchStatsEnable() — the RUNTIME reuse rate.
